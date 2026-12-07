@@ -1,0 +1,648 @@
+# Project context and handover
+
+**Project:** An adaptive attacker–defender framework for adversarial testing of VAT fraud detection in UAE e-invoicing (MAIB AI 217 · AI in Finance, SP Jain, Group 1)
+**Team:** Anurag Devarakonda · Anish Borkar · Neha Thapa · Nandana Santhosh
+**State as of:** 8 December 2026 · interim due 9 December 2026
+**Versions:** generator `vatgen` 0.3.1 · defender 0.1.0 (D-MEM v0, D-FULL v0, frozen)
+
+This file tells the project's story so far: what we set out to do, what we built, every decision and assumption we made along the way, how the data is organised and used, what the results are, and what is still open. It sits between the two working documents:
+
+| Document | What it is | Use it for |
+|---|---|---|
+| [AIF_Project_Proposal_Group1.md](AIF_Project_Proposal_Group1.md) (and `.pdf`) | The submitted proposal (1 Dec) | The research questions and original plan. Several parts have since changed (Section 10 of this file) |
+| [AIF_Data_Description_v0.2.md](AIF_Data_Description_v0.2.md) | Data specification | Exact table columns and generation rules |
+| [Interim_Plan_and_Decisions.md](Interim_Plan_and_Decisions.md) | Working plan of 6 Dec | Reasoning history. Partly out of date; where it disagrees with this file, this file is current |
+| **This file** | Handover and single source of context | Start here |
+
+> **Blind-design notice (proposal §3.5).** Nandana designs the held-out fraud families F5 and F7 without seeing the defender's feature list. **If you are writing F5 or F7, skip Section 12 (Defender internals and results).** Nothing in this file describes F5 or F7 beyond the proposal's one-line typologies, and nobody who builds the defender should read F5/F7 code or records.
+
+> **Naming clash.** "L1" means two different things in this project: the defender's **layer L1** (VAT rules) and the legitimate **edge case L1** (seasonal spike). This file always writes "layer L1/L2/L3" or "edge case L1–L6" to keep them apart.
+
+---
+
+## Contents
+
+1. [Where things stand](#1-where-things-stand)
+2. [The project in one page](#2-the-project-in-one-page)
+3. [Key terms](#3-key-terms)
+4. [The Experiment 1 flow, end to end](#4-the-experiment-1-flow-end-to-end)
+5. [How the numbers connect](#5-how-the-numbers-connect)
+6. [Economies, quarters and what each one is used for](#6-economies-quarters-and-what-each-one-is-used-for)
+7. [The data: folders and tables](#7-the-data-folders-and-tables)
+8. [Fraud families, as built](#8-fraud-families-as-built)
+9. [Legitimate edge cases, as built](#9-legitimate-edge-cases-as-built)
+10. [What changed from the proposal](#10-what-changed-from-the-proposal)
+11. [Decisions register](#11-decisions-register)
+12. [Defender internals and results (not for the F5/F7 designer)](#12-defender-internals-and-results-not-for-the-f5f7-designer)
+13. [Assumptions](#13-assumptions)
+14. [How we know the data is safe: checks and what they caught](#14-how-we-know-the-data-is-safe-checks-and-what-they-caught)
+15. [Open items and next steps](#15-open-items-and-next-steps)
+16. [Repository map and how to run](#16-repository-map-and-how-to-run)
+17. [Rules for anyone (or any AI assistant) changing this project](#17-rules-for-anyone-or-any-ai-assistant-changing-this-project)
+
+---
+
+## 1. Where things stand
+
+| Component | Owner (proposal) | Status | Where |
+|---|---|---|---|
+| Synthetic market generator: honest trade | Nandana (built by Anish) | **Done** | `vatgen/` |
+| Legitimate edge cases L1–L6 | Nandana (built by Anish) | **Done** | `vatgen/edge_cases.py` |
+| Training fraud families F1–F4, F6 | Neha typologies; built by Anish | **Done** | `vatgen/fraud.py` |
+| Held-out families F5, F7 and the test economy | Nandana (blind) | Not started | — |
+| Pilot data: 4 economies, about 19,000 invoices | Anish, Nandana | **Done, all checks pass** | `data/pilot/` |
+| V2 realism check | Nandana | **Done** (Benford, heavy tails, seasonality, filing rates) | `data/pilot/audit_report.md` |
+| V1 format check: PINT-AE XML and official validation | Neha (pre-check), Nandana (V1 report); renderer unowned | **Not built.** Deferred by Anish: "will be sorted later" | — |
+| Independent data audit, shortcut test, scheme examples | Anish | **Done** | `audit/` |
+| Defenders D-MEM v0 and D-FULL v0: trained, calibrated, scored, frozen | Anish | **Done** | `defender/`, `defender/v0/` |
+| VAT rules register | Neha | v0 placeholder rules written by Anish; **need Neha's review** | `defender/rules.py` |
+| Environment design and random-attacker demo | Anurag | Not started in this workspace | — |
+| Experiment 1 extras (LOF, layer ablations, P vs P+H vs P+H+G, rotation check, overlap ablation) | Anish | Not started (Section 15) | — |
+
+**Interim deliverables (proposal §4.11):** pilot statistics and V2 (ready; V1 missing), baseline defender metrics (ready, Section 12.6), environment design and random-attacker demo (Anurag), hypotheses and primary metrics (already in proposal Table 1).
+
+---
+
+## 2. The project in one page
+
+**Problem.** The UAE makes structured B2B e-invoicing mandatory from 1 January 2027; every invoice must pass the PINT-AE standard (Peppol-based). FTA **Decision No. 13 of 2026** (effective 1 October 2026) says a valid invoice is not proof of a genuine supply: input VAT can be denied if the supply chain is linked to evasion. Supplies below **AED 10,000** (excluding VAT) may skip the verification measures. So fraud moves to **valid-but-suspicious** patterns that only show up across invoices, companies and tax periods. **Thesis: validity is the constraint; authenticity is the target.**
+
+**VAT credit chain.** Each business charges output VAT on sales, deducts input VAT on purchases, and pays the difference. When a buyer reclaims input VAT, the state relies on the supplier declaring and paying the matching output VAT. Every fraud family breaks this chain somewhere while every invoice stays valid.
+
+**What we build** (proposal §4):
+- A **synthetic UAE-aligned market** (no real data exists publicly; real audit labels are biased).
+- An **FTA-style defender** with layers L0 PINT-AE pre-check, L1 VAT rules, L2 supervised ML (logistic regression, XGBoost), L3 anomaly detection (Isolation Forest, LOF), in two variants: **D-MEM** (memoryless, per-invoice) and **D-FULL** (history and graph aware).
+- **Four attackers** (random, scripted, contextual bandit, RL) that control up to 5 suppliers and 1 buyer and try to obtain illicit VAT without being flagged, with every invoice still valid.
+- **Hardening:** retrain the defender on what attackers found, recalibrated to the same false-positive rate, tested on held-out families F5 and F7.
+
+**Research questions** (proposal Table 1):
+- RQ1 attack: does RL find more weaknesses than random, scripted and bandit attackers, especially against D-FULL? (H1, H2; Experiment 2)
+- RQ2 hardening: does RL-sourced hardening improve held-out recall more than baseline-sourced hardening at the same FPR? (H3; Experiment 3)
+- RQ3 defender design: which layers and feature groups matter? H4: history and graph features help multi-entity families (F3, F4, F7) without raising false positives on edge cases. (Experiments 1 and 2)
+
+**Experiment 1 (this handover's focus):** build, compare and freeze the defenders. No attackers yet, no hardening. The generator is not an attacker: it creates the market and the labelled training families; attackers arrive in Experiment 2.
+
+**Claims are comparative** (RL vs baselines, hardened vs original, one feature group vs another), not absolute detection rates. That is what makes a synthetic study defensible (proposal §3.4, check V5).
+
+**Roles** (proposal): Neha: domain and rules, PINT-AE pre-check, scripted attacker, ethics. Nandana: synthetic data, edge cases, labels and splits, validity checks, blind designer of F5/F7. Anish: defender, Experiment 1, retraining in Experiment 3 (and, in practice, the pilot data). Anurag: environment, attackers, Experiments 2–3, statistics, integration.
+
+---
+
+## 3. Key terms
+
+| Term | Meaning here |
+|---|---|
+| **Economy** | One complete, separate synthetic market (≈300 companies, 8 quarters) generated from its own seed. Companies only trade inside their own economy |
+| **Quarter / period** | `P01` … `P08`. P01 = Jan–Mar 2027, P08 = Oct–Dec 2028 |
+| **History quarters** | P01–P04. Only feed history clues; never learned from, calibrated on or scored |
+| **Used quarters** | P05–P08. Learned from (training), calibrated on (calibration) or scored (development) |
+| **Company-period** | One company in one quarter, i.e. one VAT return row. The unit the defender flags (proposal §4.2) |
+| **Record** | An invoice or a credit note |
+| **Labels** | The generator's answer key, stored apart in `labels/`. The defender never sees them when scoring |
+| **Record label** | Per invoice or credit note: normal or suspicious, family, scheme. Used to train layer L2 |
+| **Company-period label** | Per company-period: suspicious or normal, derived from record labels (D3). Used to calibrate and mark |
+| **Scheme** | One fraud instance (`scenario_id`), e.g. one buyer and its shells. Also used for one edge-case instance |
+| **Shell** | A supplier created for a fraud scheme (role `shell_supplier`, or `missing_trader` in F4) |
+| **Fraudulent buyer** | An established business, also trading honestly, that claims input VAT on fraudulent invoices |
+| **Edge case** | Honest but unusual behaviour that looks like a fraud signal (edge cases L1–L6). Always labelled normal |
+| **Point of loss** | Where VAT actually goes missing in a scheme (shell doesn't pay, under-declares or doesn't file). Without one, a "scheme" is honest trade |
+| **P, H, G clues** | Feature groups: per-invoice, history/aggregates, graph (proposal §4.2) |
+| **D-MEM / D-FULL** | Memoryless defender (P clues, single-invoice rules) / history-aware defender (P+H+G, all rules) |
+| **τ2, τ3** | Alarm thresholds for layer L2 (ML score) and layer L3 (anomaly score) |
+| **FPR (1%)** | Share of **honest** company-periods flagged. Fixed at 1% as a stand-in for audit capacity |
+| **Suspicious share (5%)** | Share of used company-periods that are fraudulent in training and development. A data setting, **not** the FPR |
+| **Scheme-level recall** | Main catch measure: a scheme counts as caught if **any** of its members is flagged in a quarter where that member is suspicious |
+| **Option B** | Invoice scores go to the buyer's quarter only; return rules go to the filer (D4) |
+| **fils** | 1/100 AED. All amounts are computed in integer fils; VAT = 5% rounded half-up to the fils |
+| **SYN- namespace** | Every ID and token starts with `SYN-`; nothing real or real-looking |
+
+---
+
+## 4. The Experiment 1 flow, end to end
+
+```
+ STEP 1  GENERATE        vatgen: one run per economy, own seed          → business/, restricted/, labels/
+ STEP 2  CHECK           generator checks + independent audit (V2)      → checks_report.md, audit_report.md
+                         V1 (PINT-AE XML + official validator): NOT BUILT
+ STEP 3  SPLIT           choose which economy and quarters each step reads (nothing is copied)
+ STEP 4  BUILD CLUES     defender/features.py, business/ only, point in time (no future data)
+ STEP 5  TRAIN           training economy, invoices in P05–P08
+                         layer L2 learns from record_labels; layer L3 (Isolation Forest) uses no labels
+ STEP 6  SET THE LINE    calibration_1 + calibration_2 (honest only): τ2, τ3 so that all layers
+                         together flag ≤ 1% of honest company-periods in P05–P08
+ STEP 7  SCORE           development economy
+                         7a every invoice gets scores            → invoice_scores
+                         7b per company-period: combine (Option B) → period_decisions
+ STEP 8  MARK            period_decisions vs company_period_labels; scheme-level recall via scenarios
+```
+
+Labels are written in step 1 and read in only two places: step 5 (training L2 on `record_labels`) and step 8 (marking). `restricted/vat_payments` is never read by the defender.
+
+**How a company-period is decided (step 7b, D4 Option B).** A company-period is flagged if any layer-L1 rule fires, or the highest layer-L2 score among its purchases exceeds τ2, or the highest layer-L3 score exceeds τ3 (proposal §4.2: "one alarm from any layer is enough").
+
+| Source of alarm | Goes to |
+|---|---|
+| Invoice scores (layers L2, L3) and invoice rules | The **buyer's** quarter (the quarter it claims the VAT), because the buyer is the one reclaiming VAT |
+| Return rules (cross-match, reconciliation, non-filing) | The quarter of the company **whose return it is** |
+
+Worked example. Thresholds: τ2 = 0.80, τ3 = 0.70. Company B, quarter P06, bought three invoices: A→B (L2 0.10, L3 0.20), C→B (0.20, 0.30), S→B (0.90, 0.40). No rule fires on B's own return. Highest L2 is 0.90 > 0.80, so **B's P06 is flagged, triggered by layer L2**. Supplier S does **not** inherit the 0.90; S is flagged only if a rule fires on S's own return (e.g. it under-declared or didn't file).
+
+*Why Option B:* under the alternative (Option A, scores to both sides), an honest supplier who sold to a fraudulent buyer would be flagged too. *Its cost:* shells that file normal-looking returns (F1, and F2/F3/F6 "don't pay" schemes) are rarely flagged themselves. *Mitigation:* scheme-level recall (auditing the buyer leads to its shells), plus buyer and supplier recall reported separately; a separate supplier model is parked for later.
+
+---
+
+## 5. How the numbers connect
+
+- **Companies → company-periods.** 300 honest companies × 8 quarters ≈ 2,300–2,450 return rows per economy (a company only has rows while registered). Used quarters P05–P08 give **≈1,180–1,290 company-periods** per economy.
+- **Invoices.** ≈4,600–4,900 invoices per economy (target 5,000; 10% of the target is left for edge cases and fraud, 4% in calibration). That is **about 2 invoices per company-period** on average, and ≈21% of company-periods have none: histories are thin. The proposal's "pilot of about 5,000 invoices" became 5,000 **per economy** (≈19,000 in total).
+- **5% vs 1%.** In training and development, ≈5% of used company-periods are suspicious (≈64–65 per economy). The 1% is the false-positive rate: the share of **honest** company-periods the defender may flag. Calibration pools 2,358 honest company-periods, so 1% allows **23 alarms**.
+- **Why the 1% is measured on company-periods, not invoices:** the proposal flags company-periods (§4.2), some fraud lives in returns rather than invoices (F4), and audit capacity is counted in businesses-per-quarter, not documents.
+
+Final pilot sizes (generator 0.3.1):
+
+| Economy | Seed | Companies (honest + shells) | Invoices | Credit notes | Return rows | Used company-periods | Suspicious | Fraud schemes F1/F2/F3/F4/F6 | Fraud invoices |
+|---|---|---|---|---|---|---|---|---|---|
+| training | 1101 | 333 (300 + 33) | 4,832 | 45 | 2,457 | 1,286 | 65 (5.1%) | 4/5/3/3/3 = 18 | 154 |
+| development | 2202 | 322 (300 + 22) | 4,640 | 44 | 2,421 | 1,256 | 64 (5.1%) | 3/4/2/3/2 = 14 | 119 |
+| calibration_1 | 3303 | 300 | 4,853 | 48 | 2,294 | 1,177 | 0 | none | 0 |
+| calibration_2 | 4404 | 300 | 4,874 | 48 | 2,325 | 1,181 | 0 | none | 0 |
+
+VAT lost across all schemes: training AED 93,224, development AED 107,753.
+
+---
+
+## 6. Economies, quarters and what each one is used for
+
+### 6.1 The economies
+
+| Economy | Contains | Used in | Labels read? | Purpose |
+|---|---|---|---|---|
+| training | Honest trade, edge cases L1–L6, F1–F4, F6 | Step 5 | `record_labels` only, to fit layer L2 | Models learn |
+| calibration_1, calibration_2 | Honest trade and edge cases L1–L6 only | Step 6 | No | Set τ2, τ3 at 1% FPR |
+| development | Same mix as training (different seed) | Steps 7–8 | Only in marking | Measure and compare v0 defenders |
+| test *(planned)* | Adds held-out F5, F7 | Experiment 1 final | Only in marking | Held-out recall, 9–12 Dec |
+| final test *(planned)* | Same as test, sealed | Last evaluation | Only in marking | Never used by any attacker; after 17 Dec |
+
+**Why separate economies instead of the proposal's company split (D1).** A trading network can't be cleanly cut by company: graph and history features computed on the training side would "see" test companies through shared invoices, and fraud schemes (buyer plus shells) would be cut in half. Separate economies from different seeds are independent by construction; the audit confirms no shared tokens and different data.
+
+**Why honest-only calibration economies (D2).** The 1% must be measured on honest company-periods. With ≈1,200 used company-periods per economy, 1% is about 12 alarms, too few to set a threshold reliably; two honest economies give 2,358 company-periods (23 alarms). Keeping fraud out guarantees that every alarm in calibration is a false alarm, and the edge cases appear at the same rate as elsewhere, so the threshold already accounts for them. More calibration economies (the plan mentioned five) would tighten the estimate; two were chosen for the pilot.
+
+**Why development is separate from training.** Scoring on the data the model was fit on would overstate results. Development has the same mix but different companies and schemes.
+
+### 6.2 The time split
+
+| Quarters | Role | Why |
+|---|---|---|
+| P01–P04 | History only | Every company needs a past so history clues (trailing averages, supplier age, customer counts, prior returns) mean something. Four quarters = a full year, which F2's "AED 100,000 per supplier per 12 months" rule and year-on-year edge cases (L1, L3 repeat in the same quarter of both years) need |
+| P05–P08 | Used (learn, calibrate, score) | All fraud happens here, so every fraud invoice has a full year of history behind it. Calibration and scoring use the same quarters so thresholds are set under the same conditions as scoring |
+| — | 8 quarters total | Proposal said 6–8; 8 gives 4 history + 4 used. F6 schemes start in P05–P06 so a shell's stop and replacement are visible before the data ends |
+
+Note: the interim plan said development would score only "the last two quarters"; the defender now scores all of P05–P08.
+
+### 6.3 The calendar
+
+P01 starts January 2027 because that is when mandatory e-invoicing starts (proposal §1.2), and Decision 13 is already in force; so every invoice in the window is a PINT-AE e-invoice under the Decision 13 regime. The dates are synthetic; only their consistency with the rules matters.
+**Known inconsistency (not fixed):** mandatory adoption is 1 Jan 2027 only for businesses with revenue ≥ AED 50 million; smaller businesses join on 1 Jul 2027. Strictly, small companies wouldn't e-invoice in P01–P02. Moving P01 to October 2027 would fix it by shifting dates only; it does not affect the defender.
+
+---
+
+## 7. The data: folders and tables
+
+Each economy lives in `data/pilot/<economy_id>/`. Amounts are AED with 2 decimals; every table has `economy_id`. Full column lists: [AIF_Data_Description_v0.2.md](AIF_Data_Description_v0.2.md) §5–6.
+
+### 7.1 Folders and who may read them
+
+| Folder | Contents | Who may read |
+|---|---|---|
+| `business/` | What a tax authority sees at scoring time | Defender feature and scoring code; the attackers' environment |
+| `restricted/` | `vat_payments`: payment is only known after the due date | Labels, attacker reward, later possibly a lagged "arrears" clue (parked). **Never** defender scoring |
+| `labels/` | The answer key | Training layer L2 (`record_labels` only) and marking. **Never** feature code |
+| `manifest.json` | Settings, row counts, content hash of every table | Reproducibility; the frozen defender stores its hash |
+
+### 7.2 Tables (one line each)
+
+| Table | One-line definition |
+|---|---|
+| `business/companies` | One row per company: emirate, industry, size band, VAT registration date, status, deregistration date |
+| `business/company_attributes` | Address, contact and bank **tokens** per company with `valid_from`; companies with the same token share that attribute; a company can have several address rows over time |
+| `business/invoices` | One row per invoice: supplier, buyer, issue date, `supplier_period`, `buyer_claim_period` (quarter the buyer claims the input VAT; can be later than supply, see edge case L5), net, VAT, gross, XML path/checksum (empty until V1) |
+| `business/invoice_lines` | Lines of each invoice: goods category, quantity, unit price, line net, tax category `S`, rate 5 |
+| `business/vat_breakdowns` | Per invoice and VAT treatment: taxable amount and tax amount (one treatment in the pilot) |
+| `business/credit_notes` | Reduction of an earlier invoice: amounts, reason, `supplier_adjust_period` (when the supplier reduces output VAT) and `buyer_adjust_period` (when the buyer reverses input VAT; empty if never) |
+| `business/vat_returns` | One row per company per quarter while registered (nil returns included): due date, filing date, `filing_status` (on_time, late, not_filed), output VAT, output adjustment, input VAT, input adjustment, net position. Amounts empty if not filed |
+| `restricted/vat_payments` | Per company-period: amount due (positive net position, else 0), amount paid, payment date |
+| `labels/record_labels` | Per invoice **and credit note**: `record_type`, `technical_validity` (unchecked until V1), `vat_consistency`, `risk` (normal/suspicious), `scenario_family` (none, L1–L6, F1–F7), `scenario_id`, `produced_by`, `truth_source`, generator version, seed |
+| `labels/company_period_labels` | Per return row: `risk` (suspicious/normal, rule D3) and `families` (every family touching it, edge cases included, e.g. `L4,L5`) |
+| `labels/scenarios` | Per scheme or edge-case instance: family, seed, generation parameters (JSON) |
+| `labels/scenario_members` | Who is in each scheme: company, role (buyer, shell_supplier, missing_trader, or edge-case roles), fraudulent yes/no |
+| `defender/v0/<variant>/development_invoice_scores.parquet` | Defender output per invoice: buyer, buyer period, layer L2 score (XGBoost), L2 logistic regression score, layer L3 score, invoice rules fired, defender version |
+| `defender/v0/<variant>/development_period_decisions.parquet` | Defender output per company-period: highest L2/L3 scores among purchases, number of purchases, rules fired, alarms per layer, flagged, triggering layer |
+
+Not built yet from proposal Table 5: `precheck_results` (V1), `episodes` (attacker runs, Anurag), a central `defender versions` table (each frozen defender has its own `frozen.json` instead).
+
+### 7.3 Labelling conventions worth knowing
+
+- A technical error is not fraud, and a VAT mismatch is not proof of misconduct: labels keep these dimensions separate (proposal §3.3).
+- **D3:** a company-period is suspicious if the company is a fraudulent scheme member and has a fraudulent record that quarter (supplier side: supply quarter; buyer side: claim quarter), or the scheme marked that quarter directly. The only "direct" case: an **F4 trader's non-filed quarters after it disappears**.
+- **Edge cases are always `risk = normal`**; they add their family to `families` but never make a row suspicious, so false alarms on each edge case can be read straight from `company_period_labels`.
+- **Edge case L5 invoices are `vat_consistency = consistent`**: claiming a quarter late is legitimate.
+- **F1 invoices are consistent** (the shell declares correctly; the loss is in payment); **F4 and "under-declare" scheme invoices are inconsistent**.
+- **Shell cover sales** (`produced_by = shell_cover_sale`) and **shell purchases** (`shell_purchase`) are labelled normal: the counterparties did nothing wrong. The shell's quarter is suspicious anyway because of its fraud invoices.
+- **F6 shells' dormant quarters after use are normal** (they file compliant nil returns), unlike F4's post-disappearance non-filing.
+- All scheme members are fraudulent (D14: no innocent buyer in the pilot).
+
+---
+
+## 8. Fraud families, as built
+
+Described at typology level only (ethics, proposal §4.13). Training families F1–F4 and F6 appear only in training and development, only in P05–P08.
+
+### 8.1 What every scheme has in common
+
+- **One fraudulent buyer:** an established business (registered before P01, with honest purchases in P01–P04 and throughout), so it has a real history to jump against.
+- **One or more shells:** added on top of the 300 honest companies (D17). About **30% are old registrations that sat dormant** before the scheme, so "young supplier" is a signal, not proof. Shells sell categories their own industry sells and the buyer's industry buys (no industry–goods mismatch; see 8.3).
+- **Cover sales (D18):** ≈40% of F1, F2 and F6 shells also sell a little to 1–2 innocent businesses, so "sells to a single buyer" is a signal, not proof. F3 shells (single buyer is the pattern) and F4 shells (D14) don't.
+- **Shell purchases (D19):** ≈50% of shells buy a few inputs from ordinary suppliers, some before their first sale, capped at 30% of their sales so no shell claims a refund. So "sales but no purchases" is a signal, not proof.
+- **Point of loss:** every scheme loses VAT. The audit checks that the input VAT the buyer claimed exceeds the VAT the shells paid, scheme by scheme.
+- **Volume:** schemes are added one family at a time, in turn, until ≈5% of used company-periods are suspicious. Schemes mostly last 1–2 quarters so the 5% budget holds more of them.
+- **Buyers claim fraud invoices in the supply quarter** (no late claims in fraud).
+
+### 8.2 Family by family: proposal → change → as built
+
+| Family | Proposal (Table 3) | What changed and why | As generated | Where VAT is lost |
+|---|---|---|---|---|
+| **F1** Fictitious supplier | "A buyer records purchase invoices from a newly registered or shell supplier for goods never delivered, and reclaims the VAT." | **Redefined (D9).** "Goods never delivered" is not visible in any data, so old F1 differed from F4 only in something unobservable; per-family recall would be meaningless. New F1 covers the gap e-invoicing leaves open: an honest-looking return with unpaid VAT. Needed the new `vat_payments` table | One shell invoices the buyer for 1–2 quarters at ≈1–2.5× the buyer's usual amounts. Shell files and declares output VAT exactly | **Doesn't pay** (paid 0 of amount due) |
+| **F2** Threshold structuring | "A large fictitious supply is split into many invoices just below the AED 10,000 level at which Decision 13 verification may be waived." | **Refined.** Revised family document: the exemption is lost once one supplier exceeds AED 100,000 in 12 months, so larger frauds need several suppliers; splitting alone creates no loss, so a point of loss was added (D10). The revised document's idea of treating F2 as a "tactic layered on F1/F4" (R2) was **rejected**: F2 stays its own family | One shell (60%) or 2–3 **unlinked** shells (no shared attributes). Every invoice net **AED 9,000–9,999.99**; ≤10 invoices per shell, so each stays under AED 100,000 in 12 months | Per scheme, at random: doesn't pay, or declares nil or 10–40% (D10) |
+| **F3** Spreading across related suppliers | "Volume is spread over several shell suppliers that share an address, contact or bank account, so each looks small." | **Minor.** Point of loss made explicit (D10). Revised document's "address/contact changed more than twice in 12 months" indicator **parked** | 3–4 shells share an address (70%), contact (50%) and/or bank (40%) token (at least one). Each sells **only** to the buyer, at 0.4–0.8× usual amounts | Per scheme: doesn't pay, or under-declares (D10) |
+| **F4** Missing-trader under-declaration | "The supplier charges VAT and the buyer reclaims it, but the supplier files a nil or low return and disappears." | **Tightened.** Real missing traders often just don't file, so returns can be `not_filed` (D11). Reverse-charge goods (B2B electronics, gold, diamonds) are excluded, since F4 is impossible there. The missing VAT never appears in any quarter, which separates F4 from edge case L5 (D13). All members complicit (D14). Buffer-company variant **parked** | One missing trader invoices for 1–2 quarters at 1–3×. Files nil (30%), declares 10–40% (30%) or doesn't file (40%); then files nothing for the rest of the window (those quarters are suspicious) | Under-declaration or non-filing |
+| **F5** Credit-note manipulation | Held out | Nandana only (D8). Not described here | — | — |
+| **F6** Rapid onboarding and churn | "Suppliers are registered, used heavily for one or two periods, then go dormant and are replaced." | **Tightened.** The "stop" must be visible inside the data, so schemes start in **P05–P06** (not P07); deregistration added; point of loss added (D10). Honest counterpart L7 (short-lived honest suppliers) **parked** | 2–3 shells used one after another, 1 quarter each (20% two), each registering 1–8 weeks before use. After use ≈60% deregister, the rest file nil returns | Per scheme: doesn't pay, or under-declares (D10) |
+| **F7** Circular invoice chains | Held out | Nandana only (D8). Not described here | — | — |
+
+### 8.3 Fraud signals deliberately **not** generated
+
+- **Industry vs goods mismatch** (proposal F1 detection idea): honest data has none, so any mismatch would flag fraud with certainty. Needs an honest counterpart first.
+- **Payment arrears** as a defender clue: payment is known only after the due date; a lagged "arrears" clue (with/without comparison) is parked.
+
+### 8.4 Example schemes
+
+[data/pilot/scheme_examples.md](data/pilot/scheme_examples.md) shows one scheme per family (training economy) as plain tables: members, all shell sales, shell returns and payments, and the buyer's honest vs fraud input VAT per quarter. Regenerate with `python3 audit/scheme_examples.py data/pilot`.
+
+---
+
+## 9. Legitimate edge cases, as built
+
+Proposal §3.2, Table 4: a detector trained only on fraud and plain trade learns to flag anything unusual; edge cases make it learn *suspicious* rather than *unusual*. They appear in **every** economy with the same settings (so calibration sees them as often as training), are always labelled normal, and the false-positive rate on each is a reported metric. Companies used for edge cases L1, L2, L3 and L6 are not reused for another case; L4 and L5 are drawn from ordinary invoices and can land on any company. Fraud buyers and shells are chosen from companies not already used.
+
+| Case | Proposal (Table 4): prevents learning that… | As generated | Per economy: instances; company-periods touched in P05–P08 |
+|---|---|---|---|
+| **L1** Seasonal spike | …an input-VAT spike means fraud | An established buyer's purchases jump to **2–3× a typical quarter by value** (so input VAT jumps), in the **same quarter of both years**, from suppliers it already buys from | 8 buyers; 8 |
+| **L2** New supplier, large first order | …a new supplier means fraud (counterpart of F1) | A company registered in P01–P07 makes its **first sale within 30 days**: ≈4–8× a typical amount to an established buyer; then trades normally and buys its own inputs | 4–5 suppliers (target 6); 4–8 |
+| **L3** Annual bulk purchase | …a large invoice means fraud | An established buyer buys **5–10× its usual size** from a usual supplier, in the same quarter each year | 8 buyers; 15–16 |
+| **L4** Legitimate credit notes | …a credit note means fraud (counterpart of F5) | ≈1% of honest invoices get a credit note 5–60 days later: 25% full cancellations (cancelled order, returned goods), 75% partial 10–50% (pricing error, volume discount, partial return). Supplier adjusts in the credit note's quarter; buyer reverses in the same quarter, or the next (15%) | 44–48 credit notes; 43–53 |
+| **L5** Timing differences | …every cross-match gap means fraud (counterpart of F4) | ≈5% of honest invoices issued in the **last 3 weeks of a quarter** are claimed by the buyer **one quarter later** (≈10% of them two quarters later, D13). Supplier declares on time | 220–239 invoices; 173–193 |
+| **L6** Group companies | …a shared attribute means fraud (counterpart of F3) | 8 groups of 2–4 established companies share an address; some also share a contact (30%) or bank (10%); members trade with each other | 8 groups; 88–104 |
+
+Notes:
+- **Edge case L5 dominates:** it touches ≈15% of used company-periods, so it is the main test of whether cross-matching over-flags. Two-quarter delays fall outside the ±1-quarter cross-match window by design (D13).
+- **Edge case L2 is too small** (4–5 per economy) to measure its false-positive rate reliably; it competes with F1 for the small pool of new companies. Raising the honest new-company share would help (open, Section 15).
+- **Parked counterparts** from the revised family document: L7 (short-lived honest suppliers, for F6), L8 (honest two-way trade between group companies, for F7); honest near-threshold splitting (for F2) also not built.
+
+---
+
+## 10. What changed from the proposal
+
+| Proposal section | Original | Now | Why | Ref |
+|---|---|---|---|---|
+| §3.3 Splits | "Data is split by company" | Separate economies: 1 training, 1 development, 2 calibration (later test, final test) | Company split leaks across a trading network and cuts schemes apart | D1, D2 |
+| §3.3 Scale | Pilot ≈5,000 invoices | ≈5,000 **per economy** (≈19,000 across four) | Each economy must be a full market | — |
+| §3.3 Generator | 6–8 quarterly periods | 8 quarters: P01–P04 history, P05–P08 used | Full year of history; F2 12-month rule; year-on-year edge cases | — |
+| §3.3 Generator | "Every invoice and credit note is rendered as PINT-AE XML and must pass the official validator" | Not built; `xml_path`/`xml_checksum` empty; `technical_validity = unchecked` | Deferred; renderer has no owner | Open |
+| §3.3 Table 5 | VAT returns: output, input, adjustments, net, filing date | Added `filing_status` (on_time/late/not_filed), `due_date` | Missing traders often don't file; honest lateness needed | D11, D12, D16 |
+| §3.3 Table 5 | — | New `restricted/vat_payments` | New F1 ("declares, doesn't pay") and the attacker reward need payment facts | D9 |
+| §3.3 Table 5 | Invoices: tax period | Added `buyer_claim_period` | Needed for edge case L5 and the cross-match | D6, D13 |
+| §3.3 Table 5 | Credit notes: original invoice, date, amount, reason | Added `supplier_adjust_period`, `buyer_adjust_period` | Needed to generate and label L4 (and F5) | — |
+| §3.3 Labels | Separate label dimensions | Kept; plus derived `company_period_labels` and `scenario_members` with roles | The defender flags company-periods; scheme-level marking needs members | D3, D4 |
+| §3.2 Table 3 | F1 "goods never delivered" | F1 "declares correctly, doesn't pay" | Old F1 indistinguishable from F4 in data | D9 |
+| §3.2 Table 3 | F2, F3, F6 without a stated point of loss | Each scheme: shells don't pay or under-declare | Without a loss it's honest trade | D10 |
+| §3.2 Table 3 | F2 below AED 10,000 | Also ≤ AED 100,000 per shell per 12 months; one or several unlinked shells | Decision 13 detail from the revised family document | — |
+| §3.2 Table 3 | F4 "nil or low return and disappears" | Also "doesn't file"; never declared in any quarter; all complicit | Realism; clean separation from L5 | D11, D13, D14 |
+| §3.2 Table 3 | F6 "dormant and replaced" | Starts P05–P06; deregister or dormant | Stop must be visible in the data | — |
+| §3.2 Table 4 | L1–L6 one-liners | Concrete rules and rates (Section 9) | Needed to generate | — |
+| §1.2/§1.7 | B2B e-invoicing | B2B only: no consumers, no retail industry; reverse-charge goods excluded | Scope; F4 impossible under reverse charge | D15 |
+| §3.4 Table 8 | V1–V5 | V2 done; V1 not built; V3 assessed (not met at invoice level, Section 12); V4, V5 later | — | Open |
+| §3.5 | Rotation check and overlap ablation in Experiment 1 | Not yet run | Time; needs test economy | Open |
+| §4.2 Decision rule | Flag if any layer fires; thresholds set on "clean validation data" | Same, made concrete: Option B attribution; dedicated honest calibration economies; one 1% budget shared by all layers | — | D4, D7 |
+| §4.2 D-MEM | Per-invoice features and rules | Per-invoice clues and **single-invoice** rules only | D-MEM must have no memory; return rules need period data | D5 |
+| §4.2 Rules | "supplier–buyer output–input cross-match" | Cross-match counts buyer claims in the supply quarter or the next one | Honest late claims (L5) must not trigger it | D6 |
+| §4.4 Reward | Net illicit VAT = input claimed − output **declared** | Proposed: − output **paid** (needs `vat_payments`) | With new F1, declared-but-unpaid is a loss | R4, open |
+| §4.10 Stack | NetworkX graph features; Faker; saxonche; pytest; MLflow or JSON logs | Graph clues computed directly in Python (no NetworkX); Parquet; JSON manifests and `frozen.json`; Faker/saxonche/pytest not installed | Simplicity; XML deferred | — |
+| §4.11 Timeline | 2–8 Dec: random and scripted attackers end to end; V4 review arranged | Attackers not started; V4 not arranged | Time spent on data quality | Open |
+
+---
+
+## 11. Decisions register
+
+Status: **Adopted** = in use for the pilot. **Pending** = in use as a setting but the named teammate has not confirmed. **Open** = no answer yet.
+
+### 11.1 Data and generation
+
+| ID | Decision | Why it matters | Confirms | Status |
+|---|---|---|---|---|
+| D1 | Separate synthetic economies (1 training, 1 development, 2 calibration) instead of splitting by company | Prevents leakage through the trading network; keeps schemes whole | Nandana | Adopted |
+| D2 | Calibration economies contain no fraud and are used only to set thresholds | Every calibration alarm is a false alarm; enough honest company-periods for a 1% rate | Nandana | Adopted |
+| D3 | Company-period labels derived from record labels (fraudulent member + fraudulent record that quarter, or quarter marked directly by the scheme) | Defines what "suspicious company-period" means for calibration and marking | Nandana | **Pending** |
+| D8 | Nandana alone writes and generates F5 and F7 | Blind design keeps the held-out test honest | Nandana | **Pending** |
+| D9 | New F1 ("declares correctly, doesn't pay") and `vat_payments` table | Makes F1 observable and distinct from F4 | Neha; Anurag (reward) | Adopted |
+| D10 | F2, F3, F6 stay separate families; each scheme's shells don't pay or under-declare (random per scheme) | Every scheme has a point of loss; per-family results stay clean | Neha | Adopted |
+| D11 | Returns can be on time, late or not filed | Realistic missing traders; attacker needs a "don't file" action | Neha; Anurag | Adopted |
+| D12 | Honest: ≈15% of returns late, ≈2% of payments late but paid in full; due 28 days after quarter end | FTA 2026: 83% filed on time, 98% paid on time. Otherwise "late" would mean fraud | Nandana | Adopted |
+| D13 | Edge case L5 delays mostly one quarter, a few two; in F4 the missing VAT never appears in any quarter | Keeps honest delay and fraud clearly different | Neha | Adopted |
+| D14 | In F4 all companies are complicit (no innocent buyer) | Simple labels for the pilot | Neha | Adopted; may be revisited (Decision 13 "should have known") |
+| D15 | B2B only; no retail; closed economy, so ≈48% of honest returns are refund positions | Proposal scope; refund position is normal here, not a fraud signal | Team | Adopted |
+| D16 | Honest companies with no trade in a quarter skip the nil return 10% of the time | Otherwise "not filed" = fraud with certainty; gives ≈83% on time overall | Neha | Adopted |
+| D17 | Shells are added on top of the 300 honest companies | Honest market identical in size and shape across all economies | Nandana | Adopted |
+| D18 | ≈40% of F1, F2, F6 shells make cover sales to innocent businesses (labelled normal) | Removed the "every shell has exactly one customer" giveaway | Neha | Adopted |
+| D19 | ≈50% of shells buy some inputs (labelled normal), capped at 30% of their sales | Removed the "every shell has sales but no purchases" giveaway, found by the first defender run | Neha | Adopted |
+
+### 11.2 Defender and evaluation
+
+| ID | Decision | Why it matters | Confirms | Status |
+|---|---|---|---|---|
+| D4 | Option B: invoice scores (layers L2, L3) to the buyer's quarter as the highest score among its purchases; return rules to the filer. Main measure: scheme-level recall | Honest suppliers aren't flagged for a fraudulent buyer's behaviour; matches how audits work | Anurag (also defines "detected" for attackers) | **Pending** |
+| D5 | D-MEM uses only rules checkable on a single invoice | D-MEM must have no memory (H2 depends on it) | Neha | **Pending** |
+| D6 | Cross-match looks at the neighbouring quarter (implemented: claims in the supply quarter or the next) | Honest late claims (L5) must not raise alarms | Neha | **Pending** |
+| D7 | All alarm sources together stay within the 1% FPR; rules use their share first; the rest split **equally** between layers L2 and L3 | One audit budget, shared; the equal split is a setting | Neha, Anurag | **Pending** |
+| R4 | Attacker reward counts VAT **paid** rather than declared | Needed for the new F1 to count as a successful attack | Anurag | **Open** |
+| — | "Detected" for the attacker = any company-period of a controlled company flagged | Defines attack success | Anurag | **Open** (proposed) |
+| — | Rule tolerance: a gap counts above max(AED 1,000, 5%) | Rounding and tiny honest errors shouldn't raise alarms | Neha | **Pending** |
+
+### 11.3 Considered and decided against (or deferred)
+
+| Idea | Outcome | Reason |
+|---|---|---|
+| R2: treat F2, F3, F6 as disguises layered on F1/F4 | Rejected; separate families (D10) | Keeps per-family results interpretable |
+| Option A: invoice scores to both supplier and buyer | Rejected for Option B | Flags honest suppliers of fraudulent buyers |
+| A "late claim" rule (buyer claims > 1 quarter after supply) | Not included | Fires only on honest L5 two-quarter delays; would use up the 1% budget alone |
+| `vat_payments` as a scoring-time defender input | No | Payment known only after the due date: leakage. Lagged arrears clue parked |
+| Raise honest new-company share from 8% to ≈15% | **Deferred by Anish: keep 8% for now** | Should be based on a public UAE registration figure, not tuned to make the defender look worse |
+| Move P01 to October 2027 | Not done; noted | Date-only change; no effect on results |
+| Five calibration economies | Two for the pilot | Time; add more later to tighten the FPR |
+| Generate industry–goods mismatch for shells | Not generated | No honest counterpart: would be a perfect giveaway |
+
+---
+
+## 12. Defender internals and results (not for the F5/F7 designer)
+
+> **Nandana: skip this section** (blind design, proposal §3.5).
+
+### 12.1 Layers as built
+
+| Layer | D-MEM | D-FULL |
+|---|---|---|
+| L0 PINT-AE pre-check | Not built (V1 pending) | Not built |
+| Layer L1 rules: invoice rules IR1 (arithmetic: line = qty × price, net = sum of lines, VAT = 5% half-up, gross = net + VAT, breakdown agrees), IR2 (rate 5%, category S, known goods category) | Yes | Yes |
+| Layer L1 rules: return rules RR1 cross-match (buyers' claims on a supplier's invoices for quarter q, claimed in q or q+1, exceed what it declared), RR2 period reconciliation (declared output/input/adjustments differ from own e-invoices and credit notes), RR3 not filed while issuing invoices | No (D5) | Yes |
+| Layer L2: XGBoost (main, used in decisions); logistic regression (baseline, reported) | P clues | P+H+G clues |
+| Layer L3: Isolation Forest (no labels) | P clues | P+H+G clues |
+
+Rule tolerance: max(AED 1,000, 5% of the expected amount). The rules are **v0 placeholders written from the proposal's list; Neha owns the rule register.**
+
+### 12.2 Clues
+
+- **P, per invoice (23):** log net amount, number of lines, max quantity, service vs goods, goods-category one-hots, round-number flags, near-threshold (AED 9,000–9,999.99) and over-threshold flags, day in quarter, days to quarter end, VAT rate.
+- **H, history (19):** supplier age and "young" flag; supplier's prior sales count and value, number of customers, days since first sale, prior purchases, near-threshold share, prior credit notes, worst past declared-vs-invoiced gap, past non-filed returns; industry–goods mismatch (constant in this data); buyer's recent input VAT vs its trailing year, share of the buyer's recent input VAT from young suppliers, amount vs buyer's median, buyer history length; pair: prior invoices, invoices in the last 30 days, net in the last 365 days.
+- **G, graph (7):** new suppliers per buyer in 90 days, supplier exclusivity to this buyer, shared-attribute cluster size, buyer's suppliers sharing an attribute with this supplier, registration-date clustering among the buyer's suppliers, 2-cycle and 3-cycle participation.
+- **Point in time:** an invoice's clues use only invoices and credit notes from earlier days, returns filed before that day (or known missing after their due date), and attributes valid that day. Code: `defender/features.py`.
+- The two clues that overlap held-out families (proposal §3.5: credit notes, short cycles) are included; the with/without ablation is not yet run.
+
+### 12.3 Training and calibration
+
+- Training rows: invoices supplied in P05–P08 of the training economy: **2,545 (154 fraud)**. P01–P04 only feed clues.
+- XGBoost: 300 trees, depth 3, learning rate 0.05, subsample 0.8, colsample 0.8, `scale_pos_weight` = negatives/positives. Logistic regression: standardised, class-balanced, C = 0.5. Isolation Forest: 300 trees. All seeded (0); results are reproducible.
+- Calibration: calibration_1 + calibration_2, 2,358 company-periods in P05–P08, 23 alarms allowed. Rules fired 0 times on calibration. The top-m company-periods by L2 and by L3 are flagged with the same m, increased until the union reaches the budget: 22 alarms (0.93%).
+- Frozen thresholds: **D-MEM τ2 = 0.959, τ3 = 0.575; D-FULL τ2 = 0.856, τ3 = 0.542.**
+- Frozen artefacts per variant: `models.joblib`, `frozen.json` (version, clue list, thresholds, SHA-256 of training and calibration manifests).
+
+### 12.4 Results v0 (development economy, P05–P08, 1% FPR)
+
+| Measure | D-MEM v0 | D-FULL v0 |
+|---|---|---|
+| **Scheme-level recall** (main) | 2/14 (14%) | 14/14 (100%) |
+| Company-period recall | 2/64 (3%) | 35/64 (55%) |
+| Company-period precision | 2/8 (25%) | 35/53 (66%) |
+| F1 score | 0.06 | 0.60 |
+| FPR on honest company-periods | 0.5% (6/1,192) | 1.5% (18/1,192) |
+| Company-period PR-AUC (max L2; rule alarm = 1) | 0.068 | 0.570 |
+| Invoice PR-AUC: XGBoost / logistic regression / Isolation Forest | 0.105 / 0.113 / 0.100 | 0.921 / 0.904 / 0.409 |
+| Buyer company-periods caught / supplier company-periods caught | 2/26 / 0/38 | 25/26 / 10/38 |
+
+Per family, D-FULL: every scheme caught in every family; company-period recall F1 6/12, F2 8/12, F3 4/18, F4 10/12, F6 7/10. D-MEM catches only F2 (near-threshold amounts), 2 of 4 schemes.
+False alarms on edge cases (D-FULL): edge case L1 0/8, L2 2/6, L3 0/15, L4 1/45, L5 10/186, L6 2/92; plain honest 7/880.
+Which layer: D-FULL true alarms L2 17, rules 10 (all F4 and under-declaring shells), L2+L3 8; false alarms L2 13, L3 5, rules 0.
+Full tables: [defender/v0/results.md](defender/v0/results.md).
+
+### 12.5 How to read these results
+
+- **D-MEM barely works, as expected.** Fraud here is mostly visible only across invoices and time; single-invoice clues catch only F2's near-threshold amounts. This is the setting where H2 predicts the RL attacker has little advantage.
+- **D-FULL is too easy at invoice level (PR-AUC 0.92); V3 ("PR-AUC well below 1.0") is not met there.** The strongest clues are supplier lifecycle: days since the supplier's first sale (≈56% of XGBoost importance), number of customers (14%), prior purchases (10%). In this data an honest supplier that starts selling mid-window is almost always one of the 8% newly registered honest companies. **All 13 honest false alarms from layer L2 were buyers from honest suppliers that had only recently started selling:** 12 registered in 2028, and one registered in 2023 but first sold in October 2027. The strength of this clue therefore depends on the **8% placeholder** (Section 13). A quick five-clue model (not the defender) already reaches invoice PR-AUC ≈0.77 (`data/pilot/shortcut_report.md`, part 3).
+- **Rules catch under-declaration and non-filing with zero false alarms** because honest returns in the generator are error-free. Real returns contain honest mistakes; this flatters the rules layer.
+- **Shells are mostly missed** (supplier recall 26%), as expected under Option B; scheme-level recall hides this, so always report both.
+- **FPR on development is 1.5%, not 1%.** The thresholds rest on 22 alarms; with ≈11 expected on development, 18 is within small-sample noise. More calibration economies would tighten it.
+- **Max aggregation favours busy buyers** (more purchases, more chances of one high score); layer L3's false alarms are high-volume buyers.
+- **Small numbers:** 14 development schemes, 2–4 per family. Per-family figures are indicative only.
+- **The first run (before D19) had invoice PR-AUC 0.96 driven by "supplier has never bought anything"** (57% importance): a generator quirk, fixed in the data, not in the defender. Lesson: when a single clue dominates, inspect the data before trusting the model.
+
+### 12.6 Leakage safeguards on the defender
+
+- `defender/data.py::load_business` reads only `business/`. Labels are loaded only in `run.py` for training and marking; `restricted/` is never read.
+- `audit/defender_time_leak_test.py` rebuilds every clue from data cut off at three dates and checks that clues for earlier invoices are identical: **PASS**. A planted future-looking clue was caught in every cut.
+
+---
+
+## 13. Assumptions
+
+Placeholders are values we chose without a public source; they should be replaced or justified.
+
+### 13.1 Market (honest trade)
+
+| Assumption | Value | Placeholder? | Who should check |
+|---|---|---|---|
+| Honest companies per economy | 300 | Design (proposal) | — |
+| Company sizes | Lognormal(0, 1.2); bands by rank: 5% large, 15% medium, 35% small, 45% micro | Yes | Nandana |
+| Industries and shares | 12 B2B industries (construction 10%, building-materials trading 7%, manufacturing 9%, raw-materials trading 5%, general trading 19%, food distribution 8%, IT services 7%, professional services 10%, logistics 8%, hospitality 7%, facilities management 6%, equipment rental 4%); each sells one category and buys from a fixed list | Yes | Nandana |
+| Goods categories | 12, each goods or service with a typical line amount (e.g. raw materials AED 18,000, construction services 35,000, general goods 3,000) | Yes | Nandana |
+| Emirates | Dubai 45%, Abu Dhabi 25%, Sharjah 15%, Ajman 7%, RAK 5%, Fujairah 2%, UAQ 1% | Yes | Nandana |
+| Seasonality (trade multiplier) | Q1 0.95, Q2 1.00, Q3 0.85, Q4 1.20 | Yes | Nandana |
+| Trading network | Each buyer keeps stable suppliers per category it buys; larger suppliers win more customers (heavy-tailed) | Pattern from literature (Chica et al., 2021) | V2 checks it |
+| **Honest new companies** | **8% register during P01–P07** | **Yes, and it matters most** (drives the supplier-age clue) | Nandana: find public FTA registration figures |
+| Honest deregistrations | 2% in P05–P08 | Yes | Nandana |
+| Honest address changes | 10% change once | Yes | Nandana |
+| Amounts | Follow Benford's law (MAD < 0.015, checked) | Literature (Nigrini) | — |
+| B2B closed economy | All VAT is someone's output and someone's input; ≈48% of honest returns are refund positions | Consequence of scope | State in report |
+| Excluded | Consumers/retail, reverse-charge goods, zero-rated/exempt supplies, designated zones, imports/exports | Scope | — |
+
+### 13.2 Behaviour and tax mechanics
+
+| Assumption | Value |
+|---|---|
+| VAT | 5% standard rate, category S only; VAT rounded half-up to the fils |
+| Return and payment due | 28 days after quarter end |
+| Late filing | ≈15% of returns; it is a habit: 30% of companies file late often, the rest rarely (5%). Late filings arrive 1–60 days after the due date |
+| On-time filing overall | ≈83% (FTA 2026), with D16 |
+| Late payment | ≈2%, paid in full, 1–45 days late |
+| Honest nil-return skipping | 10% of quarters with no trade (D16) |
+| Honest returns | Match the company's invoices and credit notes **exactly** (no honest errors). Unrealistic; flatters rules |
+| Refunds | Not modelled: amount due = max(net position, 0) |
+| Buyers claim input VAT | In the supply quarter, except edge case L5 |
+| Decision 13 | AED 10,000 verification threshold used; AED 100,000 per supplier per 12 months respected by F2 shells; AED 375,000 not used. Higher thresholds unconfirmed |
+
+### 13.3 Fraud and labels
+
+| Assumption | Value |
+|---|---|
+| Fraud prevalence | ≈5% of used company-periods: a design choice, not a real-world estimate (proposal §3.3) |
+| Family mix | Equal shares of suspicious company-periods per family (round-robin) |
+| Shells | 30% aged dormant registrations; 40% of F1/F2/F6 make cover sales; 50% buy inputs |
+| Fraud amounts | 1–2.5× (F1), 1–3× (F4), 1–2× (F6), 0.4–0.8× (F3) of the buyer's usual amounts; F2 fixed band |
+| Complicity | All scheme members fraudulent (D14) |
+| Labels | Exact, because we generated the data; no label noise |
+
+### 13.4 Evaluation
+
+| Assumption | Value |
+|---|---|
+| FPR budget | 1% of honest company-periods (provisional, proposal §4.2) |
+| Budget split | Rules first, then equal between layers L2 and L3 (D7, pending) |
+| Feedback timing | The defender sees returns as soon as filed; the attacker gets immediate feedback (proposal §4.3 limitation) |
+
+---
+
+## 14. How we know the data is safe: checks and what they caught
+
+**The standing rule:** "If the data is garbage, nothing good comes out." The defender was built only after this gate: edge cases and training families built, every audit check passing, a shortcut test, and manual inspection of schemes.
+
+| Check | What it guarantees | Result | Run |
+|---|---|---|---|
+| Generator checks | Integrity, arithmetic, honest returns match, labels complete, **same seed → identical data** (each economy generated twice) | All pass | `python3 -m vatgen.run --out data/pilot` |
+| Independent audit | Re-checks the written files **without importing the generator**: structure, SYN- IDs, no 15-digit numbers or name columns, references, arithmetic in fils, calendar, registration windows, one return per registered company-quarter, honest returns and payments, filing rates, labels only in `labels/`, no payment data in `business/`, IDs don't leak (company IDs random, invoice IDs date-ordered), credit-note rules, each edge case's definition, each fraud family's definition, point of loss per scheme, D3 labels exact, separation between economies, V2 realism | **621 checks, 0 fail** | `python3 audit/audit_data.py data/pilot` |
+| Mutation test of the audit | The audit itself was tested by planting 18 errors in a copy (e.g. VAT off by 1 fils, credit larger than invoice, outsider sharing a group address, L1 spike in one year only, F1 shell that pays, F2 invoice above 10,000, F4 VAT declared later, fraud in a history quarter) | 18/18 caught | (scratch scripts; re-create if needed) |
+| Shortcut test | A model on **meaningless** fields (ID order within a day, row position, day of week, fils part of amounts, token digits, company ID) scores at chance (ROC-AUC 0.45 fraud invoices, 0.51 shells; pass band 0.35–0.65). No single real signal is a perfect detector | Pass | `python3 audit/shortcut_test.py data/pilot` |
+| Scheme examples | Human-readable example per family for manual inspection | Inspected; matches definitions | `python3 audit/scheme_examples.py data/pilot` |
+| Defender time-leak test | No clue uses future data | Pass | `python3 audit/defender_time_leak_test.py data/pilot` |
+| V1 (PINT-AE) | Every document valid under the official standard | **Not built** | — |
+
+**What these checks caught along the way** (each fixed, and why it mattered):
+
+1. **Edge case L1 wasn't a real spike:** it added a fixed number of invoices that disappeared in normal noise; rebuilt to raise purchases by value (2–3×), from suppliers actually used.
+2. **The audit crashed on missing values** instead of reporting them; made crash-safe (a missing amount can never match a real one).
+3. **"Not filed" meant fraud with certainty** → honest nil-return skipping (D16).
+4. **Every shell sold to exactly one buyer** → cover sales (D18).
+5. **F6 stops fell off the end of the data** → F6 starts in P05–P06.
+6. **Long schemes used up the 5% budget** (one F3 scheme in training) → schemes mostly 1–2 quarters.
+7. **A cover buyer was later picked as a fraudulent buyer** (muddled labels) → cover buyers excluded from later schemes.
+8. **Every shell had sales but no purchases** (found by the first defender run, 57% of importance) → shell purchases (D19); clue added to the shortcut test.
+
+**Lesson for future generator changes:** every fraud behaviour needs an honest counterpart, or the defender learns a giveaway instead of a pattern.
+
+---
+
+## 15. Open items and next steps
+
+### 15.1 Needed for the interim (9 Dec)
+
+| Item | Owner | Note |
+|---|---|---|
+| Confirm pending decisions D3–D8, D7 split, rule tolerance | Nandana (D3, D8), Anurag (D4, "detected"), Neha (D5, D6, D7, rules) | All are in use as settings |
+| Review layer-L1 rules IR1–IR2, RR1–RR3 | Neha | `defender/rules.py` |
+| Environment design and random-attacker demo against frozen defenders | Anurag | See 15.3 for how to score attacker data |
+| Report: pilot statistics, V2, defender v0 metrics, limitations (Sections 12.5, 13) | Team | V1 reported as not done |
+
+### 15.2 Open questions
+
+| Question | Owner |
+|---|---|
+| Who builds the PINT-AE XML renderer (V1)? Validate all ≈19,000 documents or a sample? | Anish, Nandana, Neha |
+| Public UAE figures for industry shares, emirate shares, seasonality, **new-company share** | Nandana |
+| V2 tolerance beyond Benford | Nandana |
+| Reward on VAT paid vs declared (R4) | Anurag |
+| Decision 13 thresholds beyond AED 10,000 (100,000 per supplier per 12 months; 375,000): confirm from the text | Neha |
+| F4 innocent buyer: labelled honest or suspicious ("should have known")? Currently all complicit (D14) | Neha |
+| How attacker-created records enter the tables in Experiments 2–3 | Anurag |
+| The revised family document mentions "cross-cutting changes 1 and 2", which were never shared (one concerns F5's label quarter) | Author of that document, Nandana |
+| Nandana may already have seen the defender features in proposal §4.2; if so, note as a limitation | Nandana |
+| Course template or marking guide for the interim | Team |
+| Calendar start (Jan 2027 vs Oct 2027 phase-in) | Team, low priority |
+
+### 15.3 Next technical steps (in rough priority)
+
+1. **Scoring entry point for attackers.** `defender/run.py` trains, calibrates and scores in one go; there is no standalone "score these business tables with a frozen defender" function yet. Anurag needs one: load `models.joblib` + `frozen.json`, `build_features` on the business tables (including attacker records), `invoice_rules`/`return_rules`, `company_periods`, `decide`.
+2. **Realism of supplier age:** replace the 8% new-company share with a sourced figure, regenerate, re-audit, retrain; also enlarges the L2 pool.
+3. **Honest return errors:** small honest mismatches in some returns so rules have realistic false alarms.
+4. **Experiment 1 completion (proposal Table 10):** LOF vs Isolation Forest; rules-only / ML-only / anomaly-only / hybrid; clue sets P vs P+H vs P+H+G; bootstrap confidence intervals; SHAP for selected cases.
+5. **Test economy with F5 and F7** (Nandana, blind), then held-out recall, the with/without overlapping-clue ablation, and the leave-one-family-out rotation check.
+6. **V1:** XML renderer and official PINT-AE 1.0.4 validation; `precheck_results`.
+7. **Scale-up** to ≈50,000 invoices (more or larger economies) so per-family results stop resting on 2–4 schemes; more calibration economies.
+8. **Parked:** separate supplier model; lagged payment-arrears clue; F4 buffer variant; L7, L8 and an honest near-threshold counterpart; F3 address-change frequency; reverse-charge categories; credit notes scored as records.
+
+---
+
+## 16. Repository map and how to run
+
+```
+AIF/
+├── context.md                        ← this file
+├── AIF_Project_Proposal_Group1.md/.pdf
+├── AIF_Data_Description_v0.2.md      ← table and generation spec (D1–D19)
+├── Interim_Plan_and_Decisions.md     ← working plan of 6 Dec (partly superseded)
+├── figures/figure1_architecture.png
+├── vatgen/                           ← generator
+│   ├── config.py                     settings per economy, seeds, GENERATOR_VERSION
+│   ├── market.py                     companies, sizes, registration, attributes
+│   ├── trade.py                      relationships and honest invoices
+│   ├── edge_cases.py                 edge cases L1–L6
+│   ├── fraud.py                      F1–F4, F6, cover sales, shell purchases
+│   ├── returns.py                    VAT returns and payments (late, not filed)
+│   ├── labels.py                     record and company-period labels (D3)
+│   ├── finalize.py                   public SYN- IDs, tables, manifests
+│   ├── checks.py, run.py             generator checks, entry point
+│   └── state.py, calendar.py, industries.py
+├── audit/                            ← independent checks (do not import vatgen)
+│   ├── audit_data.py                 621 checks → data/pilot/audit_report.md
+│   ├── shortcut_test.py              → data/pilot/shortcut_report.md
+│   ├── scheme_examples.py            → data/pilot/scheme_examples.md
+│   └── defender_time_leak_test.py
+├── defender/                         ← defender v0
+│   ├── data.py, features.py, rules.py, model.py, decide.py, evaluate.py, run.py
+│   ├── README.md
+│   └── v0/                           frozen D-MEM and D-FULL, results.md, summary.json
+└── data/pilot/<economy>/{business,restricted,labels}/*.parquet + manifest.json
+```
+
+```bash
+python3 -m vatgen.run --out data/pilot            # regenerate all four economies (deterministic) + checks
+python3 audit/audit_data.py data/pilot            # independent audit (expect 0 FAIL)
+python3 audit/shortcut_test.py data/pilot         # shortcut / leakage test (expect PASS)
+python3 audit/scheme_examples.py data/pilot       # example schemes for manual review
+python3 -m defender.run --data data/pilot --out defender/v0   # train, calibrate, score, mark, freeze (~5 s)
+python3 audit/defender_time_leak_test.py data/pilot           # point-in-time test (expect PASS)
+```
+
+Environment: Python 3.11; numpy, pandas, pyarrow, scikit-learn 1.8, xgboost 3.2, joblib. Not installed: faker, saxonche, pytest, tabulate (the proposal's XML tooling is not needed until V1).
+
+---
+
+## 17. Rules for anyone (or any AI assistant) changing this project
+
+1. **Defender code reads `business/` only.** Never read `labels/` or `restricted/` in clue, rule or scoring code. Labels: only to fit layer L2 and to mark.
+2. **No future data in clues.** Any new clue must pass `audit/defender_time_leak_test.py`.
+3. **After any generator change:** bump `GENERATOR_VERSION`, regenerate, run the audit (0 fail), the shortcut test, the scheme examples and the time-leak test, retrain the defender, and update `AIF_Data_Description_v0.2.md` and this file.
+4. **Every fraud behaviour needs an honest counterpart**, or it becomes a giveaway. Check with the shortcut test's single-signal table.
+5. **Don't tune the data to make the defender look worse (or better)** without a cited, real-world reason. Placeholders are replaced by sourced figures, not by target results.
+6. **Blind design:** the defender builder never reads F5/F7 specs, code or records; the F5/F7 designer never reads the defender's clue list (Section 12 of this file, `defender/features.py`).
+7. **Calibration economies never contain fraud; the final test economy is never used by any attacker** and is opened once, at the end.
+8. **Every defender, including hardened ones, is recalibrated to the same 1% FPR** on the calibration economies before it is compared or frozen.
+9. **Synthetic only:** every ID and token `SYN-`; no real or real-looking tax numbers, names, addresses or bank details; no connection to real systems.
+10. **Typology level only:** describe fraud families as patterns, never as step-by-step evasion recipes (proposal §4.13). Publish weakness categories, not attacker policies.
+11. **Report honestly:** small numbers as "k of n", buyer and supplier recall alongside scheme-level recall, and every limitation in Section 12.5 and 13.
+12. **Decision IDs are stable.** New decisions continue from D20; don't renumber.
