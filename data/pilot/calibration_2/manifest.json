@@ -1,0 +1,86 @@
+{
+  "generator_version": "0.3.1",
+  "config": {
+    "economy_id": "calibration_2",
+    "role": "calibration",
+    "seed": 4404,
+    "n_companies": 300,
+    "n_quarters": 8,
+    "history_quarters": 4,
+    "start_year": 2027,
+    "target_invoices": 5000,
+    "suspicious_share": 0.0,
+    "scenario_invoice_reserve": 0.04,
+    "vat_rate_pct": 5,
+    "payment_due_days": 28,
+    "late_filing_share": 0.15,
+    "late_payment_share": 0.02,
+    "new_company_share": 0.08,
+    "honest_deregistration_share": 0.02,
+    "address_change_share": 0.1,
+    "nil_nonfiling_share": 0.1,
+    "l1_buyers": 8,
+    "l2_suppliers": 6,
+    "l3_buyers": 8,
+    "l4_credit_note_share": 0.01,
+    "l5_share": 0.05,
+    "l5_two_quarter_share": 0.1,
+    "l6_groups": 8,
+    "aged_shell_share": 0.3,
+    "shell_cover_share": 0.4,
+    "shell_purchase_share": 0.5
+  },
+  "python": "3.11.9",
+  "numpy": "2.3.5",
+  "pandas": "2.3.3",
+  "tables": {
+    "business/companies": {
+      "rows": 300,
+      "content_sha256": "c9cf9682b08f45c17ce9532690ec2e88ea75be9600dab32bdc178b05923fa51f"
+    },
+    "business/company_attributes": {
+      "rows": 933,
+      "content_sha256": "46a9b4cf3bd81f709c9e0601c097c678c8b863aea0229befedf5d46fdadd8938"
+    },
+    "business/invoices": {
+      "rows": 4874,
+      "content_sha256": "710cf821e2a8da8fbf1e792f7a0162e365005ed613e3865dc0897d3ccc74532f"
+    },
+    "business/invoice_lines": {
+      "rows": 8805,
+      "content_sha256": "e1e57ea1a1c629db1ef664d2a1b99e597544cef02ec017a4d89877e2513f8ecd"
+    },
+    "business/vat_breakdowns": {
+      "rows": 4874,
+      "content_sha256": "ef1d6b319f94a8b08b401af63f8575a996f7992624906efdb675ed8db7e05b3a"
+    },
+    "business/credit_notes": {
+      "rows": 48,
+      "content_sha256": "914a21248e04baf1a302fd9dcfef62db2627bef3cd9d2efe6b22a3a707081f63"
+    },
+    "business/vat_returns": {
+      "rows": 2325,
+      "content_sha256": "77281b2f9ad74b567568f9f8e324c33467b30d9484e45cee570705fa6122017d"
+    },
+    "restricted/vat_payments": {
+      "rows": 2325,
+      "content_sha256": "f73c2de311d302b3f3ceaf84f26e1c8079f5931bb4655003c0863d2cb1e8c2e5"
+    },
+    "labels/record_labels": {
+      "rows": 4922,
+      "content_sha256": "4b63f4faa3e090e984c484f5629335e2294c1516621aeae0ea7e63036acf18ec"
+    },
+    "labels/company_period_labels": {
+      "rows": 2325,
+      "content_sha256": "6e4e4deb4eeac0ac9aa25ae1e13d3f6296a35e270e0c5725e6a83c9a9a0b6ec6"
+    },
+    "labels/scenarios": {
+      "rows": 315,
+      "content_sha256": "44fce5b4e53d6f7b9318abdd16598ddde65e77204b7ed53b7c864d1a4d1b0efe"
+    },
+    "labels/scenario_members": {
+      "rows": 628,
+      "content_sha256": "36464aca578e2b49a349a09af76a8668a93358480edc85caaee26e3687f9c0d9"
+    }
+  }
+}

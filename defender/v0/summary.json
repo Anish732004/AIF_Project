@@ -1,0 +1,189 @@
+{
+  "D-MEM": {
+    "thresholds": {
+      "tau2": 0.9590287208557129,
+      "tau3": 0.5748365060214717,
+      "budget": 0.01,
+      "calibration_company_periods": 2358,
+      "allowed_flags": 23,
+      "flags_at_threshold": 22,
+      "rule_flags": 0,
+      "calibration_fpr": 0.009329940627650551
+    },
+    "results": {
+      "company_periods": 1256,
+      "suspicious": 64,
+      "flagged": 8,
+      "tp": 2,
+      "fp": 6,
+      "fn": 62,
+      "precision": 0.25,
+      "recall": 0.03125,
+      "fpr_honest": 0.0050335570469798654,
+      "f1": 0.05555555555555555,
+      "cp_pr_auc_l2": 0.06805264038286576,
+      "fpr_plain_honest": "3/880 (0%)",
+      "fpr_edge": {
+        "L1": "0/8 (0%)",
+        "L2": "0/6 (0%)",
+        "L3": "1/15 (7%)",
+        "L4": "0/45 (0%)",
+        "L5": "2/186 (1%)",
+        "L6": "0/92 (0%)"
+      },
+      "recall_family_cp": {
+        "F1": "0/12 (0%)",
+        "F2": "2/12 (17%)",
+        "F3": "0/18 (0%)",
+        "F4": "0/12 (0%)",
+        "F6": "0/10 (0%)"
+      },
+      "recall_role": {
+        "buyer": "2/26 (8%)",
+        "supplier": "0/38 (0%)"
+      },
+      "schemes": 14,
+      "scheme_recall": "2/14 (14%)",
+      "scheme_recall_value": 0.14285714285714285,
+      "scheme_recall_family": {
+        "F1": "0/3 (0%)",
+        "F2": "2/4 (50%)",
+        "F3": "0/2 (0%)",
+        "F4": "0/3 (0%)",
+        "F6": "0/2 (0%)"
+      },
+      "layers": {
+        "true alarms": {
+          "L3": 1,
+          "L2": 1
+        },
+        "false alarms": {
+          "L2": 5,
+          "L3": 1
+        }
+      },
+      "invoice": {
+        "invoices": 2531,
+        "fraud_invoices": 119,
+        "l2_score": {
+          "pr_auc": 0.10529705784228424,
+          "roc_auc": 0.516188316122469
+        },
+        "l2_lr_score": {
+          "pr_auc": 0.1132924821106743,
+          "roc_auc": 0.5403828197945845
+        },
+        "l3_score": {
+          "pr_auc": 0.10008617463382805,
+          "roc_auc": 0.6155148626614825
+        }
+      }
+    },
+    "top_features": {
+      "p_near_threshold": 0.318,
+      "p_cat_cleaning_maintenance": 0.066,
+      "p_over_threshold": 0.065,
+      "p_n_lines": 0.061,
+      "p_cat_logistics_services": 0.046,
+      "p_cat_professional_services": 0.046,
+      "p_log_net": 0.042,
+      "p_cat_food_products": 0.04
+    }
+  },
+  "D-FULL": {
+    "thresholds": {
+      "tau2": 0.8562650084495544,
+      "tau3": 0.5423491269948446,
+      "budget": 0.01,
+      "calibration_company_periods": 2358,
+      "allowed_flags": 23,
+      "flags_at_threshold": 22,
+      "rule_flags": 0,
+      "calibration_fpr": 0.009329940627650551
+    },
+    "results": {
+      "company_periods": 1256,
+      "suspicious": 64,
+      "flagged": 53,
+      "tp": 35,
+      "fp": 18,
+      "fn": 29,
+      "precision": 0.660377358490566,
+      "recall": 0.546875,
+      "fpr_honest": 0.015100671140939598,
+      "f1": 0.5982905982905983,
+      "cp_pr_auc_l2": 0.569642163932738,
+      "fpr_plain_honest": "7/880 (1%)",
+      "fpr_edge": {
+        "L1": "0/8 (0%)",
+        "L2": "2/6 (33%)",
+        "L3": "0/15 (0%)",
+        "L4": "1/45 (2%)",
+        "L5": "10/186 (5%)",
+        "L6": "2/92 (2%)"
+      },
+      "recall_family_cp": {
+        "F1": "6/12 (50%)",
+        "F2": "8/12 (67%)",
+        "F3": "4/18 (22%)",
+        "F4": "10/12 (83%)",
+        "F6": "7/10 (70%)"
+      },
+      "recall_role": {
+        "buyer": "25/26 (96%)",
+        "supplier": "10/38 (26%)"
+      },
+      "schemes": 14,
+      "scheme_recall": "14/14 (100%)",
+      "scheme_recall_value": 1.0,
+      "scheme_recall_family": {
+        "F1": "3/3 (100%)",
+        "F2": "4/4 (100%)",
+        "F3": "2/2 (100%)",
+        "F4": "3/3 (100%)",
+        "F6": "2/2 (100%)"
+      },
+      "layers": {
+        "true alarms": {
+          "L2": 17,
+          "L1": 10,
+          "L2+L3": 8
+        },
+        "false alarms": {
+          "L2": 13,
+          "L3": 5
+        }
+      },
+      "invoice": {
+        "invoices": 2531,
+        "fraud_invoices": 119,
+        "l2_score": {
+          "pr_auc": 0.9207287015751785,
+          "roc_auc": 0.9969968086737182
+        },
+        "l2_lr_score": {
+          "pr_auc": 0.9036785362864611,
+          "roc_auc": 0.9939936173474365
+        },
+        "l3_score": {
+          "pr_auc": 0.4092809374473665,
+          "roc_auc": 0.9199137366389342
+        }
+      }
+    },
+    "top_features": {
+      "h_supplier_days_since_first_sale": 0.559,
+      "h_supplier_n_customers": 0.143,
+      "h_supplier_prior_purchases": 0.099,
+      "p_near_threshold": 0.026,
+      "p_cat_manufactured_goods": 0.024,
+      "g_supplier_exclusivity": 0.018,
+      "g_reg_cluster": 0.017,
+      "h_pair_invoices_30d": 0.013,
+      "h_supplier_age_days": 0.01,
+      "h_supplier_near_threshold_share": 0.01,
+      "h_buyer_young_supplier_share": 0.009,
+      "g_buyer_new_suppliers_90d": 0.008
+    }
+  }
+}

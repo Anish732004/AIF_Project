@@ -1,0 +1,86 @@
+{
+  "generator_version": "0.3.1",
+  "config": {
+    "economy_id": "development",
+    "role": "development",
+    "seed": 2202,
+    "n_companies": 300,
+    "n_quarters": 8,
+    "history_quarters": 4,
+    "start_year": 2027,
+    "target_invoices": 5000,
+    "suspicious_share": 0.05,
+    "scenario_invoice_reserve": 0.1,
+    "vat_rate_pct": 5,
+    "payment_due_days": 28,
+    "late_filing_share": 0.15,
+    "late_payment_share": 0.02,
+    "new_company_share": 0.08,
+    "honest_deregistration_share": 0.02,
+    "address_change_share": 0.1,
+    "nil_nonfiling_share": 0.1,
+    "l1_buyers": 8,
+    "l2_suppliers": 6,
+    "l3_buyers": 8,
+    "l4_credit_note_share": 0.01,
+    "l5_share": 0.05,
+    "l5_two_quarter_share": 0.1,
+    "l6_groups": 8,
+    "aged_shell_share": 0.3,
+    "shell_cover_share": 0.4,
+    "shell_purchase_share": 0.5
+  },
+  "python": "3.11.9",
+  "numpy": "2.3.5",
+  "pandas": "2.3.3",
+  "tables": {
+    "business/companies": {
+      "rows": 322,
+      "content_sha256": "c7e1ebcdfb96490eadf35b13b57df28c6973307229a06b79d6dc4f21233f3d12"
+    },
+    "business/company_attributes": {
+      "rows": 1003,
+      "content_sha256": "7b8187337fca4b20685bb1123f69790dd171782249c6003c8dae2cd04ef81c40"
+    },
+    "business/invoices": {
+      "rows": 4640,
+      "content_sha256": "8272af404a561c4518cdeca47ef4a5e7586fce46cf3150f924a7dfb5026948f5"
+    },
+    "business/invoice_lines": {
+      "rows": 8236,
+      "content_sha256": "54e8a517fe055522b151fa124acec19d1bd5697290ed37c50de13a81df45c6a2"
+    },
+    "business/vat_breakdowns": {
+      "rows": 4640,
+      "content_sha256": "de99cf35e33be405667441613f8cc8c7f18e578550d82935f58d77ea8298c667"
+    },
+    "business/credit_notes": {
+      "rows": 44,
+      "content_sha256": "13ca3131c22f54c1f4ef93c181f4c733b3d31baab764a477e4d072d67834524a"
+    },
+    "business/vat_returns": {
+      "rows": 2421,
+      "content_sha256": "48dd3c56756c0c732aa3b171b51e3ac97a9e68eddc5d4f173c068defee29db1d"
+    },
+    "restricted/vat_payments": {
+      "rows": 2421,
+      "content_sha256": "ce3e3e0fe04305670e96babdc49e41cd116da3b2e287329e9d15fe5c71f7ddfc"
+    },
+    "labels/record_labels": {
+      "rows": 4684,
+      "content_sha256": "c172b2a98096f6e7cd5fa6c5578c0b5146226a5ca1dc7beea7d3264c6af12058"
+    },
+    "labels/company_period_labels": {
+      "rows": 2421,
+      "content_sha256": "976f776367b4ac3c839ff43174bb2f19883883cbbe9c6f46f0f91b44e9bc4a96"
+    },
+    "labels/scenarios": {
+      "rows": 307,
+      "content_sha256": "cf717a79ba756d5bb55c48ad45dfad9f9a08b5b027d0118a88f4e8dadd8af40d"
+    },
+    "labels/scenario_members": {
+      "rows": 621,
+      "content_sha256": "9ee20a4ef222512dd631f02769150870e96a64116f0f4837435a50819d781c94"
+    }
+  }
+}

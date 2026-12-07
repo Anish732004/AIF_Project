@@ -1,0 +1,51 @@
+{
+  "defender": "D-MEM",
+  "version": "0.1.0",
+  "frozen_at": "2026-12-08T00:57:44",
+  "feature_groups": [
+    "P"
+  ],
+  "return_rules": false,
+  "features": [
+    "p_log_net",
+    "p_n_lines",
+    "p_max_qty",
+    "p_is_service",
+    "p_cat_raw_materials",
+    "p_cat_building_materials",
+    "p_cat_manufactured_goods",
+    "p_cat_general_goods",
+    "p_cat_food_products",
+    "p_cat_construction_services",
+    "p_cat_professional_services",
+    "p_cat_it_services",
+    "p_cat_logistics_services",
+    "p_cat_equipment_rental",
+    "p_cat_cleaning_maintenance",
+    "p_cat_hospitality_services",
+    "p_round_1000",
+    "p_round_unit",
+    "p_near_threshold",
+    "p_over_threshold",
+    "p_day_in_quarter",
+    "p_days_to_quarter_end",
+    "p_vat_rate"
+  ],
+  "thresholds": {
+    "tau2": 0.9590287208557129,
+    "tau3": 0.5748365060214717,
+    "budget": 0.01,
+    "calibration_company_periods": 2358,
+    "allowed_flags": 23,
+    "flags_at_threshold": 22,
+    "rule_flags": 0,
+    "calibration_fpr": 0.009329940627650551
+  },
+  "training_rows": 2545,
+  "training_fraud_rows": 154,
+  "data_checksums": {
+    "training": "361776c861ebe6629ad5fca45e44b2020368de17463f0fdd579b2e6166d57268",
+    "calibration_1": "2ed07fa69d36c962b36d73d9edd588b40d97b2e15c8b59633cc7b19eb0eab3ca",
+    "calibration_2": "1a0433e6881c45c587860f9b176ac7f647ef50c4d9fff4dc3933d8bb5e09243b"
+  }
+}
