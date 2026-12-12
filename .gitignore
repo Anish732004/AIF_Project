@@ -1,3 +1,6 @@
 # Official validation artefacts: fetched and checksum-verified by xml/fetch_artefacts.py, not redistributed
 xml/artefacts/pint-ae-1.0.4/
 xml/artefacts/ubl-2.1/
+# Rendered PINT AE XML: regenerated from the data by xml/l0.py, not committed (checksums are in l0_results)
+data/xml/*/invoices/
+data/xml/*/credit_notes/

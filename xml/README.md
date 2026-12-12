@@ -61,3 +61,21 @@ The probe in `check_artefacts.py` measures exactly what leaving them out costs, 
 **Proposed L0 policy (Neha to confirm):** run the full official rule set and record exactly these three rules as *waived by design*. The waiver applies only because our identifiers are synthetic. Every other rule must pass for generated data, and every waived rule is reported. Two things do not work as alternatives:
 - **The predefined endpoints `99000000xx`.** The specification reserves them for deemed supplies, exports and buyers outside the e-invoicing rules, so using them would misrepresent ordinary B2B invoices.
 - **A TIN-format endpoint, which would remove two of the three waivers.** This would bring back a real-looking 10-digit number, which the data rules forbid.
+
+## Renderer and L0 check (13 Dec 2026, Nandana)
+
+| Path | What |
+|---|---|
+| `field_map.md` | Which XML element carries each table column; fields written only because the rules require them. **v0.2, awaiting sign-off** |
+| `render.py` | Typed document → PINT AE 1.0.4 XML, deterministic (same document, same bytes) |
+| `l0.py` | Renders every invoice and credit note of each economy, runs the official validation (UBL 2.1 schema + 302 Schematron rules) with the three D23 waivers, writes `data/xml/<economy>/l0_results.parquet` (validity, rules, XML path, SHA-256) and `data/xml/l0_report.md`. XML files are not committed |
+| `test_l0.py` | A rendered invoice passes; six kinds of damage are caught |
+
+```bash
+python3.11 xml/l0.py --data data/pilot --out data/xml      # ~2 min per economy on 2 cores
+python3.11 xml/test_l0.py
+```
+
+**Result on generator 0.4.0 data:** 244,239 documents (240,901 invoices, 2,338 credit notes) across the five economies, **all valid**.
+
+**Known gap in the official rules:** `ibr-128-ae` (emirate must be AUH, DXB, SHJ, UAQ, FUJ, AJM or RAK) never fires for seller or buyer addresses, because earlier rules in the same Schematron pattern match those addresses first. L0 runs the official rules as published, so it inherits the gap; our generator always writes valid codes. Worth noting for the attackers (Anurag) and the rules review (Neha).
