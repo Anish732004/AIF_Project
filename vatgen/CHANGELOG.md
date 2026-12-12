@@ -1,0 +1,53 @@
+# Generator changelog
+
+## 0.4.0 (12 Dec 2026, Nandana)
+
+Data regenerated for all five economies (same seeds: 1101, 2202, 3303, 4404, 5507).
+**Any defender or environment result on 0.3.1 data is now out of date** (v0 defenders must be retrained).
+
+| Change | 0.3.1 | 0.4.0 | Why |
+|---|---|---|---|
+| Honest companies per economy | 300 | 3,000 | Scale-up to about 50,000 invoices per economy (team decision 12 Dec) |
+| Target invoices per economy | 5,000 | 50,000 | Same; generated 47,600–49,200 (10% reserved for edge cases and fraud, as before) |
+| New-company share | 8% (placeholder) | 24% (sourced) | FTA VAT registrants 510,940 (Q1 2025) → about 573,000 (report of 13 Feb 2026): about 14.7% net growth a year, so about 24% of companies are new over a two-year window. Net growth is a lower bound for gross registrations |
+| Edge cases L1, L2, L3, L6 | 8, 6, 8, 8 | 80, 60, 80, 80 | Scaled with the number of companies |
+| Edge-case minimums | not enforced | generator checks FAIL below 90% of target | L2 now walks its pool until the count is met (was 4–5 per economy) |
+| L5 | could move an L1 buyer's purchases | L1 buyers excluded | At scale, L5 sometimes emptied an L1 spike quarter (audit found a 0.6x "spike") |
+| **New edge case L9: honest return errors** | none | about 3% of honest company-periods | See below |
+
+### L9: honest VAT return errors
+
+An honest company makes one mistake in one box of one return, then corrects it in the matching
+**adjustment box of the next return**. Across the two quarters it declares exactly what its invoices
+show. Labelled `risk = normal`, family `L9` on both company-periods.
+
+- Error types: a sale left out (output VAT too low), a purchase left out (input VAT too low), a typo in
+  the output or input box (two adjacent digits swapped, else a rounding slip of up to AED 1).
+- Every error is **at most AED 10,000 of tax**. Under UAE rules such errors are corrected in a later
+  return, not by voluntary disclosure. Larger errors (voluntary disclosure) are not modelled: a limitation.
+- Only honest companies outside every other scenario, in P01–P07 (the correction must fall inside the data).
+- A forgotten invoice is labelled `L9`, `vat_consistency = inconsistent`, `risk = normal`.
+- Parameters per instance in `labels/scenarios` (`error_type`, `box`, `difference_fils`, `error_quarter`,
+  `correction_quarter`); the filer in `labels/scenario_members` (role `filer`).
+- Named L9 because L7 and L8 are already the parked honest counterparts of F6 and F7.
+- **Rules impact (Neha, Anish):** a return-vs-invoice rule without a tolerance or a "corrected next
+  quarter" condition will fire on every L9 error.
+
+### Checks
+
+- Generator checks (`vatgen/checks.py`): all pass on the five economies. New: only L9 company-periods
+  differ from their invoices; each L9 error is fully corrected next quarter; at most AED 10,000; edge-case minimums.
+- Independent audit (`audit/audit_data.py`, owner Anish; **changes for Anish to review**): size targets and
+  the new-company share now read from each manifest; honest-return checks exclude L9 company-periods;
+  new independent L9 section. 802 checks, 0 fail.
+- Shortcut test and defender time-leak test: PASS on the new data.
+- Reproducibility: under Python 3.11, numpy 2.3, pandas 2.3, the 0.3.1 code reproduces the committed 0.3.1
+  data byte for byte, so the environment matches the team's.
+
+### New: XML data-degradation check
+
+`python3 -m vatgen.degradation_check --source data/pilot --extracted <extractor output>` compares the
+generator's tables with the tables extracted from the PINT-AE XML: columns and types, rows, every value
+(amounts to the fils), arithmetic, credit-note references, VAT totals per company-period and their
+reconciliation with the returns, records per family, L0 accounting (nothing silently dropped) and XML
+checksums. `python3 -m vatgen.test_degradation_check` proves it passes a perfect copy and catches ten kinds of damage.

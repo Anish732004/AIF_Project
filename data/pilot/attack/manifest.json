@@ -1,86 +1,89 @@
 {
-  "generator_version": "0.3.1",
+  "generator_version": "0.4.0",
   "config": {
     "economy_id": "attack",
     "role": "attack",
     "seed": 5507,
-    "n_companies": 300,
+    "n_companies": 3000,
     "n_quarters": 8,
     "history_quarters": 4,
     "start_year": 2027,
-    "target_invoices": 5000,
+    "target_invoices": 50000,
     "suspicious_share": 0.0,
     "scenario_invoice_reserve": 0.04,
     "vat_rate_pct": 5,
     "payment_due_days": 28,
     "late_filing_share": 0.15,
     "late_payment_share": 0.02,
-    "new_company_share": 0.08,
+    "new_company_share": 0.24,
     "honest_deregistration_share": 0.02,
     "address_change_share": 0.1,
     "nil_nonfiling_share": 0.1,
-    "l1_buyers": 8,
-    "l2_suppliers": 6,
-    "l3_buyers": 8,
+    "l1_buyers": 80,
+    "l2_suppliers": 60,
+    "l3_buyers": 80,
     "l4_credit_note_share": 0.01,
     "l5_share": 0.05,
     "l5_two_quarter_share": 0.1,
-    "l6_groups": 8,
+    "l6_groups": 80,
+    "l9_share": 0.03,
+    "l9_max_fils": 1000000,
+    "edge_case_min_fill": 0.9,
     "aged_shell_share": 0.3,
     "shell_cover_share": 0.4,
     "shell_purchase_share": 0.5
   },
-  "python": "3.11.9",
+  "python": "3.11.18",
   "numpy": "2.3.5",
   "pandas": "2.3.3",
   "tables": {
     "business/companies": {
-      "rows": 300,
-      "content_sha256": "9afb1de771d8fe2cbfce60afefa3599f0417f2d10ad96a0f78ccfb43e5126a18"
+      "rows": 3000,
+      "content_sha256": "fff7994fd6a5b8b8ead8564b131a0e5ed4e445e185b875817fd9c071fc837907"
     },
     "business/company_attributes": {
-      "rows": 933,
-      "content_sha256": "516667200b92665d17af009fbc7168226be5fea09e89a7e28c0a0b866f7b3ad7"
+      "rows": 9293,
+      "content_sha256": "a1ecc7bfae9647c0b77bf3b1ef10c5599034a6118fde7c54322ebe3fbf81092e"
     },
     "business/invoices": {
-      "rows": 4721,
-      "content_sha256": "86440ec3d3260acedd952530dc5f2c5d6246b2a9f6d19bf5fffbbf49d7f2eb42"
+      "rows": 48734,
+      "content_sha256": "1dbf2fe976fdbe1c5786911707579b47c4852be1ea4822b6ae9d996db16a6dd8"
     },
     "business/invoice_lines": {
-      "rows": 8571,
-      "content_sha256": "b9d1e56e2309ac363d2a9a4c530c39c427d312887874277bf6be97a8a0257873"
+      "rows": 87830,
+      "content_sha256": "bcd24ffdf8ce6bcae9e6cad63b385168b8f6aaf8d8eb39e7006a2411a5786203"
     },
     "business/vat_breakdowns": {
-      "rows": 4721,
-      "content_sha256": "091790e701a0eea632e12a292795732b299da715c87b6db419ef91b6b7bfa586"
+      "rows": 48734,
+      "content_sha256": "31b2da5b3b7bdbc63ab78e904f4d5eacd2f325cc5a1ecfebe67f668a1b28a125"
     },
     "business/credit_notes": {
-      "rows": 46,
-      "content_sha256": "3e28917aa55b39512a326cda3412fe7a8cce9452672069d9f5c8101d85534768"
+      "rows": 478,
+      "content_sha256": "0910db5a2d63ba9592ec3cf9a39441379224e777f637655eda7862219fd90b27"
     },
     "business/vat_returns": {
-      "rows": 2348,
-      "content_sha256": "f3d93e6c64f94802aed306d54acfe29a3b8496e35c888a3c3f04e5ee7362156e"
+      "rows": 21565,
+      "content_sha256": "8f6f46ca67d1aa7a0dada10898fd1488eb92e17bca1880d0f806586a3d711a41"
     },
     "restricted/vat_payments": {
-      "rows": 2348,
-      "content_sha256": "b8044b9e6aca03e3df88cc7fd2c72bc87dc9389ef14155fa0545b749c7aad578"
+      "rows": 21565,
+      "content_sha256": "00d4bdbb48c261748370f3925ff3d832352d4fc832e36bd4a16d7408b4c58148"
     },
     "labels/record_labels": {
-      "rows": 4767,
-      "content_sha256": "2f724b398a6da3a1aa45b9649821430064c2d978a51f4d50e008fef0c8cfcef3"
+      "rows": 49212,
+      "content_sha256": "c8374a1bf84faed3f6e72098ae47ec35a07b2ab77f5b19ea6969acbd342f08a3"
     },
     "labels/company_period_labels": {
-      "rows": 2348,
-      "content_sha256": "5ba44af90242e77b27a01211516e0031f63aad46e2c791caea002eb91c5bb9f8"
+      "rows": 21565,
+      "content_sha256": "ed48c463f82dbd334b090c41770df2351872ac300c36d54ebe8980e45d7201e8"
     },
     "labels/scenarios": {
-      "rows": 307,
-      "content_sha256": "fef2b713c5607804507b3978cc5d298af100337a5e0c752a6abcb9e281f15f8c"
+      "rows": 3813,
+      "content_sha256": "baeaf1f6531e58e503f44443c2dd770d788667b1a3636482c7d499cb28e2f24b"
     },
     "labels/scenario_members": {
-      "rows": 610,
-      "content_sha256": "01b1747982d94bf1136de095c672e50e2bff0fddb5a7c6ee8ceac4ac4d849f93"
+      "rows": 6980,
+      "content_sha256": "586083aed21b43692caa2792aa55767bcefca6d408ebbb2502ee124bc69774de"
     }
   }
 }

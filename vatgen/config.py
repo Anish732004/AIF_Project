@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from dataclasses import asdict, dataclass
 
-GENERATOR_VERSION = "0.3.1"
+GENERATOR_VERSION = "0.4.0"
 
 
 @dataclass(frozen=True)
@@ -11,18 +11,23 @@ class EconomyConfig:
     economy_id: str
     role: str                         # "training", "development", "calibration" or "attack"
     seed: int
-    n_companies: int = 300
+    n_companies: int = 3000           # 0.4.0: scaled 10x from the pilot (300)
     n_quarters: int = 8               # P01..P08
     history_quarters: int = 4         # P01..P04 are history; P05..P08 are used
     start_year: int = 2027            # P01 = January to March 2027
-    target_invoices: int = 5000
+    target_invoices: int = 50000      # 0.4.0: about 50,000 invoices per economy
     suspicious_share: float = 0.05    # share of used company-periods that are suspicious
     scenario_invoice_reserve: float = 0.10  # share of invoices left for edge cases and fraud
     vat_rate_pct: int = 5
     payment_due_days: int = 28        # FTA: file and pay within 28 days of period end
     late_filing_share: float = 0.15   # FTA 2026: 83% filed on time (includes non-filers)
     late_payment_share: float = 0.02  # FTA 2026: 98% paid on time
-    new_company_share: float = 0.08   # honest companies registering during P01..P08
+    # Honest companies registering during the window. Sourced (0.4.0): FTA VAT registrants
+    # 510,940 in Q1 2025 (FTA board report, 29 Apr 2025) and about 573,000 in the report of
+    # 13 Feb 2026: net growth about 14.7% a year. Over our two-year window that makes
+    # 1 - 1/1.147^2 = about 24% of companies new. Net growth is a lower bound for gross new
+    # registrations (deregistrations are netted out). Was a placeholder of 8% in 0.3.x.
+    new_company_share: float = 0.24
     honest_deregistration_share: float = 0.02
     address_change_share: float = 0.10
     # Honest companies with no trade in a quarter sometimes skip the nil return, so
@@ -30,13 +35,20 @@ class EconomyConfig:
     nil_nonfiling_share: float = 0.10
     # Honest edge cases (proposal Table 4). Same in every economy, so their share in
     # calibration matches training and development.
-    l1_buyers: int = 8                 # seasonal purchase spikes, repeated each year
-    l2_suppliers: int = 6              # genuine new suppliers with a large first order
-    l3_buyers: int = 8                 # annual bulk purchases, repeated each year
+    l1_buyers: int = 80                 # seasonal purchase spikes, repeated each year
+    l2_suppliers: int = 60              # genuine new suppliers with a large first order
+    l3_buyers: int = 80                 # annual bulk purchases, repeated each year
     l4_credit_note_share: float = 0.01 # share of honest invoices later corrected by credit note
     l5_share: float = 0.05             # share of honest invoices claimed by the buyer a quarter later
     l5_two_quarter_share: float = 0.10 # of those, claimed two quarters later (D13)
-    l6_groups: int = 8                 # groups of 2-4 companies sharing an address
+    l6_groups: int = 80                 # groups of 2-4 companies sharing an address
+    # L9 (0.4.0): honest VAT return errors. Share of honest company-periods (quarters P01-P07)
+    # whose return has a small error (tax difference <= AED 10,000) that the company corrects
+    # in the next return's adjustment boxes, as UAE rules allow for errors of AED 10,000 or less.
+    l9_share: float = 0.03
+    l9_max_fils: int = 1_000_000       # AED 10,000 of tax
+    # Generator enforces at least this share of the configured edge-case instances.
+    edge_case_min_fill: float = 0.90
     # Fraud families F1-F4, F6 (training and development only; schemes in P05-P08).
     aged_shell_share: float = 0.30     # shells that are old dormant registrations, not new ones
     shell_cover_share: float = 0.40    # F1, F2, F6 shells that also sell to innocent businesses

@@ -66,10 +66,42 @@ def run_checks(t: dict[str, pd.DataFrame], cfg) -> list[tuple[str, str, str]]:
     out_inv.index.names = ["company_id", "period"]
     in_inv = inv.dropna(subset=["buyer_claim_period"]).groupby(["buyer_id", "buyer_claim_period"]).vat_amount.sum()
     in_inv.index.names = ["company_id", "period"]
-    h = filed.loc[filed.index.isin(honest_cp)]
+    l9_cp = cpl[cpl.families.str.contains("L9")].set_index(["company_id", "period"]).index
+    h = filed.loc[filed.index.isin(honest_cp) & ~filed.index.isin(l9_cp)]
     out_ok = (fils(h.output_vat) == fils(out_inv.reindex(h.index).fillna(0))).all()
     in_ok = (fils(h.input_vat) == fils(in_inv.reindex(h.index).fillna(0))).all()
-    check("Honest returns match their invoices", bool(out_ok and in_ok))
+    check("Honest returns match their invoices (L9 error quarters excepted)", bool(out_ok and in_ok))
+
+    # L9: each honest error is <= AED 10,000 and is undone by the next return's adjustment
+    cn = t["business/credit_notes"].merge(inv[["invoice_id", "supplier_id", "buyer_id"]], on="invoice_id")
+    cn_out = -cn.groupby(["supplier_id", "supplier_adjust_period"]).vat_adjustment.sum()
+    cn_out.index.names = ["company_id", "period"]
+    cn_in = -cn.dropna(subset=["buyer_adjust_period"]).groupby(["buyer_id", "buyer_adjust_period"]).vat_adjustment.sum()
+    cn_in.index.names = ["company_id", "period"]
+    hf = filed.loc[filed.index.isin(honest_cp)]
+    r_out = (fils(hf.output_vat) + fils(hf.output_adjustment)
+             - fils(out_inv.reindex(hf.index).fillna(0)) - fils(cn_out.reindex(hf.index).fillna(0)))
+    r_in = (fils(hf.input_vat) + fils(hf.input_adjustment)
+            - fils(in_inv.reindex(hf.index).fillna(0)) - fils(cn_in.reindex(hf.index).fillna(0)))
+    off = hf.index[(r_out != 0) | (r_in != 0)]
+    check("Only L9 company-periods differ from their invoices", bool(off.isin(l9_cp).all()),
+          f"{len(off)} differing, {int((~off.isin(l9_cp)).sum())} outside L9")
+    nets = (r_out.groupby(level=0).sum() == 0) & (r_in.groupby(level=0).sum() == 0)
+    check("L9 errors are fully corrected in the next return", bool(nets.all()))
+    biggest = max(int(r_out.abs().max() or 0), int(r_in.abs().max() or 0))
+    check("L9 errors are at most AED 10,000 of tax", biggest <= cfg.l9_max_fils, f"largest AED {biggest / 100:,.2f}")
+    n_rows = int(len(cpl[cpl.risk == "normal"]))
+    n_l9 = int((t["labels/scenarios"].family == "L9").sum())
+    res.append(("L9 honest return errors", "INFO", f"{n_l9} errors = {n_l9 / max(n_rows, 1):.1%} of honest company-periods (setting {cfg.l9_share:.0%})"))
+
+    # Edge-case minimums (0.4.0): the generator must reach most of each configured count
+    sc_fam = t["labels/scenarios"].family.value_counts()
+    want = {"L1": cfg.l1_buyers, "L2": cfg.l2_suppliers, "L3": cfg.l3_buyers, "L6": cfg.l6_groups,
+            "L9": cfg.l9_share * n_rows}
+    for f, w in want.items():
+        got = int(sc_fam.get(f, 0))
+        check(f"Edge case {f}: at least {cfg.edge_case_min_fill:.0%} of target instances",
+              got >= cfg.edge_case_min_fill * w, f"{got} of {w:,.0f}")
 
     # Labels
     check("Every invoice and credit note has a record label",

@@ -22,7 +22,10 @@ ECONOMIES = {"training": "training", "development": "development",
 HONEST_ROLES = {"calibration", "attack"}      # no planted fraud
 N_QUARTERS, HISTORY = 8, 4
 START_YEAR, DUE_DAYS, VAT_PCT = 2027, 28, 5
-N_COMPANIES, TARGET_INVOICES = 300, 5000      # honest companies; shells are added on top
+# 0.4.0: sizes are read per economy from manifest.json (generator 0.4.0 uses 3,000 / 50,000).
+# The audit still re-derives every rule itself; only the size targets and the new-company
+# share come from the manifest.
+N_COMPANIES, TARGET_INVOICES = 300, 5000      # defaults if a manifest has no config
 SHELL_ROLES = {"shell_supplier", "missing_trader"}
 EXPECTED_TABLES = {
     "business/companies": ["economy_id", "company_id", "emirate", "industry", "size_band",
@@ -87,6 +90,11 @@ class Audit:
 
 def audit_economy(root: Path, eid: str, role: str, A: Audit, tokens_seen: dict):
     a = lambda *x: A.add(*x)
+    import json as _js
+    _cfg = _js.loads((root / eid / "manifest.json").read_text()).get("config", {})
+    n_companies = _cfg.get("n_companies", N_COMPANIES)
+    target_invoices = _cfg.get("target_invoices", TARGET_INVOICES)
+    new_share = _cfg.get("new_company_share", 0.08)
     t = {}
     for name, cols in EXPECTED_TABLES.items():
         p = root / eid / f"{name}.parquet"
@@ -113,10 +121,10 @@ def audit_economy(root: Path, eid: str, role: str, A: Audit, tokens_seen: dict):
     # ---- Size and keys
     mem0 = t["labels/scenario_members"]
     shells = set(mem0[mem0.role.isin(SHELL_ROLES)].company_id)
-    a("Size", "300 honest companies, plus fraud shells", len(comp) - len(shells) == N_COMPANIES,
+    a("Size", f"{n_companies:,} honest companies, plus fraud shells", len(comp) - len(shells) == n_companies,
       f"{len(comp)} = {len(comp) - len(shells)} + {len(shells)} shells")
-    a("Size", "About 5,000 invoices (90-100% honest share of target)",
-      0.85 * TARGET_INVOICES <= len(inv) <= 1.05 * TARGET_INVOICES, f"{len(inv):,}")
+    a("Size", f"About {target_invoices:,} invoices (90-100% honest share of target)",
+      0.85 * target_invoices <= len(inv) <= 1.05 * target_invoices, f"{len(inv):,}")
     for name, df, key in [("companies", comp, ["company_id"]), ("invoices", inv, ["invoice_id"]),
                           ("lines", lines, ["invoice_id", "line_no"]), ("returns", ret, ["company_id", "period"]),
                           ("payments", pay, ["company_id", "period"]), ("record_labels", rec, ["record_id"]),
@@ -200,9 +208,11 @@ def audit_economy(root: Path, eid: str, role: str, A: Audit, tokens_seen: dict):
     out = inv.groupby(["supplier_id", "supplier_period"]).vat_amount.sum(); out.index.names = filed.index.names
     inp = inv.dropna(subset=["buyer_claim_period"]).groupby(["buyer_id", "buyer_claim_period"]).vat_amount.sum(); inp.index.names = filed.index.names
     honest = set(zip(cpl[cpl.risk == "normal"].company_id, cpl[cpl.risk == "normal"].period))
-    h = filed[[k in honest for k in filed.index]]
-    a("Returns", "Honest output VAT = VAT on its sales invoices", (fils(h.output_vat) == fils(out.reindex(h.index).fillna(0))).all())
-    a("Returns", "Honest input VAT = VAT on purchases claimed that quarter", (fils(h.input_vat) == fils(inp.reindex(h.index).fillna(0))).all())
+    # L9 (honest return errors, 0.4.0) are checked separately below
+    l9 = set(zip(cpl[cpl.families.str.contains("L9")].company_id, cpl[cpl.families.str.contains("L9")].period))
+    h = filed[[k in honest and k not in l9 for k in filed.index]]
+    a("Returns", "Honest output VAT = VAT on its sales invoices (L9 excepted)", (fils(h.output_vat) == fils(out.reindex(h.index).fillna(0))).all())
+    a("Returns", "Honest input VAT = VAT on purchases claimed that quarter (L9 excepted)", (fils(h.input_vat) == fils(inp.reindex(h.index).fillna(0))).all())
     a("Returns", "Net position = output + adj - (input + adj)",
       (fils(filed.net_position) == fils(filed.output_vat) + fils(filed.output_adjustment) - fils(filed.input_vat) - fils(filed.input_adjustment)).all())
     a("Returns", "Filing status agrees with dates",
@@ -270,6 +280,7 @@ def audit_economy(root: Path, eid: str, role: str, A: Audit, tokens_seen: dict):
     a("Leakage", "Invoice IDs follow issue date only", inv_sorted.issue_date.is_monotonic_increasing)
 
     audit_credit_notes_and_edge_cases(t, eid, A, honest)
+    audit_l9_return_errors(t, A)
     audit_fraud(t, eid, role, A, shells)
 
     # ---- Composition (what exists vs what is planned)
@@ -306,7 +317,8 @@ def audit_economy(root: Path, eid: str, role: str, A: Audit, tokens_seen: dict):
     a("Realism (V2)", "Seasonality: Q4 busier than Q3", by_qoy[4] > by_qoy[3], f"Q3 {by_qoy[3]}, Q4 {by_qoy[4]}")
     hc = comp[~comp.company_id.isin(shells)]
     newc = (hc.registration_date >= q_start(1)).mean()
-    a("Realism (V2)", "Some honest companies register during the window (~8%)", "PASS" if 0.03 <= newc <= 0.15 else "FAIL", f"{newc:.1%}")
+    a("Realism (V2)", f"Honest companies registering during the window near the setting ({new_share:.0%})",
+      "PASS" if abs(newc - new_share) <= 0.05 else "FAIL", f"{newc:.1%}")
     a("Realism (V2)", "Some honest deregistrations (~2%)", "PASS" if 0 < (hc.status == "deregistered").mean() <= 0.05 else "FAIL",
       f"{(hc.status == 'deregistered').sum()}")
     moved = (att[(att.attribute_type == "address") & ~att.company_id.isin(shells)].groupby("company_id").size() > 1).mean()
@@ -358,10 +370,11 @@ def audit_credit_notes_and_edge_cases(t, eid, A, honest_cps):
             a("Credit notes", f"Issued while the {side[:-3]} is registered",
               bool(((j.issue_date >= pd.to_datetime(reg).dt.date) & (dr.isna() | (j.issue_date <= pd.to_datetime(dr).dt.date))).all()))
         filed = ret[ret.filing_status != "not_filed"].set_index(["company_id", "period"])
-        h = filed[[k in honest_cps for k in filed.index]]
+        l9 = set(zip(cpl[cpl.families.str.contains("L9")].company_id, cpl[cpl.families.str.contains("L9")].period))
+        h = filed[[k in honest_cps and k not in l9 for k in filed.index]]
         oa = -j.groupby(["supplier_id", "supplier_adjust_period"]).vat_adjustment.sum(); oa.index.names = h.index.names
         ia = -j.dropna(subset=["buyer_adjust_period"]).groupby(["buyer_id", "buyer_adjust_period"]).vat_adjustment.sum(); ia.index.names = h.index.names
-        a("Credit notes", "Returns carry exactly the credit-note adjustments",
+        a("Credit notes", "Returns carry exactly the credit-note adjustments (L9 excepted)",
           bool((fils(h.output_adjustment) == fils(oa.reindex(h.index).fillna(0))).all()
                and (fils(h.input_adjustment) == fils(ia.reindex(h.index).fillna(0))).all()))
 
@@ -374,11 +387,11 @@ def audit_credit_notes_and_edge_cases(t, eid, A, honest_cps):
     a("Edge cases", "Edge-case scenario IDs in labels match the scenarios table",
       set(edge.scenario_id) <= set(sc.scenario_id))
     counts = sc.family.value_counts().to_dict()
-    a("Edge cases", "Instances per family", "INFO", ", ".join(f"{k}:{counts.get(k, 0)}" for k in ["L1", "L2", "L3", "L4", "L5", "L6"]))
+    a("Edge cases", "Instances per family", "INFO", ", ".join(f"{k}:{counts.get(k, 0)}" for k in ["L1", "L2", "L3", "L4", "L5", "L6", "L9"]))
     fam = cpl.families.str.split(",").explode()
     used = cpl.period.map(pnum).reindex(fam.index) > HISTORY
     a("Edge cases", "Company-periods touched in P05-P08", "INFO",
-      ", ".join(f"{f}:{int(((fam == f) & used).sum())}" for f in ["L1", "L2", "L3", "L4", "L5", "L6"]))
+      ", ".join(f"{f}:{int(((fam == f) & used).sum())}" for f in ["L1", "L2", "L3", "L4", "L5", "L6", "L9"]))
     buyer_med = inv[inv.family == "none"].groupby("buyer_id").net_amount.median()
 
     # L1: input-VAT spike in the same quarter each year, from suppliers the buyer already used
@@ -451,6 +464,57 @@ def audit_credit_notes_and_edge_cases(t, eid, A, honest_cps):
     f3m = set(mem[mem.scenario_id.isin(sc[sc.family == "F3"].scenario_id)].company_id)
     outside = set(att[att.attribute_token.isin(tok_share[tok_share > 1].index)].company_id) - set(l6.company_id) - f3m
     a("Edge cases", "Only L6 groups and F3 shells share attributes (no accidental sharing)", not outside, f"{len(outside)} others")
+
+
+def audit_l9_return_errors(t, A):
+    """L9 (generator 0.4.0): honest return errors <= AED 10,000 of tax, corrected
+    in the next return's adjustment boxes. Re-derived from invoices, credit notes
+    and returns, without using the generator."""
+    import json as _json
+    a = lambda *x: A.add(*x)
+    inv, cn, ret = t["business/invoices"], t["business/credit_notes"], t["business/vat_returns"]
+    sc, mem, cpl = t["labels/scenarios"], t["labels/scenario_members"], t["labels/company_period_labels"]
+    rec = t["labels/record_labels"]
+    filed = ret[ret.filing_status != "not_filed"].set_index(["company_id", "period"])
+    idx = ["company_id", "period"]
+    def grp(df, who, per, col, sign=1):
+        g = sign * df.dropna(subset=[per]).groupby([who, per])[col].sum(); g.index.names = idx; return g
+    j = cn.merge(inv[["invoice_id", "supplier_id", "buyer_id"]], on="invoice_id")
+    out = grp(inv, "supplier_id", "supplier_period", "vat_amount")
+    inp = grp(inv, "buyer_id", "buyer_claim_period", "vat_amount")
+    oa = grp(j, "supplier_id", "supplier_adjust_period", "vat_adjustment", -1)
+    ia = grp(j, "buyer_id", "buyer_adjust_period", "vat_adjustment", -1)
+    honest = set(zip(cpl[cpl.risk == "normal"].company_id, cpl[cpl.risk == "normal"].period))
+    h = filed[[k in honest for k in filed.index]]
+    r_out = fils(h.output_vat) + fils(h.output_adjustment) - fils(out.reindex(h.index).fillna(0)) - fils(oa.reindex(h.index).fillna(0))
+    r_in = fils(h.input_vat) + fils(h.input_adjustment) - fils(inp.reindex(h.index).fillna(0)) - fils(ia.reindex(h.index).fillna(0))
+    l9sc = sc[sc.family == "L9"]
+    a("L9 return errors", "Instances", "INFO", f"{len(l9sc)} errors, {len(l9sc) / max(len(honest), 1):.1%} of honest company-periods")
+    l9cp = set(zip(cpl[cpl.families.str.contains("L9")].company_id, cpl[cpl.families.str.contains("L9")].period))
+    off = [k for k in h.index[(r_out != 0) | (r_in != 0)]]
+    a("L9 return errors", "Honest returns differ from invoices only in L9 company-periods",
+      all(k in l9cp for k in off), f"{len(off)} differ, {sum(k not in l9cp for k in off)} outside L9")
+    ok_pair, ok_cap, ok_box = True, True, True
+    filer = mem[mem.scenario_id.isin(l9sc.scenario_id)].set_index("scenario_id").company_id
+    for _, row in l9sc.iterrows():
+        pr = _json.loads(row.parameters); c = filer[row.scenario_id]
+        e, k = f"P{pr['error_quarter']:02d}", f"P{pr['correction_quarter']:02d}"
+        r = r_out if pr["box"] == "output" else r_in
+        d = int(pr["difference_fils"])
+        ok_pair &= (pr["correction_quarter"] == pr["error_quarter"] + 1
+                    and r.get((c, e), None) == d and r.get((c, k), None) == -d)
+        ok_cap &= 0 < abs(d) <= 1_000_000
+        other = r_in if pr["box"] == "output" else r_out
+        ok_box &= other.get((c, e), 0) == 0 and other.get((c, k), 0) == 0
+    a("L9 return errors", "Each error is undone exactly by the next quarter's adjustment", ok_pair)
+    a("L9 return errors", "Each error is at most AED 10,000 of tax (no voluntary disclosure needed)", ok_cap)
+    a("L9 return errors", "Each error affects one box only", ok_box)
+    a("L9 return errors", "L9 filers are never fraud scheme members",
+      not set(filer) & set(mem[mem.fraudulent].company_id))
+    l9rec = rec[rec.scenario_family == "L9"]
+    a("L9 return errors", "L9 records are labelled normal", (l9rec.risk == "normal").all(), f"{len(l9rec)} forgotten invoices")
+    types = l9sc.parameters.map(lambda x: _json.loads(x)["error_type"]).value_counts()
+    a("L9 return errors", "Error types", "INFO", ", ".join(f"{k}:{v}" for k, v in types.items()))
 
 
 def audit_fraud(t, eid, role, A, shells):

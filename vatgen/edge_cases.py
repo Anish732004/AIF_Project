@@ -157,11 +157,16 @@ def add_l2_new_supplier_large_first_order(state) -> None:
             if p1 <= c["registration_date"] <= last and c["deregistration_date"] is None
             and INDUSTRIES[c["industry"]][1] and c["key"] not in state.reserved]
     established = _established(state)
-    for s in _pick(state, pool, cfg.l2_suppliers):
+    made = 0
+    for s in _pick(state, pool, len(pool)):          # 0.4.0: walk the pool until the count is met
+        if made >= cfg.l2_suppliers:
+            break
         cat = INDUSTRIES[state.companies[s]["industry"]][1][0]
-        buyers = [b for b in established if b != s and cat in INDUSTRIES[state.companies[b]["industry"]][2]]
+        buyers = [b for b in established if b != s and b not in state.reserved
+                  and cat in INDUSTRIES[state.companies[b]["industry"]][2]]
         if not buyers:
             continue
+        made += 1
         b = _pick(state, buyers, 1, weight_by_size=True)[0]
         reg = state.companies[s]["registration_date"]
         latest = reg + timedelta(days=30)
@@ -245,7 +250,10 @@ def add_l5_timing_differences(state) -> None:
     cfg, rng = state.cfg, state.rng
     credited = {cn["invoice"] for cn in state.credit_notes}
     honest = [i for i in state.invoices if i["key"] not in state.invoice_labels]
-    pool = [i for i in honest if i["key"] not in credited and i["supplier_quarter"] < cfg.n_quarters
+    # 0.4.0: never move an L1 buyer's purchases between quarters, or its spike can vanish
+    l1_ids = {sc["scenario_id"] for sc in state.scenarios if sc["family"] == "L1"}
+    l1_buyers = {m["company"] for m in state.scenario_members if m["scenario_id"] in l1_ids}
+    pool = [i for i in honest if i["key"] not in credited and i["buyer"] not in l1_buyers and i["supplier_quarter"] < cfg.n_quarters
             and (quarter_end(cfg, i["supplier_quarter"]) - i["issue_date"]).days < 21]
     k = min(len(pool), int(round(cfg.l5_share * len(honest))))
     for idx in rng.choice(len(pool), size=k, replace=False):
