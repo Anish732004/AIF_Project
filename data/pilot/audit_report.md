@@ -622,6 +622,147 @@
 | calibration_2 · Realism (V2) | Company-periods with no invoices at all | INFO | 20% |
 | calibration_2 · Realism (V2) | Honest invoices with net AED 9,000-9,999 (F2 baseline) | INFO | 3.8% |
 | calibration_2 · Realism (V2) | Refund-position returns (B2B-only limitation, D15) | INFO | 52% |
+| attack · Structure | business/companies: columns as documented | PASS |  |
+| attack · Structure | business/company_attributes: columns as documented | PASS |  |
+| attack · Structure | business/invoices: columns as documented | PASS |  |
+| attack · Structure | business/invoice_lines: columns as documented | PASS |  |
+| attack · Structure | business/vat_breakdowns: columns as documented | PASS |  |
+| attack · Structure | business/credit_notes: columns as documented | PASS |  |
+| attack · Structure | business/vat_returns: columns as documented | PASS |  |
+| attack · Structure | restricted/vat_payments: columns as documented | PASS |  |
+| attack · Structure | labels/record_labels: columns as documented | PASS |  |
+| attack · Structure | labels/company_period_labels: columns as documented | PASS |  |
+| attack · Structure | labels/scenarios: columns as documented | PASS |  |
+| attack · Structure | labels/scenario_members: columns as documented | PASS |  |
+| attack · Structure | business/companies: economy_id is 'attack' on every row | PASS |  |
+| attack · Structure | business/company_attributes: economy_id is 'attack' on every row | PASS |  |
+| attack · Structure | business/invoices: economy_id is 'attack' on every row | PASS |  |
+| attack · Structure | business/invoice_lines: economy_id is 'attack' on every row | PASS |  |
+| attack · Structure | business/vat_breakdowns: economy_id is 'attack' on every row | PASS |  |
+| attack · Structure | business/credit_notes: economy_id is 'attack' on every row | PASS |  |
+| attack · Structure | business/vat_returns: economy_id is 'attack' on every row | PASS |  |
+| attack · Structure | restricted/vat_payments: economy_id is 'attack' on every row | PASS |  |
+| attack · Structure | labels/record_labels: economy_id is 'attack' on every row | PASS |  |
+| attack · Structure | labels/company_period_labels: economy_id is 'attack' on every row | PASS |  |
+| attack · Structure | labels/scenarios: economy_id is 'attack' on every row | PASS |  |
+| attack · Structure | labels/scenario_members: economy_id is 'attack' on every row | PASS |  |
+| attack · Size | 300 honest companies, plus fraud shells | PASS | 300 = 300 + 0 shells |
+| attack · Size | About 5,000 invoices (90-100% honest share of target) | PASS | 4,721 |
+| attack · Integrity | No duplicate keys in companies | PASS |  |
+| attack · Integrity | No duplicate keys in invoices | PASS |  |
+| attack · Integrity | No duplicate keys in lines | PASS |  |
+| attack · Integrity | No duplicate keys in returns | PASS |  |
+| attack · Integrity | No duplicate keys in payments | PASS |  |
+| attack · Integrity | No duplicate keys in record_labels | PASS |  |
+| attack · Integrity | No duplicate keys in company_period_labels | PASS |  |
+| attack · Privacy | Every identifier and token starts with SYN- | PASS |  |
+| attack · Privacy | No 15-digit numbers (TRN-like) anywhere | PASS |  |
+| attack · Privacy | No name, address-text, email or phone columns | PASS |  |
+| attack · Coverage | Emirates are the seven UAE emirates | PASS | Abu Dhabi, Ajman, Dubai, Fujairah, Ras Al Khaimah, Sharjah, Umm Al Quwain |
+| attack · Coverage | Industries match the documented B2B list (no retail) | PASS | 12 industries |
+| attack · Coverage | Every size band present | PASS |  |
+| attack · Separation | No shared attribute tokens with training | PASS | 0 shared |
+| attack · Separation | No shared attribute tokens with development | PASS | 0 shared |
+| attack · Separation | No shared attribute tokens with calibration_1 | PASS | 0 shared |
+| attack · Separation | No shared attribute tokens with calibration_2 | PASS | 0 shared |
+| attack · Integrity | Invoice supplier and buyer exist | PASS |  |
+| attack · Integrity | No self-invoicing | PASS |  |
+| attack · Integrity | Lines and VAT breakdowns point to invoices; every invoice has both | PASS |  |
+| attack · Integrity | Attributes, returns, payments point to companies | PASS |  |
+| attack · Integrity | Every company has address, contact and bank from its registration date | PASS |  |
+| attack · Arithmetic | Line net = quantity x unit price | PASS |  |
+| attack · Arithmetic | Positive quantities and amounts | PASS |  |
+| attack · Arithmetic | Invoice net = sum of lines | PASS |  |
+| attack · Arithmetic | VAT = 5% of net, half-up to the fils | PASS |  |
+| attack · Arithmetic | Gross = net + VAT | PASS |  |
+| attack · Arithmetic | VAT breakdown equals invoice totals | PASS |  |
+| attack · Arithmetic | Tax category S at 5% on every line and breakdown | PASS |  |
+| attack · Arithmetic | Currency AED | PASS |  |
+| attack · Calendar | Issue dates within P01 to P08 | PASS |  |
+| attack · Calendar | supplier_period matches issue date | PASS |  |
+| attack · Calendar | buyer_claim_period is a valid period | PASS |  |
+| attack · Calendar | Due date = quarter end + 28 days | PASS |  |
+| attack · Timing | Invoices after supplier's registration | PASS |  |
+| attack · Timing | No invoices after supplier's deregistration | PASS |  |
+| attack · Timing | Invoices after buyer's registration | PASS |  |
+| attack · Timing | No invoices after buyer's deregistration | PASS |  |
+| attack · Timing | Status matches deregistration date | PASS |  |
+| attack · Returns | Exactly one return per registered company-quarter (incl. nil returns) | PASS | missing 0, unexpected 0 |
+| attack · Returns | Honest output VAT = VAT on its sales invoices | PASS |  |
+| attack · Returns | Honest input VAT = VAT on purchases claimed that quarter | PASS |  |
+| attack · Returns | Net position = output + adj - (input + adj) | PASS |  |
+| attack · Returns | Filing status agrees with dates | PASS |  |
+| attack · Returns | Not-filed returns have no amounts or date | PASS |  |
+| attack · Returns | Honest companies skip only nil returns (no trade that quarter) | PASS | 44 honest not filed |
+| attack · Behaviour | On time near 83% (FTA 2026) | PASS | 81.6% |
+| attack · Behaviour | Late filing near 15% (D12) | PASS | 16.5% |
+| attack · Payments | One payment row per return | PASS |  |
+| attack · Payments | Amount due = positive net position, else 0 | PASS |  |
+| attack · Payments | Honest companies pay in full | PASS |  |
+| attack · Payments | Payment date present exactly when something was paid | PASS |  |
+| attack · Behaviour | Late payment near 2%, still paid in full (D12) | PASS | 1.2% |
+| attack · Payments | No payment before the quarter ends | PASS |  |
+| attack · Trade logic | Honest supplier sells only its industry's categories | PASS |  |
+| attack · Trade logic | Honest buyer buys only its industry's categories | PASS |  |
+| attack · Trade logic | One goods category per honest invoice | PASS |  |
+| attack · Labels | Every invoice and credit note has exactly one record label | PASS |  |
+| attack · Labels | Separate label dimensions present and filled | PASS |  |
+| attack · Labels | technical_validity is 'unchecked' until V1 runs | PASS |  |
+| attack · Labels | Every return row has a company-period label | PASS |  |
+| attack · Labels | No label information outside labels/ | PASS |  |
+| attack · Labels | Business folder holds no payment data (restricted/ only) | PASS |  |
+| attack · Leakage | Company ID number unrelated to registration date | PASS | rank corr -0.07 |
+| attack · Leakage | Invoice IDs follow issue date only | PASS |  |
+| attack · Credit notes | Every credit note points to an invoice | PASS |  |
+| attack · Credit notes | Issued on or after its invoice, within P01-P08 | PASS |  |
+| attack · Credit notes | Credits never exceed the invoice net | PASS |  |
+| attack · Credit notes | VAT adjustment = 5% of net adjustment, half-up | PASS |  |
+| attack · Credit notes | Supplier adjusts in the credit note's quarter | PASS |  |
+| attack · Credit notes | Honest buyers always reverse, in the same or next quarter (L4 vs F5) | PASS |  |
+| attack · Credit notes | Issued while the supplier is registered | PASS |  |
+| attack · Credit notes | Issued while the buyer is registered | PASS |  |
+| attack · Credit notes | Returns carry exactly the credit-note adjustments | PASS |  |
+| attack · Edge cases | Every edge-case record is labelled normal | PASS |  |
+| attack · Edge cases | No edge-case scenario member is marked fraudulent | PASS |  |
+| attack · Edge cases | Edge-case scenario IDs in labels match the scenarios table | PASS |  |
+| attack · Edge cases | Instances per family | INFO | L1:8, L2:6, L3:8, L4:46, L5:231, L6:8 |
+| attack · Edge cases | Company-periods touched in P05-P08 | INFO | L1:8, L2:6, L3:16, L4:40, L5:179, L6:80 |
+| attack · Edge cases | L1 spikes repeat in the same quarter each year | PASS |  |
+| attack · Edge cases | L1 extra purchases come from suppliers the buyer already buys from | PASS |  |
+| attack · Edge cases | L1 spike-quarter input VAT >= 1.5x the buyer's typical quarter | PASS | median 2.5x, min 1.8x |
+| attack · Edge cases | L2 supplier registered during the window | PASS |  |
+| attack · Edge cases | L2 order is the new supplier's first sale | PASS |  |
+| attack · Edge cases | L2 order at least 2x the category median | PASS | 100% of orders |
+| attack · Edge cases | L2 suppliers that also buy inputs (unlike a shell) | INFO | 100% |
+| attack · Edge cases | L3 repeats yearly with the same supplier | PASS |  |
+| attack · Edge cases | L3 purchase at least 4x the buyer's median | PASS | 94% |
+| attack · Edge cases | L5 claimed 1 or 2 quarters later (D13) | PASS | 1: 208, 2: 23 |
+| attack · Edge cases | L5 mostly one quarter (>= 80%) | PASS |  |
+| attack · Edge cases | L5 invoices issued in the last 3 weeks of a quarter | PASS |  |
+| attack · Edge cases | Only L5 invoices are claimed in a later quarter | PASS |  |
+| attack · Edge cases | L6 group members share one address | PASS |  |
+| attack · Edge cases | L6 members registered before P01 | PASS |  |
+| attack · Edge cases | L6 invoices are trade within one group | PASS |  |
+| attack · Edge cases | Only L6 groups and F3 shells share attributes (no accidental sharing) | PASS | 0 others |
+| attack · Fraud | No fraud schemes, shells or suspicious rows in calibration | PASS |  |
+| attack · Composition | Record families present | INFO | none:4388, L5:231, L1:51, L4:46, L6:29, L3:16, L2:6 |
+| attack · Composition | Suspicious share of used company-periods ~0% | PASS | 0.0% |
+| attack · Composition | All required edge cases and fraud families present | PASS |  |
+| attack · Composition | Calibration has no fraud | PASS |  |
+| attack · Composition | No held-out families F5/F7 outside test economies | PASS |  |
+| attack · Composition | Credit notes present (needed for L4) | PASS | 46 rows |
+| attack · Composition | Some companies share an attribute (needed for L6, F3) | PASS | 11 shared tokens |
+| attack · Composition | Some claims fall in a later quarter (needed for L5) | PASS | 231 invoices |
+| attack · Realism (V2) | Benford first digit MAD < 0.015 (Nigrini) | PASS | 0.0054 |
+| attack · Realism (V2) | Heavy-tailed network: max buyers per supplier >= 5x median | PASS | median 4, max 60 |
+| attack · Realism (V2) | Seasonality: Q4 busier than Q3 | PASS | Q3 970, Q4 1449 |
+| attack · Realism (V2) | Some honest companies register during the window (~8%) | PASS | 6.7% |
+| attack · Realism (V2) | Some honest deregistrations (~2%) | PASS | 6 |
+| attack · Realism (V2) | Some honest address changes (~10%) | PASS | 11.0% |
+| attack · Realism (V2) | Companies that never trade | INFO | 3 of 300 |
+| attack · Realism (V2) | Company-periods with no invoices at all | INFO | 20% |
+| attack · Realism (V2) | Honest invoices with net AED 9,000-9,999 (F2 baseline) | INFO | 4.6% |
+| attack · Realism (V2) | Refund-position returns (B2B-only limitation, D15) | INFO | 49% |
 | all · Separation | Economies differ from each other | PASS |  |
 
-**621 checks: 579 pass, 0 fail.**
+**762 checks: 712 pass, 0 fail.**

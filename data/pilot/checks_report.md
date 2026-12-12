@@ -123,3 +123,34 @@
 | Size bands | INFO | micro:135, small:105, medium:45, large:15 |
 | Deregistered companies | INFO | 6 |
 | Same seed gives identical data | PASS |  |
+
+## attack (role: attack, seed 5507)
+
+| Check | Result | Detail |
+|---|---|---|
+| All IDs use the SYN- prefix | PASS |  |
+| Invoice parties exist | PASS |  |
+| No company invoices itself | PASS |  |
+| Every line and VAT breakdown belongs to an invoice | PASS |  |
+| Returns and payments refer to existing companies | PASS |  |
+| Invoice net = sum of its lines | PASS |  |
+| Line net = quantity x unit price | PASS |  |
+| VAT = 5% of net, rounded to the fils | PASS |  |
+| Gross = net + VAT | PASS |  |
+| Invoices fall within both parties' registration | PASS |  |
+| Honest returns match their invoices | PASS |  |
+| Every invoice and credit note has a record label | PASS |  |
+| Every return has a company-period label | PASS |  |
+| No label columns outside labels/ | PASS |  |
+| Invoices generated | INFO | 4,721 (target 5,000) |
+| Suspicious company-periods in used quarters | INFO | 0 of 1189 (0.0%; target 0%) |
+| Invoices per company-period | INFO | 2.01 on average |
+| Benford first digit, invoice net (MAD) | PASS | 0.0054 = close conformity (Nigrini thresholds) |
+| Heavy tail: invoices from top 10% of suppliers | INFO | 48% |
+| Heavy tail: buyers per supplier | INFO | median 4, max 60 |
+| Invoices per quarter | INFO | P01:552, P02:558, P03:487, P04:726, P05:592, P06:600, P07:483, P08:723 |
+| Returns filed late | INFO | 16.8% (setting 15%) |
+| Payments made late | INFO | 1.2% (setting 2%) |
+| Size bands | INFO | micro:135, small:105, medium:45, large:15 |
+| Deregistered companies | INFO | 6 |
+| Same seed gives identical data | PASS |  |

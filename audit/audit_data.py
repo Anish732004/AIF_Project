@@ -18,7 +18,8 @@ import pandas as pd
 
 # ---- Expectations (proposal + data description v0.2) -------------------------
 ECONOMIES = {"training": "training", "development": "development",
-             "calibration_1": "calibration", "calibration_2": "calibration"}
+             "calibration_1": "calibration", "calibration_2": "calibration", "attack": "attack"}
+HONEST_ROLES = {"calibration", "attack"}      # no planted fraud
 N_QUARTERS, HISTORY = 8, 4
 START_YEAR, DUE_DAYS, VAT_PCT = 2027, 28, 5
 N_COMPANIES, TARGET_INVOICES = 300, 5000      # honest companies; shells are added on top
@@ -276,13 +277,13 @@ def audit_economy(root: Path, eid: str, role: str, A: Audit, tokens_seen: dict):
     a("Composition", "Record families present", "INFO", ", ".join(f"{k}:{v}" for k, v in fams.items()))
     used = cpl.period.isin([f"P{q:02d}" for q in range(HISTORY + 1, N_QUARTERS + 1)])
     share = (cpl.risk[used] == "suspicious").mean()
-    want = 0.0 if role == "calibration" else 0.05
+    want = 0.0 if role in HONEST_ROLES else 0.05
     a("Composition", f"Suspicious share of used company-periods ~{want:.0%}",
       "PASS" if abs(share - want) <= 0.015 else "FAIL", f"{share:.1%}")
-    needed = {f"L{k}" for k in range(1, 7)} | ({"F1", "F2", "F3", "F4", "F6"} if role != "calibration" else set())
+    needed = {f"L{k}" for k in range(1, 7)} | ({"F1", "F2", "F3", "F4", "F6"} if role not in HONEST_ROLES else set())
     a("Composition", "All required edge cases and fraud families present",
       needed <= set(fams), "missing " + ", ".join(sorted(needed - set(fams))) if not needed <= set(fams) else "")
-    if role == "calibration":
+    if role in HONEST_ROLES:
         a("Composition", "Calibration has no fraud", not any(str(f).startswith("F") for f in fams))
     a("Composition", "No held-out families F5/F7 outside test economies", not ({"F5", "F7"} & set(fams)))
     a("Composition", "Credit notes present (needed for L4)", "PASS" if len(cn) else "FAIL", f"{len(cn)} rows")
@@ -463,7 +464,7 @@ def audit_fraud(t, eid, role, A, shells):
     inv["family"], inv["sid"], inv["risk"] = inv.invoice_id.map(r.scenario_family), inv.invoice_id.map(r.scenario_id), inv.invoice_id.map(r.risk)
     pnum = lambda p: int(p[1:]) if isinstance(p, str) else -99
     fsc = sc[sc.family.str.startswith("F")]
-    if role == "calibration":
+    if role in HONEST_ROLES:
         a("Fraud", "No fraud schemes, shells or suspicious rows in calibration",
           fsc.empty and not shells and (rec.risk == "normal").all() and (cpl.risk == "normal").all())
         return

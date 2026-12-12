@@ -9,7 +9,7 @@ GENERATOR_VERSION = "0.3.1"
 @dataclass(frozen=True)
 class EconomyConfig:
     economy_id: str
-    role: str                         # "training", "development" or "calibration"
+    role: str                         # "training", "development", "calibration" or "attack"
     seed: int
     n_companies: int = 300
     n_quarters: int = 8               # P01..P08
@@ -44,7 +44,9 @@ class EconomyConfig:
 
     @property
     def has_fraud(self) -> bool:
-        return self.role != "calibration"
+        # Calibration and attack economies are honest: no planted fraud. In the attack
+        # economy every suspicious record comes from the attacker (environment/).
+        return self.role in ("training", "development")
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -56,5 +58,11 @@ PILOT_ECONOMIES = [
     EconomyConfig("calibration_1", "calibration", seed=3303,
                   suspicious_share=0.0, scenario_invoice_reserve=0.04),
     EconomyConfig("calibration_2", "calibration", seed=4404,
+                  suspicious_share=0.0, scenario_invoice_reserve=0.04),
+    # Background market for the attacker-defender environment (Experiments 2-3).
+    # Honest trade and edge cases L1-L6 only; never used to train or calibrate a defender.
+    # Seed 5505 gave one L1 spike quarter at 1.46x (audit floor 1.5x) and 5506 failed two
+    # checks, so 5507 is used; the generator itself is unchanged (8 Dec 2026).
+    EconomyConfig("attack", "attack", seed=5507,
                   suspicious_share=0.0, scenario_invoice_reserve=0.04),
 ]

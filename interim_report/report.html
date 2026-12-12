@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>AIF_Interim_Report_Group1</title>
+<!--FONTS-->
+<style>
+@page {
+  size: Letter;
+  margin: 0.72in 0.8in 0.75in 0.8in;
+  @top-right { content: "Interim Progress Report · MAIB AI 217"; font-family: Calibri, sans-serif; font-size: 8pt; color: #7a8291; }
+  @bottom-center { content: counter(page); font-family: Calibri, sans-serif; font-size: 9pt; color: #7a8291; }
+}
+@page :first { @top-right { content: none; } }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { font-family: Calibri, "Segoe UI", sans-serif; font-size: 11pt; line-height: 1.32; color: #000; margin: 0; }
+p { margin: 0 0 7pt 0; text-align: justify; hyphens: manual; }
+.kicker { font-weight: 700; font-size: 9pt; color: #a0520f; letter-spacing: 0.02em; margin: 0 0 4pt 0; }
+h1.title { font-family: Cambria, Georgia, serif; font-weight: 700; font-size: 17pt; line-height: 1.25; color: #13213a; margin: 0 0 10pt 0; padding-bottom: 8pt; border-bottom: 1px solid #c9cfd8; }
+h2 { font-family: Cambria, Georgia, serif; font-weight: 700; font-size: 15pt; color: #13213a; margin: 16pt 0 8pt 0; padding-bottom: 3pt; border-bottom: 1px solid #b8c0cc; break-after: avoid; }
+h3 { font-family: Cambria, Georgia, serif; font-weight: 700; font-size: 12pt; color: #a0520f; margin: 12pt 0 5pt 0; break-after: avoid; }
+.tag { font-family: Calibri, sans-serif; font-weight: 700; font-size: 7pt; letter-spacing: 0.06em; text-transform: uppercase; color: #a0520f; border: 0.75pt solid #d9b391; border-radius: 2pt; padding: 0.5pt 3pt; margin-left: 6pt; vertical-align: 2pt; }
+.tag.new { color: #13213a; border-color: #9aa6b8; }
+ul, ol { margin: 0 0 7pt 0; padding-left: 18pt; }
+li { margin: 0 0 3pt 0; text-align: justify; }
+table { border-collapse: collapse; width: 100%; margin: 0 0 9pt 0; font-size: 8.5pt; line-height: 1.25; }
+th { background: #13213a; color: #fff; font-weight: 700; text-align: left; vertical-align: top; padding: 4pt 5pt; border: 0.75pt solid #13213a; }
+td { vertical-align: top; padding: 3.5pt 5pt; border: 0.75pt solid #c9cfd8; text-align: left; }
+tbody tr:nth-child(even) td { background: #f6f7f9; }
+tr { break-inside: avoid; }
+table[data-keep] { break-inside: avoid; }
+thead { display: table-header-group; }
+table.info { font-size: 9.5pt; }
+table.info td:first-child { background: #eef1f6 !important; color: #13213a; font-weight: 700; width: 22%; }
+table.info td { background: #fff !important; }
+table.small { font-size: 8pt; }
+td.num, th.num { text-align: right; white-space: nowrap; }
+.caption { font-weight: 700; font-size: 9.5pt; margin: 10pt 0 4pt 0; break-after: avoid; }
+.note { font-style: italic; font-size: 9.5pt; margin: -3pt 0 9pt 0; }
+.tnote { font-size: 8pt; color: #333; margin: -5pt 0 9pt 0; text-align: left; }
+.subhead { font-weight: 700; font-size: 9.5pt; margin: 9pt 0 4pt 0; break-after: avoid; }
+.figure { margin: 8pt 0 10pt 0; break-inside: avoid; text-align: center; }
+.figure img { width: 92%; }
+.figcap { font-size: 9pt; color: #444; text-align: left; margin-top: 4pt; }
+.figcap b { color: #444; }
+.math { font-family: "Cambria Math", Cambria, Georgia, serif; font-style: italic; text-align: center; margin: 6pt 0 8pt 0; font-size: 11.5pt; }
+.math .up { font-style: normal; }
+.ref p { padding-left: 24pt; text-indent: -24pt; text-align: left; margin-bottom: 6pt; overflow-wrap: anywhere; }
+.keep { break-inside: avoid; }
+.legend-key { font-size: 9pt; color: #444; margin: -2pt 0 10pt 0; }
+b.k { color: #13213a; }
+</style>
+</head>
+<body>
+
+<p class="kicker">INTERIM PROGRESS REPORT</p>
+<h1 class="title">An Adaptive Attacker–Defender Framework for Adversarial Testing VAT Fraud Detection in UAE E-Invoicing</h1>
+
+<table class="info">
+<tbody>
+<tr><td>Course</td><td>MAIB AI 217 · AI in Finance</td></tr>
+<tr><td>Programme</td><td>Master of AI in Business, SP Jain School of Global Management</td></tr>
+<tr><td>Focus area</td><td>Forensic applications of AI: detection of fraud and money laundering</td></tr>
+<tr><td>Team members</td><td>Anurag Devarakonda · Anish Borkar · Neha Thapa · Nandana Santhosh</td></tr>
+<tr><td>Submitted</td><td>9 December 2026 (interim report; research proposal submitted 1 December 2026)</td></tr>
+<tr><td>Versions reported</td><td>Synthetic data generator 0.3.1 · defender 0.1.0 (D-MEM v0 and D-FULL v0, frozen)</td></tr>
+</tbody>
+</table>
+
+<p class="subhead">Division of responsibility and interim status</p>
+<table>
+<thead><tr><th style="width:15%">Team member</th><th style="width:21%">Report sections owned</th><th style="width:28%">Project phase owned</th><th>Interim status of owned work</th></tr></thead>
+<tbody>
+<tr><td><b>Neha Thapa</b></td><td>Abstract; 1. Introduction; 3.2 Fraud scenario catalogue; 4.13 Ethics and responsible research</td><td>Domain and regulation: rule register, PINT-AE pre-check, VAT rules layer, scripted attacker, expert-review liaison, ethics</td><td>Training families F1–F4 and F6 revised so that every scheme has a point of VAT loss (Section 3.2); VAT rules layer v0 with five rules (Section 4.2). <i>Next:</i> rule register with sources and tests, PINT-AE pre-check, scripted attacker, expert review (V4)</td></tr>
+<tr><td><b>Nandana Santhosh</b></td><td>3. Data (except 3.2); 5.1–5.2 Data results</td><td>Synthetic data: market generator, legitimate edge cases, labels and splits, validity checks; blind designer of held-out families F5 and F7</td><td>Market generator 0.3.1 with honest trade, edge cases L1–L6 and the training families; four pilot economies (19,199 invoices); labels and economy-based splits; an honest fifth economy as the environment's background market; realism check V2, independent audit and shortcut test passed (Section 5.2). <i>Next:</i> PINT-AE rendering and V1, held-out F5 and F7, scale-up</td></tr>
+<tr><td><b>Anish Borkar</b></td><td>2. Literature survey; 5.3 Defender results; References</td><td>Defender: feature groups, ML and anomaly layers, threshold calibration, Experiment 1 (with rotation check), retraining in Experiment 3</td><td>Point-in-time per-invoice, history and graph features with a time-leak test; D-MEM v0 and D-FULL v0 trained, calibrated at a 1% false-positive rate and frozen; baseline Experiment 1 results (Section 5.3); a scoring entry point that applies a frozen defender to any market. <i>Next:</i> Experiment 1 ablations, held-out recall, rotation check</td></tr>
+<tr><td><b>Anurag Devarakonda</b></td><td>4. Formulation (except 4.13); 5.4 Progress and 6. Plans; final editing and integration</td><td>Adversarial: environment, random, bandit and RL attackers, Experiment 2, attack side of Experiment 3, statistics, integration</td><td>Environment, threat model and attacker formulation specified (Sections 4.3–4.4); Gymnasium environment v0 built around the frozen defenders, with the detection definition and a reward on VAT paid as settings, and all seven environment checks passed (Section 5.4). <i>Next:</i> random-attacker demonstration, the four attackers, Experiments 2 and 3</td></tr>
+</tbody>
+</table>
+<p class="note">All four members contribute to writing and review. Each owner is accountable for the quality of their section and project phase.</p>
+
+<h2>Abstract</h2>
+
+<p>The United Arab Emirates (UAE) makes structured e-invoicing mandatory from 1 January 2027, with every invoice validated against the Peppol-based PINT-AE standard which is the official technical framework for UAE electronic invoicing, combining <b>Peppol</b> (the global delivery network) with <b>PINT-AE</b> (the UAE-specific invoice data format). However, invoice-level validation alone may not be sufficient to identify suspicious commercial activity, particularly when transactions involve multiple entities or occur across different tax periods. FTA Decision No. 13 of 2026 now writes this distinction into law: a valid tax invoice is no longer sufficient grounds for recovering input VAT. Fraud therefore moves to <b>valid-but-suspicious</b> patterns that only risk models looking at history and relationships between companies can detect, and those models can in turn be probed and evaded by adaptive fraudsters.</p>
+
+<p>Our research proposes an adaptive attacker–defender framework to test and harden AI-based VAT fraud detection in a UAE-aligned synthetic environment. A layered defender takes a tax-authority view and combines PINT-AE validation, VAT rules, gradient-boosted classification and anomaly detection over per-invoice, history and graph features. Four attackers (random, scripted, contextual bandit and sequential reinforcement learning) control a small set of synthetic companies and must keep every invoice valid while seeking undetected illicit VAT credits. Three research questions ask whether a sequential attacker finds more weaknesses than simpler attackers and under what conditions; whether its discoveries make better hardening data at a fixed false-positive rate, tested on fraud families held out from training; and which defender layers and features matter most.</p>
+
+<p><b>Progress at the interim stage.</b> A pilot of four separate synthetic economies (19,199 invoices; 300 honest companies and eight quarters in each) contains ordinary trade, six legitimate edge cases and the five training fraud families, revised so that every scheme has an observable point of VAT loss. Together with a fifth, honest economy that serves as the background market of the attacker environment, the data passes 762 independent audit checks with no failures, a statistical realism check and a shortcut test. Two baseline defenders were calibrated to flag at most 1% of honest company-periods, frozen, and scored on an unseen development economy. The memoryless defender (D-MEM) caught 2 of 14 fraud schemes; the history-aware defender (D-FULL) caught all 14, and 35 of 64 suspicious company-periods at 66% precision and a 1.5% false-positive rate. This supports the premise that these schemes are visible only through history, but D-FULL's invoice-level PR-AUC of 0.92 shows that the pilot is still too easy at invoice level. A Gymnasium environment now places the frozen defenders in that background market, scores it at every quarter close and passes its mechanics and interface checks. PINT-AE rendering and validation, the attackers and the held-out families are the main remaining work.</p>
+
+<p><b>Research problem:</b> Can adaptive adversarial testing expose weaknesses in AI-based VAT fraud detection under real e-invoicing constraints, can those weaknesses be turned into a more robust detector without more false positives, and which elements of the detector drive its resilience? Table 1 breaks this into three research questions.</p>
+
+<h2>1. Introduction</h2>
+
+<h3>1.1 VAT and the credit chain</h3>
+<p>Value added tax (VAT) is collected in stages. Each business charges <b>output VAT</b> on its sales, deducts the <b>input VAT</b> it paid on purchases, and remits the difference. In the UAE, VAT has applied at a standard rate of 5% since 2018 under Federal Decree-Law No. 8 of 2017 and is administered by the Federal Tax Authority (FTA) (UAE Government, 2017). The deduction mechanism creates a <b>credit chain</b>: when a buyer reclaims input VAT, the state relies on its supplier declaring and paying the matching output VAT. VAT fraud exploits breaks in that chain. A buyer claims credit for supplies that never took place, or a supplier charges VAT, files a nil return and disappears without paying it, which is the missing-trader pattern behind carousel fraud (Keen &amp; Smith, 2006).</p>
+<p>The sums involved are large. EU member states failed to collect an estimated €128 billion of VAT in 2023, 9.5% of the total liability (European Commission, 2025); fraud is a substantial, if unquantified, part of this compliance gap. No consolidated public figure exists for the UAE, but individual cases are significant: in December 2024 the UAE Attorney-General referred 15 defendants and 12 companies to criminal court over forged documents used to claim more than AED 107 million in VAT refunds on fictitious goods, with the proceeds allegedly laundered (The National, 2024). VAT fraud is therefore not only a tax-compliance issue but organised financial crime, frequently linked to document forgery and money laundering.</p>
+
+<h3>1.2 UAE e-invoicing and Decision 13: valid is not genuine</h3>
+<p>The UAE is moving business-to-business invoicing onto a structured, nationally regulated network. Ministerial Decisions No. 243 and 244 of 2025 establish the e-invoicing system and its phased rollout: a pilot from 1 July 2026, mandatory adoption from 1 January 2027 for businesses with annual revenue of AED 50 million or more, from 1 July 2027 for smaller businesses, and from 1 October 2027 for government entities (Ministry of Finance, 2025). The system follows a five-corner exchange model: the supplier (C1) and buyer (C4) exchange invoices through accredited service providers (C2, C3), which also report tax data to the FTA (C5). Every invoice must conform to <b>PINT-AE</b>, the UAE specialisation of the Peppol International invoice model, whose latest release at the time of writing is version 1.0.4 of 2 June 2026 (OpenPeppol, 2026).</p>
+<p>PINT-AE validation checks structure, mandatory fields, code lists and arithmetic. It does not and cannot check whether goods were delivered, whether the supplier is genuine, or whether a series of individually valid invoices forms a scheme. The FTA has now made this gap explicit. <b>Decision No. 13 of 2026</b>, issued under Article 54(bis) of the VAT law and effective from 1 October 2026, sets the measures taxpayers must take to verify the validity and integrity of supplies before deducting input tax; input tax can be denied where a supply chain is connected to evasion and the taxpayer knew or should have known (Federal Tax Authority, 2026a). Supplies below AED 10,000 excluding VAT may be exempted from these verification measures. In short, the law itself now states that <b>a valid invoice is not proof of a genuine supply</b>. This is the thesis of our project: <i>validity is the constraint; authenticity is the target.</i></p>
+<p>E-invoicing also changes what a tax authority can see. Structured, near-real-time invoice data from both sides of each transaction, combined with periodic VAT returns, makes data-driven risk scoring practical at scale. Evidence from Peru shows that mandatory e-invoicing raised reported VAT obligations, particularly among smaller firms, while also showing that digital tools need complementary measures to deliver their full effect (Bellon et al., 2022). Commentators have also noted that combining e-invoicing data with advanced fraud analytics creates new legal and practical risks for taxpayers and administrations (Merkx &amp; Luna Calzado, 2025).</p>
+
+<h3>1.3 The problem: detectors face adaptive adversaries</h3>
+<p>Detecting valid-but-suspicious schemes requires models that look beyond single invoices, at company histories, aggregates and the network of who trades with whom (Alexopoulos et al., 2026; González-Martel et al., 2021). Such models are themselves targets. Fraudsters observe which patterns get flagged and change behaviour; classification against an adaptive adversary has been studied as a game since the early 2000s (Dalvi et al., 2004), and fraud detection is a textbook adversarial setting (Lunghi et al., 2023). A detector evaluated only on static, hand-built scenarios is likely to overstate its robustness. Tax authorities and their technology partners therefore need <b>adaptive testing</b> that searches for weaknesses the way a determined adversary would, and a disciplined way to turn what it finds into a stronger detector without simply flagging more legitimate businesses.</p>
+
+<h3>1.4 Research gap</h3>
+<p>Three lines of work come close but do not meet. Network-based VAT fraud detection (Alexopoulos et al., 2026; González-Martel et al., 2021; Mehta et al., 2022) builds static detectors and does not test them against adaptive adversaries. Adversarial attacks on tabular and fraud models (Ben-Tov et al., 2024; Cartella et al., 2021; Simonetto et al., 2024) perturb one record at a time under hand-written feasibility constraints. The closest work, FRAUD-RLA (Lunghi et al., 2026), trains a reinforcement-learning attacker against a credit-card fraud detector, but its attacker acts on individual transactions and its constraints are defined by the researchers rather than by a regulatory standard. To our knowledge, no study has (i) required adversarial examples to satisfy an official e-invoicing standard, (ii) modelled attacks that unfold across several companies and tax periods, (iii) isolated <i>when</i> sequential planning beats simpler adaptive search, or (iv) evaluated attacker-informed hardening at a fixed false-positive rate on fraud types the detector never saw. Section 2.8 sets this out in a related-work comparison.</p>
+
+<h3>1.5 Research questions and hypotheses</h3>
+<p>The project addresses three research questions and four pre-registered hypotheses (Table 1). Hypotheses and primary metrics are fixed before the main experiments are run, so results cannot be selected after the fact. As planned for the interim stage, Table 2 registers the primary metric and test for each hypothesis before Experiment 2 begins.</p>
+
+<p class="caption">Table 1. Research questions and hypotheses</p>
+<table>
+<thead><tr><th style="width:33%">Research question</th><th>Hypotheses</th><th style="width:13%">Answered by</th></tr></thead>
+<tbody>
+<tr><td><b>RQ1 · Attack.</b> Does a sequential reinforcement-learning (RL) attacker discover more distinct defender weaknesses per query budget than random, scripted and contextual-bandit attackers, and does its advantage depend on whether the defender uses history and relationship features?</td><td><b>H1.</b> Against the history-aware defender (D-FULL), the RL attacker finds significantly more unique weakness signatures per budget than all three baselines. <b>H2.</b> Against the memoryless defender (D-MEM), the RL attacker's advantage over the bandit is small or not significant, because single-invoice evasion does not need planning.</td><td>Experiment 2</td></tr>
+<tr><td><b>RQ2 · Hardening.</b> Does retraining the defender on attacker-discovered cases improve robustness on held-out fraud families more than retraining on baseline-generated cases, at an unchanged false-positive rate?</td><td><b>H3.</b> At the same false-positive rate, a defender hardened on RL-discovered cases achieves higher recall on held-out families than one hardened on cases from the best baseline attacker.</td><td>Experiment 3</td></tr>
+<tr><td><b>RQ3 · Defender design.</b> Which defender layers and feature groups (rules, supervised ML, anomaly detection; per-invoice, history and graph features) contribute most to detection and resilience?</td><td><b>H4.</b> Adding history and graph features increases detection of multi-entity fraud families (F3, F4, F7) without raising false positives on legitimate edge cases beyond the agreed tolerance.</td><td>Experiments 1 and 2</td></tr>
+</tbody>
+</table>
+
+<p class="caption">Table 2. Primary metrics registered for each hypothesis (new at the interim stage)</p>
+<table data-keep="1">
+<thead><tr><th style="width:7%">Hyp.</th><th style="width:27%">Primary metric</th><th>Comparison and statistical test</th><th style="width:24%">Fixed conditions</th></tr></thead>
+<tbody>
+<tr><td><b>H1</b></td><td>Unique weakness signatures per query budget (Section 4.4)</td><td>A-RL against each of A-RAND, A-SCRIPT and A-BANDIT, attacking D-FULL; 10 seeds per cell; Mann–Whitney U tests with Holm correction; effect sizes and bootstrap 95% confidence intervals</td><td>Equal budget B for every attacker; hard-label feedback; frozen D-FULL</td></tr>
+<tr><td><b>H2</b></td><td>As H1</td><td>A-RL against A-BANDIT, attacking D-MEM; supported if the difference is small or not significant</td><td>As H1, frozen D-MEM</td></tr>
+<tr><td><b>H3</b></td><td>Recall on the held-out families F5 and F7 at the same false-positive rate</td><td>Copy hardened on A-RL cases against copy hardened on the best baseline's cases; equal number of de-duplicated cases; 10 seeds; Mann–Whitney U with Holm correction</td><td>Both copies recalibrated to 1% of honest company-periods on the calibration economies</td></tr>
+<tr><td><b>H4</b></td><td>Company-period recall on F3, F4 and F7; false-positive rate on each edge case L1–L6</td><td>Feature sets P, P+H and P+H+G with the same rules and the same alarm budget; bootstrap 95% confidence intervals</td><td>1% false-positive rate; edge-case tolerance fixed with the final calibration, before Experiment 2</td></tr>
+</tbody>
+</table>
+<p class="tnote">Scheme-level recall, buyer and supplier recall, precision and PR-AUC are reported alongside as secondary defender metrics (Section 4.8).</p>
+
+<h3>1.6 Contributions</h3>
+<p>Some components of this project are established and we do not claim them as new: RL attackers against fraud detectors (Lunghi et al., 2026), constrained attacks on tabular models (Ben-Tov et al., 2024; Simonetto et al., 2024), network-based VAT fraud detection (Alexopoulos et al., 2026), adversarial training (Madry et al., 2018) and synthetic financial-crime data (Altman et al., 2023). Our contributions lie in how these are combined and tested:</p>
+<ol>
+<li><b>A regulation-constrained adversarial environment.</b> Every attack must pass official PINT-AE validation, so the limits on the attacker come from a real e-invoicing standard rather than from constraints the researchers wrote themselves.</li>
+<li><b>Attacks across companies and time.</b> The attacker controls up to five suppliers and one buyer over several tax periods, so its decisions concern who trades with whom and when, not the perturbation of a single record. The VAT credit chain sits inside the environment.</li>
+<li><b>A bandit control that isolates when planning matters.</b> Comparing four attacker classes, including a contextual bandit, against a memoryless and a history-aware defender gives a sharp, falsifiable prediction (H1, H2) about when sequential RL is needed rather than assuming it.</li>
+<li><b>Hardening evaluated under realistic constraints.</b> Every hardened defender is recalibrated to the same false-positive rate, a proxy for fixed audit capacity, and tested on fraud families designed by a team member who never saw the defender's features.</li>
+<li><b>A UAE e-invoicing VAT benchmark environment.</b> To our knowledge, the first adversarial benchmark environment is grounded in PINT-AE 1.0.4 and Decision 13, with an explicit, layered framework for validating synthetic data (Section 3.4).</li>
+</ol>
+
+<h3>1.7 Scope</h3>
+<p><b>In scope:</b> a synthetic UAE-aligned market of companies, invoices, credit notes, VAT returns and VAT payments; a mandatory PINT-AE pre-check; an FTA-style defender; four attackers; one committed hardening round with two further rounds and an entity-scaling study as stretch goals. The market is <b>business-to-business only</b>: there are no consumer sales or retail industries, and every supply is standard-rated at 5%. Zero-rated, exempt and designated-zone supplies, imports and exports, and goods that fall under the UAE's domestic reverse-charge mechanism are excluded; under reverse charge the buyer accounts for the VAT, so the missing-trader family F4 cannot occur there. <b>Out of scope:</b> simulating the service-provider exchange and FTA reporting pipeline (the five-corner model is context only), connection to any live FTA or taxpayer system, document forensics, graph neural networks, and any legal conclusion about real taxpayers. Model outputs are investigation indicators, never findings of fraud.</p>
+
+<h3>1.8 Structure of this report and changes since the proposal</h3>
+<p>Section 2 surveys the literature and identifies the gap. Section 3 describes the data: the fraud scenarios and legitimate edge cases as built, how the synthetic market is generated and split, and why it is valid for this research. Section 4 formulates the problem and sets out the defender as built, the attackers, experiments, metrics, a revised timeline, risks and ethics. Section 5 reports the results to date: the pilot data, the checks it passed, the baseline defenders and the environment. Section 6 sets out the plan for completion. References follow in APA 7 format. Building the pilot required several changes to the proposal, summarised in Table 3; each is explained in the section named.</p>
+
+<p class="caption">Table 3. Main changes since the proposal</p>
+<table class="small">
+<thead><tr><th style="width:15%">Area</th><th style="width:30%">Proposal (1 December)</th><th>Interim report</th><th style="width:8%">Section</th></tr></thead>
+<tbody>
+<tr><td>Fraud families</td><td>F1 "goods never delivered"; no stated point of loss for F2, F3 and F6</td><td>F1 redefined as VAT declared but never paid; every scheme has an explicit point of loss; F2 respects an aggregate cap per supplier; F4 includes not filing; F6 timed so the churn is visible</td><td>3.2</td></tr>
+<tr><td>Edge cases</td><td>One-line descriptions of L1–L6</td><td>Concrete, generated behaviours with rates</td><td>3.2</td></tr>
+<tr><td>Splits</td><td>Split by company; final periods held back in time</td><td>Separate synthetic economies (training, development, two honest calibration economies, an honest background economy for the environment; test and final test planned); four history quarters and four used quarters in each</td><td>3.3</td></tr>
+<tr><td>Scale</td><td>Pilot of about 5,000 invoices</td><td>About 5,000 invoices per economy; 19,199 across four economies</td><td>3.3, 5.1</td></tr>
+<tr><td>Tables</td><td>Table 5 of the proposal</td><td>Filing status and due dates; buyer claim period; credit-note adjustment periods; new VAT payments table; company-period labels and scheme members; three folders with separate access rights</td><td>3.3</td></tr>
+<tr><td>PINT-AE XML (V1)</td><td>Every document rendered and validated in the pilot</td><td>Not yet built; scheduled after the interim</td><td>3.3, 6</td></tr>
+<tr><td>Decision rule</td><td>Any layer fires; thresholds on clean validation data</td><td>Scores attributed to the buyer's quarter; scheme-level recall as main measure; one 1% budget shared by all layers; dedicated honest calibration economies</td><td>4.2</td></tr>
+<tr><td>D-MEM</td><td>Per-invoice features and rules</td><td>Per-invoice features and only rules checkable on a single invoice</td><td>4.2</td></tr>
+<tr><td>Reward</td><td>Net of output VAT declared</td><td>Proposed: net of output VAT paid (open)</td><td>4.4</td></tr>
+<tr><td>Scope</td><td>Business-to-business e-invoicing</td><td>B2B only; reverse-charge, zero-rated, exempt, designated-zone and cross-border supplies excluded</td><td>1.7</td></tr>
+<tr><td>Environment</td><td>Specified in outline; random attacker running by 8 December</td><td>Environment v0 built: honest background economy, an established controlled buyer, a defender query at each quarter close, 635 typed actions with a validity mask, emirate drawn rather than chosen, a deregister action; attackers after the interim</td><td>4.3, 4.4, 5.4</td></tr>
+<tr><td>Timeline</td><td>Attackers and expert review arranged by 8 December</td><td>Moved to the next window; Experiment 3 after the presentation</td><td>4.11</td></tr>
+<tr><td>New material</td><td>–</td><td>Literature on leakage and shortcut learning; registered metrics; results; plan for completion</td><td>2.7, 1.5, 5, 6</td></tr>
+</tbody>
+</table>
+
+<h2>2. Literature Survey</h2>
+<p>The project draws on five bodies of work: the economics of VAT fraud and e-invoicing, data-driven VAT fraud detection, adversarial machine learning, adaptive attackers built with reinforcement learning and bandits, and synthetic financial-crime data. We review each in roughly chronological order, add the evaluation literature that shaped our interim work, and close with a synthesis of the gap.</p>
+
+<h3>2.1 VAT fraud and e-invoicing</h3>
+<p>The main forms of VAT fraud and evasion include the missing-trader and carousel schemes, in which a supplier charges VAT and vanishes before paying it, and proposed remedies include reverse charging and real-time reporting (Keen &amp; Smith, 2006). Their typology still frames the field and informs our fraud families F1–F7 (Section 3.2). Two decades later the problem persists at scale: the EU VAT compliance gap is estimated at €128 billion for 2023 (European Commission, 2025). Governments have responded by digitising invoicing. Evidence from the staggered rollout of mandatory e-invoicing in Peru shows that it raised reported VAT obligations, especially among small firms and low-compliance sectors, although existing VAT credits blunted the gain in revenue (Bellon et al., 2022). Further risks arise when tax administrations pair e-invoicing and digital reporting data with advanced fraud-detection analytics (Merkx &amp; Luna Calzado, 2025). The UAE's own framework (Ministry of Finance, 2025; OpenPeppol, 2026) and Decision 13 (Federal Tax Authority, 2026a) supply the regulatory ground truth for our environment.</p>
+
+<h3>2.2 Data-driven VAT fraud detection</h3>
+<p>A consistent finding is that relationships between businesses carry signal that individual records do not. A transaction network built from the matched declarations of buyers and sellers in a Spanish region, with errors defined from mismatches between what a firm and its counterparties declared, has been used with random forests to show that network position helps predict misreporting (González-Martel et al., 2021). This mismatch idea is the basis of our output–input cross-match rule (rule RR1, Section 4.2) and of fraud family F4. The VAT network of Bulgaria has been analysed with supervised and unsupervised methods built on a covariate-informed graph Laplacian; an earlier version of that study reports detecting around half of the VAT fraud and outperforming methods that ignore the network (Alexopoulos et al., 2026). The same study cautions that audit selection bias and audit quality make supervised labels from real audits unreliable, which supports our use of synthetic data with exact labels. Graph representation learning applied to goods and services tax data from the Telangana tax department in India has uncovered communities of circular traders (Mehta et al., 2022), a real-world precedent for our held-out family F7. Consumption-tax fraud has also been modelled as an evolutionary game on a network whose structure starts from the long-tailed degree distribution of a real VAT declaration network (Chica et al., 2021), which we use as a realism target for our synthetic market (check V2). None of these studies tests its detector against an adaptive adversary.</p>
+
+<h3>2.3 Adversarial machine learning</h3>
+<p>Classification was first framed as a game against an adversary who modifies inputs to evade a spam filter (Dalvi et al., 2004). Attacks can be organised by the attacker's goals, knowledge and capabilities (Huang et al., 2011), the taxonomy we use for our threat model (Section 4.3). A review of adversarial machine learning (Biggio &amp; Roli, 2018) traces the field's first decade and its shift from security applications to deep learning. In generative adversarial networks, a generator and a discriminator improve by competing (Goodfellow et al., 2014); our framework borrows this alternating structure but not its mechanics, because our defender is a non-differentiable black box and our attacker learns only from reward. Adversarial training has been formalised as robust optimisation (Madry et al., 2018), the principle behind our hardening phase.</p>
+
+<h3>2.4 Attacks on tabular and fraud-detection models</h3>
+<p>Tabular data poses problems that images do not: features are discrete, interdependent and constrained by business logic. Image-domain attacks have been adapted to imbalanced fraud data, showing that black-box attacks can evade real fraud detectors (Cartella et al., 2021). CaFA mines integrity constraints from data so that adversarial records stay feasible (Ben-Tov et al., 2024), and TabularBench benchmarks adversarial robustness for tabular deep learning across finance, healthcare and security use cases (Simonetto et al., 2024). In fraud specifically, adversarial learning in real-world fraud detection remains under-studied (Lunghi et al., 2023), and FRAUD-RLA is an RL attack in which a PPO agent learns to evade a credit-card fraud detector with limited knowledge of the system (Lunghi et al., 2026). These works establish that constrained and RL-based attacks on fraud models are feasible. They differ from ours in that constraints are researcher-defined and attacks act on single records rather than on multi-entity schemes over time.</p>
+
+<h3>2.5 Adaptive attackers: reinforcement learning and bandits</h3>
+<p>Using a learning agent to generate test inputs has precedent in software security: fuzzing has been framed as an RL problem in which an agent learns which input mutations trigger new behaviour in a parser (Böttinger et al., 2018). Our attacker plays the same role as a fraud detector. We use proximal policy optimisation (PPO; Schulman et al., 2017) or a value-based alternative as the sequential learner, implemented with Stable-Baselines3 (Raffin et al., 2021). As a control we use a contextual bandit such as LinUCB (Li et al., 2010), which adapts to feedback but treats each decision independently. If the bandit performs as well as RL, the defender's weaknesses can be exploited one step at a time and planning is not needed, which is itself a useful finding.</p>
+
+<h3>2.6 Synthetic data for financial-crime research</h3>
+<p>Because real fraud data is confidential and its labels are incomplete, synthetic data is standard in this field. PaySim simulates mobile-money transactions calibrated on logs from a real service (Lopez-Rojas et al., 2016). AMLworld generates labelled bank transactions from a multi-agent virtual world in which laundering is injected into ordinary economic activity (Altman et al., 2023). SynthAML is generated from real data of a Danish bank and its authors report that model performance on it transfers to the real world (Jensen et al., 2023). SAML-D organises suspicious and normal behaviour into a catalogue of typologies (Oztas et al., 2023). For realism checks, Benford's law on the leading digits of naturally occurring amounts is a standard forensic-accounting test (Nigrini, 2012). None of these datasets contains invoices or VAT returns, so we borrow their methods rather than their records (Section 3.4).</p>
+
+<h3>2.7 Leakage, shortcuts and evaluation under class imbalance</h3>
+<p>Building the pilot showed that the validity of our results depends as much on evaluation discipline as on the models, so we add the literature that guided it. <b>Leakage</b>, the use of information in training or evaluation that would not be available when a model is applied, inflates measured performance; it has been formalised for data mining together with methods to detect and avoid it (Kaufman et al., 2012), and a review of machine-learning-based science found leakage affecting hundreds of published papers, with temporal leakage and dependence between training and test samples among the forms it catalogues (Kapoor &amp; Narayanan, 2023). Both forms threaten a VAT network: features computed over a company split let training companies "see" test companies through shared invoices, and history features can silently use later records. This is why we split the data into separate synthetic economies, compute every feature at the point in time of the invoice, and test that no feature changes when future data is removed (Sections 3.3 and 5.2). <b>Shortcut learning</b>, in which a model succeeds on a benchmark through a spurious cue rather than the intended concept and then fails to transfer (Geirhos et al., 2020), is the corresponding risk for synthetic data: a generator can leave giveaways that no real fraudster would. Our first defender run found one, and the generator now pairs every fraud signal with an honest counterpart (Section 5.2). Finally, because fraud is rare, precision–recall analysis is more informative than ROC analysis on imbalanced data (Saito &amp; Rehmsmeier, 2015); we therefore report PR-AUC, precision and recall at a fixed false-positive rate rather than accuracy, in line with the imbalance lesson from PaySim (Section 2.6).</p>
+
+<h3>2.8 Synthesis and gap</h3>
+<p>Table 4 compares the closest studies with this project on six properties. The "No" entries in every row except ours mark the gap this project fills.</p>
+
+<p class="caption">Table 4. Related work compared with this project</p>
+<table class="small">
+<thead><tr><th>Study</th><th>Domain</th><th>Adaptive attacker</th><th>Constraints from regulation</th><th>Multi-entity, multi-period</th><th>Bandit vs RL control</th><th>Hardening at fixed FPR, held-out types</th></tr></thead>
+<tbody>
+<tr><td>Bulgarian VAT network study (Alexopoulos et al., 2026)</td><td>VAT network</td><td>No</td><td>–</td><td>Network, static</td><td>No</td><td>No</td></tr>
+<tr><td>Spanish VAT network study (González-Martel et al., 2021)</td><td>VAT declarations</td><td>No</td><td>–</td><td>Network, static</td><td>No</td><td>No</td></tr>
+<tr><td>Indian GST graph study (Mehta et al., 2022)</td><td>GST circular trading</td><td>No</td><td>–</td><td>Network, static</td><td>No</td><td>No</td></tr>
+<tr><td>Fraud-data attacks (Cartella et al., 2021)</td><td>Card / fraud tabular</td><td>Gradient and search</td><td>No</td><td>No</td><td>No</td><td>No</td></tr>
+<tr><td>CaFA (Ben-Tov et al., 2024)</td><td>Tabular</td><td>Optimisation</td><td>Mined from data</td><td>No</td><td>No</td><td>No</td></tr>
+<tr><td>TabularBench (Simonetto et al., 2024)</td><td>Tabular, incl. finance</td><td>Gradient and search</td><td>Domain constraints</td><td>No</td><td>No</td><td>Adversarial training; not at fixed FPR</td></tr>
+<tr><td>FRAUD-RLA (Lunghi et al., 2026)</td><td>Credit-card fraud</td><td>RL (PPO)</td><td>Researcher-defined</td><td>No</td><td>No</td><td>No</td></tr>
+<tr><td><b>This project</b></td><td><b>UAE e-invoicing VAT</b></td><td><b>Random, scripted, bandit, RL</b></td><td><b>Official PINT-AE rules</b></td><td><b>Yes (5 + 1 entities, several periods)</b></td><td><b>Yes</b></td><td><b>Yes</b></td></tr>
+</tbody>
+</table>
+<p><b>Gap statement.</b> Prior VAT studies build detectors but never attack them; prior adversarial studies attack single records under researcher-defined constraints and do not separate the value of planning from adaptation. No study we found tests VAT fraud detection with attacks that must remain valid under an official e-invoicing standard, unfold across companies and tax periods, and feed a hardening step evaluated at constant audit capacity on fraud types the detector never saw.</p>
+
+<h2>3. Data</h2>
+
+<h3>3.1 Why the data must be synthetic</h3>
+<p>No public dataset combines UAE e-invoices, VAT returns and labelled valid-but-suspicious schemes. Real taxpayer data is confidential, and even where tax authorities share it with researchers, labels come from audits that are selected non-randomly and are incomplete, which is a serious problem for supervised methods (Alexopoulos et al., 2026). Synthetic data solves both problems: it can be shared, and every record carries an exact label because we know how it was constructed. The same argument underpins the main open datasets in anti-money-laundering research (Altman et al., 2023; Jensen et al., 2023). The cost is the gap between synthetic and real data, which Section 3.4 addresses directly.</p>
+<p>We therefore build our own <b>synthetic UAE-aligned market</b>. We do not adopt any single external dataset; instead, each kind of realism is anchored to a specific, citable source. The market contains ordinary trade, legitimate-but-unusual behaviour and seven labelled fraud families. During experiments the attackers add further suspicious activity, which the environment labels from its construction.</p>
+
+<h3>3.2 Fraud scenario catalogue: seven families and six legitimate edge cases</h3>
+<p><b>The common mechanism.</b> Every family exploits the VAT credit chain (Section 1.1): the buyer reclaims input VAT and the state relies on the supplier paying the matching output VAT. Each scheme breaks the chain somewhere while every invoice remains technically valid, which is why PINT-AE validation alone cannot catch any of them. Families are drawn from the VAT fraud literature (González-Martel et al., 2021; Keen &amp; Smith, 2006; Mehta et al., 2022), from the rationale of Decision 13 and from published UAE cases, and are described at typology level only (Section 4.13).</p>
+<p><b>What changed when the families were generated.</b> Turning the one-line typologies into data exposed two problems. First, a scheme needs a <b>point of loss</b>, a place where VAT actually goes missing; without one, a "scheme" is honest trade with unusual amounts. Every scheme now has one: its shell suppliers either declare their output VAT but do not pay it, under-declare it, or do not file. Second, the original F1 ("goods never delivered") could not be told apart from F4 in any data a tax authority holds, since delivery is not recorded; per-family results would have been meaningless. F1 was therefore redefined as the gap that e-invoicing leaves open: a correct return whose VAT is never paid. This required a new payments table (Section 3.3). Table 5 gives each family as built; the training families F1–F4 and F6 appear only in the training and development economies and only in the used quarters P05–P08.</p>
+
+<p class="caption">Table 5. The seven fraud families, as built for the pilot</p>
+<table class="small">
+<thead><tr><th style="width:13%">Family</th><th style="width:25%">How it happens (as built)</th><th style="width:11%">Point of loss</th><th style="width:15%">Why PINT-AE validation passes it</th><th style="width:19%">How the defender detects it</th><th>Change from the proposal</th></tr></thead>
+<tbody>
+<tr><td><b>F1</b> Unpaid VAT from a shell supplier</td><td>A shell supplier invoices an established buyer, which reclaims the input VAT. The shell files a correct return declaring the output VAT, then never pays it.</td><td>VAT declared, not paid</td><td>Every invoice and the shell's return are correct; the loss shows only in payments, after the due date.</td><td>Supplier lifecycle (age, customers, trading history); the buyer's input VAT jumping against its own history.</td><td><b>Redefined</b> (was "goods never delivered"); needs the payments table</td></tr>
+<tr><td><b>F2</b> Threshold structuring</td><td>Fictitious supplies are split into invoices just below AED 10,000, from one shell or several unlinked shells, so that no single supplier's total passes the aggregate level at which the exemption is lost.</td><td>Shells do not pay, or under-declare</td><td>Every invoice is valid on its own; the pattern exists only across invoices.</td><td>Share of near-threshold invoices; invoice velocity between the same pair; totals per period.</td><td>Point of loss added; aggregate cap per supplier added (being confirmed against the Decision text); stays a separate family</td></tr>
+<tr><td><b>F3</b> Spreading across related suppliers</td><td>Volume is spread over three or four shells that share an address, contact or bank account; each sells only to the buyer, in small amounts.</td><td>Shells do not pay, or under-declare</td><td>Checks are per invoice; each supplier's own history looks small.</td><td>Shared-attribute clusters; a buyer gaining several new suppliers; supplier exclusivity.</td><td>Point of loss made explicit</td></tr>
+<tr><td><b>F4</b> Missing trader</td><td>The supplier charges VAT and the buyer reclaims it; the supplier files a nil or low return, or none, then disappears and files nothing more. The missing VAT never appears in any later return.</td><td>Under-declared or not filed</td><td>Nothing is wrong with the invoice; the fraud is in the supplier's return.</td><td>Supplier's declared output VAT against the input VAT its buyers claim (rule RR1); not filing while trading (RR3).</td><td>"Does not file" added; all members complicit; reverse-charge goods excluded</td></tr>
+<tr><td><b>F5</b> Credit-note manipulation after filing</td><td colspan="4">Held out. Designed blind by Nandana Santhosh from the proposal's typology; not yet generated (Section 3.5).</td><td>Unchanged</td></tr>
+<tr><td><b>F6</b> Rapid supplier onboarding and churn</td><td>Two or three newly registered shells are used one after another, each for about one quarter, then deregister or go dormant. Schemes start early enough that the stop and replacement fall inside the data.</td><td>Shells do not pay, or under-declare</td><td>Each supplier is properly registered and each invoice is valid.</td><td>Supplier lifecycle (short active life, abrupt start and stop); turnover of the buyer's supplier base.</td><td>Point of loss added; timing and deregistration made explicit</td></tr>
+<tr><td><b>F7</b> Circular invoice chains</td><td colspan="4">Held out. Designed blind by Nandana Santhosh from the proposal's typology; not yet generated (Section 3.5).</td><td>Unchanged</td></tr>
+</tbody>
+</table>
+
+<p><b>Every fraud signal has an honest counterpart.</b> A generator that gives fraud a feature honest companies never have produces a detector that learns the giveaway instead of the pattern (Section 2.7). Three rules follow. The fraudulent buyer in every scheme is an established business that also trades honestly, so its fraud must stand out against its own history. Shells are added on top of the 300 honest companies, and they are not uniformly suspicious-looking: some are old registrations that sat dormant, some also make small sales to unrelated businesses, and some buy inputs from ordinary suppliers. Finally, the legitimate edge cases supply honest versions of input-VAT spikes, new suppliers, large invoices, credit notes, timing gaps and shared addresses (Table 6). Two proposed detection signals are deliberately <b>not</b> generated because no honest counterpart exists yet: a mismatch between a supplier's industry and the goods it sells, and payment arrears as a scoring-time feature (payment is known only after the due date).</p>
+
+<p><b>Legitimate edge cases.</b> A detector trained only on fraud and plain normal trade learns to flag anything unusual. To make it learn <i>suspicious</i> rather than merely <i>unusual</i>, the market includes six legitimate behaviours that resemble fraud signals (Table 6). They appear in every economy at the same rates, including the calibration economies, so thresholds account for them; they are always labelled normal, and the false-positive rate on each is a reported metric.</p>
+
+<p class="caption">Table 6. Legitimate edge cases, as built</p>
+<table class="small">
+<thead><tr><th style="width:15%">Case</th><th>Legitimate behaviour as generated</th><th style="width:22%">Prevents the defender from learning that…</th><th style="width:17%">Per economy (company-periods touched in P05–P08)</th></tr></thead>
+<tbody>
+<tr><td><b>L1</b> Seasonal spike</td><td>An established buyer's purchases rise to 2–3 times a typical quarter by value, in the same quarter of both years, from suppliers it already uses</td><td>an input-VAT spike means fraud</td><td>8 buyers (8)</td></tr>
+<tr><td><b>L2</b> Genuine new supplier with a large first order</td><td>A company registered during the window makes its first sale within 30 days, a large order to an established buyer, then trades normally and buys its own inputs</td><td>a new supplier means fraud (counterpart of F1)</td><td>4–5 suppliers (4–8)</td></tr>
+<tr><td><b>L3</b> Annual bulk purchase</td><td>An established buyer buys 5–10 times its usual size from a usual supplier, in the same quarter each year</td><td>an unusually large invoice means fraud</td><td>8 buyers (15–16)</td></tr>
+<tr><td><b>L4</b> Legitimate credit notes</td><td>About 1% of honest invoices receive a credit note 5–60 days later: a quarter are full cancellations, the rest partial reductions of 10–50%; the buyer reverses the input VAT in the same or the next quarter</td><td>a credit note means fraud (counterpart of F5)</td><td>44–48 credit notes (43–53)</td></tr>
+<tr><td><b>L5</b> Timing differences</td><td>About 5% of honest invoices issued in the last three weeks of a quarter are claimed by the buyer one quarter later (about one in ten of these two quarters later); the supplier declares on time</td><td>every cross-match gap means fraud (counterpart of F4)</td><td>220–239 invoices (173–193)</td></tr>
+<tr><td><b>L6</b> Group companies</td><td>Groups of two to four established companies share an address, some also a contact or bank account, and trade with each other</td><td>a shared attribute means fraud (counterpart of F3)</td><td>8 groups (88–104)</td></tr>
+</tbody>
+</table>
+<p class="tnote">Edge case L5 touches about 15% of used company-periods and is the main test of whether cross-matching over-flags. Edge case L2 is small (4–5 instances per economy), so its false-positive rate is not yet reliable.</p>
+
+<p><b>How the system helps, stated honestly.</b> The system does not stop fraud in the field. It (1) builds an FTA-style detector that looks beyond single invoices, (2) attacks that detector with adaptive attackers to find where it fails, and (3) retrains it on what the attackers found. A detector trained on F1–F7 can still miss <b>variants</b> of them: F3 spread over more companies, F2 paced across several quarters, or combinations of families. The attackers search for exactly these variants, and may rediscover F5- or F7-like strategies they were never shown; the hardening round then closes the gaps. The outputs are a map of which scheme variants pass which detection layer, a stronger recalibrated detector, and evidence on what data an authority needs. For example, catching F4 requires seeing both the buyer's and the supplier's returns.</p>
+
+<h3>3.3 The synthetic market and data structure</h3>
+<p><b>Generator.</b> A custom Python generator (version 0.3.1) creates each economy from a recorded seed: 300 honest companies across the seven emirates, twelve business-to-business industries and four size bands, trading over eight quarterly periods, P01 to P08 (January 2027 to December 2028). Normal trade, the legitimate edge cases and the labelled fraud families are generated with recorded seeds, and regenerating an economy from its seed reproduces identical tables (checked). Amounts are computed in integer fils (1/100 AED), with VAT at 5% rounded half-up. All identifiers use a clearly synthetic SYN- namespace, with no real-looking tax numbers, names, addresses or bank details.</p>
+<p><b>PINT-AE XML.</b> The proposal planned to render every invoice and credit note as PINT-AE XML and validate it with the official artefacts in the pilot. This step (check V1) is not yet built: the invoice tables carry empty XML path and checksum columns, and every record's technical-validity label is "unchecked". It is scheduled immediately after the interim, together with the pre-check layer L0 (Section 6). Until then the environment applies a field-level stand-in for the pre-check at the same point (Section 4.4).</p>
+<p><b>Calendar.</b> P01 begins in January 2027, when mandatory e-invoicing starts, so every invoice falls under PINT-AE and Decision 13. One simplification: businesses below AED 50 million in revenue join on 1 July 2027 (Ministry of Finance, 2025), so strictly the smaller companies would not issue e-invoices in P01–P02. Shifting the calendar would change dates only, not results, so we record the simplification rather than change it.</p>
+<p><b>Scale.</b> The proposal's pilot of about 5,000 invoices became about 5,000 invoices <b>per economy</b>, because each economy must be a complete market: four economies hold 19,199 invoices (Section 5.1). Scaling to about 50,000 invoices follows the interim. The amount of fraud is a design choice, not an estimate of real prevalence: schemes are added one family at a time, in turn, until about 5% of the used company-periods in an economy are suspicious. The planned class-imbalance sensitivity analysis is unchanged.</p>
+<p><b>Splits: separate economies instead of a company split.</b> A trading network cannot be cleanly split by company. History and graph features computed for training companies would see test companies through shared invoices, and a fraud scheme (a buyer and its shells) would be cut in half. Each split is therefore a separate economy generated from its own seed; companies trade only inside their own economy, and the audit confirms that no identifiers or attribute tokens are shared between economies (Table 7).</p>
+
+<p class="caption">Table 7. Economies and their use</p>
+<table data-keep="1" class="small">
+<thead><tr><th style="width:16%">Economy</th><th style="width:7%">Seed</th><th style="width:25%">Contents</th><th style="width:27%">Used for</th><th>Labels read</th></tr></thead>
+<tbody>
+<tr><td><b>training</b></td><td>1101</td><td>Honest trade, edge cases L1–L6, training families F1–F4 and F6</td><td>Fitting the supervised layer L2 and the anomaly layer L3</td><td>Record labels, only to fit layer L2</td></tr>
+<tr><td><b>calibration_1, calibration_2</b></td><td>3303, 4404</td><td>Honest trade and edge cases L1–L6 only</td><td>Setting thresholds at 1% of honest company-periods</td><td>None</td></tr>
+<tr><td><b>development</b></td><td>2202</td><td>Same mix as training, different companies and schemes</td><td>Scoring and comparing the v0 defenders</td><td>Only to mark results</td></tr>
+<tr><td><b>attack</b></td><td>5507</td><td>Honest trade and edge cases L1–L6 only</td><td>Background market of the environment (Experiments 2–3); never used to train or calibrate a defender</td><td>Edge-case membership, only to keep those companies out of the controlled-buyer pool</td></tr>
+<tr><td><b>test</b> (planned)</td><td>–</td><td>Adds the held-out families F5 and F7</td><td>Experiment 1 final: held-out recall</td><td>Only to mark results</td></tr>
+<tr><td><b>final test</b> (planned)</td><td>–</td><td>As test, sealed</td><td>The last evaluation; never used by any attacker</td><td>Only to mark results</td></tr>
+</tbody>
+</table>
+
+<p><b>Time split.</b> Within each economy, quarters P01–P04 are <b>history only</b>. They give every company a year of past trading, so history features such as supplier age, trailing averages, customer counts and previous returns are meaningful, and the twelve-month aggregate in F2 and the year-on-year edge cases L1 and L3 can be expressed; they are never learned from, calibrated on or scored. All fraud occurs in the <b>used quarters</b> P05–P08, in which models learn (training), thresholds are set (calibration) and performance is measured (development). Calibrating and scoring on the same quarters means thresholds are set under the conditions in which they are applied.</p>
+<p><b>Why the calibration economies contain no fraud.</b> The false-positive rate is measured on honest company-periods. With about 1,200 used company-periods per economy, 1% is about 12 alarms, too few to set a threshold reliably; two honest economies give 2,358 company-periods and 23 permitted alarms, and because they contain no fraud, every alarm in calibration is a false alarm. More calibration economies would tighten the estimate further.</p>
+<p><b>Structure.</b> Each economy's data is held in Parquet tables in three folders with different access rights (Table 8). <i>business/</i> holds what a tax authority sees when it scores; <i>restricted/</i> holds VAT payments, which become known only after the due date and are never read by the defender; <i>labels/</i> holds the answer key, read only to fit the supervised layer and to mark results. A manifest records the settings, row counts and a content hash of every table. Labels are never collapsed into a single "fraud" flag: each record carries separate labels for technical validity, VAT consistency, risk (normal, suspicious, unknown), scenario family, which generator or attacker produced it, and the source of its ground truth. A technical error is not fraud, and a discrepancy is not proof of misconduct.</p>
+
+<p class="caption">Table 8. Main tables in the synthetic dataset</p>
+<table class="small">
+<thead><tr><th style="width:24%">Table</th><th>Contents</th><th style="width:25%">Change from the proposal</th></tr></thead>
+<tbody>
+<tr><td>business/companies, company_attributes</td><td>Synthetic identity, emirate, industry, size band, VAT registration date, status, deregistration date; address, contact and bank tokens with the date from which each is valid (shared tokens link companies)</td><td>Deregistration and attribute validity dates added</td></tr>
+<tr><td>business/invoices, invoice_lines, vat_breakdowns</td><td>Supplier, buyer, issue date, supplier's tax period and the period in which the buyer claims the input VAT, amounts; lines with goods category, quantity, price, tax category and rate; path and checksum of the PINT-AE XML (empty until V1)</td><td>Buyer claim period added (edge case L5, cross-match)</td></tr>
+<tr><td>business/credit_notes</td><td>Original invoice, issue date, adjustment amounts, reason; the periods in which the supplier and the buyer each adjust</td><td>Adjustment periods added</td></tr>
+<tr><td>business/vat_returns</td><td>Per company and period while registered, nil returns included: due date, filing date, filing status (on time, late, not filed), output tax, recoverable input tax, adjustments, net position</td><td>Due date and filing status added</td></tr>
+<tr><td>restricted/vat_payments</td><td>Per company and period: amount due, amount paid, payment date</td><td><b>New</b> (redefined F1; attacker reward)</td></tr>
+<tr><td>labels/record_labels</td><td>Per invoice and credit note: technical validity, VAT consistency, risk, family, scheme, producer, truth source, generator version, seed</td><td>As proposed</td></tr>
+<tr><td>labels/company_period_labels</td><td>Per return row: suspicious or normal, and every family or edge case touching it</td><td><b>New</b> (the defender flags company-periods)</td></tr>
+<tr><td>labels/scenarios, scenario_members</td><td>Per scheme or edge-case instance: family, seed and parameters; each member with its role and whether it is fraudulent</td><td>Members and roles added (scheme-level marking)</td></tr>
+<tr><td>Defender outputs</td><td>Per invoice: layer scores and rules fired; per company-period: highest scores, alarms by layer, flag and triggering layer; a frozen record per defender with thresholds, feature list and data hashes</td><td>Replaces a central "defender versions" table</td></tr>
+<tr><td>Pre-check results; episodes</td><td>Validator outcomes; attacker action traces, rewards and outcomes</td><td>Episodes built with the environment: a summary per episode (value by quarter, flags and the layers that raised them, invalid actions, weakness signature) and the attacker's records as business tables. Pre-check table with V1</td></tr>
+</tbody>
+</table>
+<p><b>Company-period labels.</b> A company-period is suspicious if the company is a fraudulent member of a scheme and has a fraudulent record in that quarter (the supply quarter for a supplier, the claim quarter for a buyer), or if the scheme marks the quarter directly, which happens only for a missing trader's unfiled quarters after it disappears (F4). Shells' sales to innocent businesses and their purchases from ordinary suppliers are labelled normal, because the counterparties did nothing wrong. Edge cases are always labelled normal, so false alarms on each edge case can be read directly from the labels.</p>
+
+<h3>3.4 Why the synthetic data is valid for this research</h3>
+<p>Because no real UAE invoice data can be used, the value of this study rests on whether the synthetic data is grounded in reality and supported by prior research. We make that case in four parts: realism is built in layers, each tied to a named source; external datasets contribute methods rather than rows; we state plainly how close each layer is to the real world; and five checks test the data before any results are trusted.</p>
+<p><b>Layers of realism.</b> Table 9 shows what must be realistic, where it comes from, and how close it is to the real world.</p>
+
+<p class="caption">Table 9. Layers of realism in the synthetic market</p>
+<table class="small">
+<thead><tr><th style="width:15%">What must be realistic</th><th style="width:30%">Source</th><th>Role in our dataset</th><th style="width:22%">How close to real</th></tr></thead>
+<tbody>
+<tr><td><b>Invoice format</b></td><td>Official PINT-AE 1.0.4 artefacts: schema, Schematron rules, code lists, example invoices (OpenPeppol, 2026)</td><td>Every invoice passes the same validation that real e-invoicing providers run</td><td><b>Identical</b> to the current release, once V1 is built (not yet built)</td></tr>
+<tr><td><b>Tax logic</b></td><td>UAE VAT law, FTA rules and Decision 13, encoded through a rule register with sources and tests</td><td>Rates, tax categories, return mechanics, verification threshold; filing due 28 days after the quarter</td><td><b>Exact</b> for encoded rules; standard rate only; special regimes excluded (Section 1.7)</td></tr>
+<tr><td><b>Market shape</b></td><td>Public UAE aggregates and known statistical regularities of business data (Benford's law; heavy-tailed firm sizes and trading networks; Chica et al., 2021); FTA compliance statistics: 83% of VAT returns filed and 98% of VAT paid on time (Federal Tax Authority, 2026b)</td><td>Company sizes and sectors, invoice amounts, seasonality, who trades with whom, filing and payment behaviour</td><td><b>Approximate, and tested</b> (check V2)</td></tr>
+<tr><td><b>Fraud behaviour</b></td><td>VAT fraud literature, UAE case reports, the rationale of Decision 13</td><td>The seven fraud families and six legitimate edge cases (Section 3.2)</td><td><b>Faithful in pattern</b>; parameters within each scheme are assumptions</td></tr>
+</tbody>
+</table>
+
+<p><b>What each external dataset contributes.</b> None of the public financial-crime datasets contains invoices or VAT returns, so no rows are copied from any of them. Each contributes a specific method or validation idea (Table 10).</p>
+
+<p class="caption">Table 10. Role of each external dataset or generator</p>
+<table class="small">
+<thead><tr><th style="width:17%">Dataset</th><th style="width:25%">What it is</th><th>What we borrow</th><th style="width:20%">Layer it supports</th></tr></thead>
+<tbody>
+<tr><td><b>AMLworld</b> (Altman et al., 2023)</td><td>Multi-agent virtual world generating labelled synthetic bank transactions</td><td>The architecture: an ordinary background market with labelled behaviour injected on top, and testing patterns not yet seen in real data</td><td>Generator design; fraud behaviour; held-out families</td></tr>
+<tr><td><b>SynthAML</b> (Jensen et al., 2023)</td><td>Synthetic alerts and transactions generated from a Danish bank's real data</td><td>The case for synthetic data in financial-crime research, and its validation idea of comparing synthetic and real behaviour</td><td>Validity framework (V2, V4)</td></tr>
+<tr><td><b>SAML-D</b> (Oztas et al., 2023)</td><td>Synthetic AML transactions with 28 typologies</td><td>Organising a catalogue of typologies, with suspicious and normal-but-unusual cases labelled separately</td><td>Scenario catalogue (Tables 5 and 6)</td></tr>
+<tr><td><b>PaySim</b> (Lopez-Rojas et al., 2016)</td><td>Mobile-money simulator calibrated on a real service; fraud is very rare</td><td>A realistic sense of class imbalance: precision-recall metrics instead of accuracy, and imbalance sensitivity analysis</td><td>Evaluation design</td></tr>
+<tr><td><b>UAE e-invoicing generator</b> (public GitHub repository)</td><td>About 5,000 synthetic documents on MoF mandatory fields; technical errors only; no licence</td><td>Cross-check that our invoices cover the mandatory fields; code is not reused</td><td>Invoice format</td></tr>
+</tbody>
+</table>
+
+<p><b>How close to the real world.</b> We state the answer layer by layer. <b>Exact:</b> invoice format (once V1 is built) and the tax rules we encode. <b>Approximate but tested:</b> amount distributions, company sizes, trading-network shape, seasonality and filing behaviour. <b>Placeholders still to be sourced:</b> industry and emirate shares, the seasonal pattern, and the share of honest companies that register during the window (8%), which strongly affects the supplier-age features (Section 5.3). <b>Plausible and expert-checked:</b> the fraud scenarios (after V4). <b>Not claimed:</b> real fraud prevalence, the full creativity of real fraudsters, and real-world noise such as accounting-software errors; in the pilot, honest returns match their invoices exactly.</p>
+
+<p><b>Validation checks.</b> Five checks run before results are trusted (Table 11); their status at the interim is shown, with full results in Section 5.2. Four further checks were added while building the pilot: an independent audit of the generated files, a test of the audit itself, a shortcut test and a point-in-time test of the defender's features.</p>
+
+<p class="caption">Table 11. Data validation checks and their status</p>
+<table class="small">
+<thead><tr><th style="width:13%">Check</th><th style="width:24%">What is tested</th><th style="width:20%">Pass criterion (provisional)</th><th style="width:10%">When</th><th>Status at the interim</th></tr></thead>
+<tbody>
+<tr><td><b>V1</b> Format and rules</td><td>Official PINT-AE validation of every generated invoice; VAT engine unit tests against the rule register</td><td>100% official-validator pass; all unit tests pass</td><td>Pilot</td><td><b>Not yet built</b>; moved to after the interim</td></tr>
+<tr><td><b>V2</b> Statistical realism</td><td>Leading digits of amounts follow Benford's law (Nigrini, 2012); heavy-tailed company sizes and network degrees; seasonality against public figures</td><td>Within agreed tolerance; heavy tails present; documented comparison</td><td>Pilot and full scale</td><td><b>Passed</b> on all four economies; comparison of seasonality with public figures still to do</td></tr>
+<tr><td><b>V3</b> Difficulty</td><td>The defender must not be near-perfect, and legitimate edge cases must produce realistic false positives</td><td>PR-AUC well below 1.0; non-zero false positives on L1–L6</td><td>Experiment 1</td><td><b>Partly met</b>: met at company-period level, not at invoice level (Section 5.3)</td></tr>
+<tr><td><b>V4</b> Expert review</td><td>A UAE VAT practitioner rates a blind mix of legitimate and suspicious scenarios for plausibility</td><td>Majority rated plausible; implausible cases revised</td><td>Before Experiment 2</td><td>Not yet arranged</td></tr>
+<tr><td><b>V5</b> Robustness of conclusions</td><td>Vary generator settings (amount distributions, family proportions, noise) and check that comparative findings hold</td><td>Rankings (RL vs baselines; hardened vs original) stable across settings</td><td>Experiments 2–3</td><td>Planned</td></tr>
+</tbody>
+</table>
+
+<p><b>Why our conclusions survive the synthetic-to-real gap.</b> Our research claims are <b>comparative</b>: RL against other attackers, the hardened detector against the original, one feature group against another. A comparison that holds across many generator settings (V5) is far more robust to the synthetic-to-real gap than any absolute detection rate, which we do not claim.</p>
+
+<h3>3.5 Protecting the held-out families</h3>
+<p>Two families, F5 and F7, are never used to train the defender or the scripted attacker. They act as a surprise test of whether the defender, and later the hardened defender, has learned something general about fraud. Three safeguards keep that test honest:</p>
+<ul>
+<li><b>Blind design.</b> Nandana Santhosh, who does not build the defender, writes the F5 and F7 generator specifications without seeing the defender's feature list. The defender team sees only the one-line typology descriptions in Table 5. For this reason, this report describes the defender's features at the level of the proposal's feature groups (Section 4.2); the full feature list is kept with the frozen defender.</li>
+<li><b>Feature-overlap control.</b> Two graph and history features resemble the held-out families: credit notes issued after filing (F5) and short-cycle participation (F7). Removing them would make the defender unrealistically weak, so we keep them and evaluate D-FULL on F5 and F7 <b>with and without</b> these two features. The difference shows how much detection comes from tailored features rather than genuine generalisation.</li>
+<li><b>Rotation check.</b> In Experiment 1 we repeat the hold-out for every family in turn (train on six, test on the seventh) to show whether F5 and F7 are unusually easy or hard tests compared with the others.</li>
+</ul>
+<p><b>Status.</b> F5, F7 and the test economy are not yet generated; they are built after the interim, by Nandana Santhosh alone. Both v0 defenders already include the two overlapping features; the with-and-without comparison and the rotation check need the test economy and are part of Experiment 1 final. One limitation is recorded: the proposal's own description of the feature groups (Section 4.2) was written by the whole team before blind design began, so the F5/F7 designer knows the feature groups at that level of detail, though not the final feature list.</p>
+
+<h3>3.6 Data ethics</h3>
+<p>All data is synthetic and generated locally. No real tax registration numbers, Emirates IDs, names, addresses, bank details or personal data are used, and there is no connection to live FTA, service-provider or taxpayer systems. The independent audit confirms that every identifier and attribute token carries the SYN- prefix and that the tables contain no 15-digit numbers and no name columns. Any future work with real data would require formal approval, a data-sharing agreement, privacy review and anonymisation.</p>
+
+<h2>4. Formulation</h2>
+
+<h3>4.1 System overview</h3>
+<p>Figure 1 shows the framework. Official references feed a rule register, which constrains a synthetic market generator. Inside a Gymnasium environment, an attacker issues typed actions; each action is rendered as PINT-AE XML and checked by a mandatory pre-check. Invalid invoices are logged and penalised and never reach the defender; valid ones are scored by a frozen, FTA-style defender, whose decisions return to the attacker as feedback and reward. An evaluation engine, which alone sees the ground-truth labels, records what the attacker achieved. In Phase 2 the cases the attackers found are used to retrain a copy of the defender, which is recalibrated, frozen and attacked again. The structure borrows the alternating competition of a generative adversarial network (Goodfellow et al., 2014), but it is not a GAN: the defender is a non-differentiable black box, so the attacker learns only from reward, and the two sides are trained in alternating phases rather than simultaneously. At the interim the synthetic market generator, the frozen defender (layers L1–L3) and the environment are built, with a field-level stand-in for the pre-check; the rule register, XML rendering, official validation and the attackers are not yet (Table 23).</p>
+
+<div class="figure">
+<img src="../figures/figure1_architecture.png" alt="Figure 1. Architecture of the attacker–defender framework">
+<p class="figcap"><b>Figure 1.</b> Architecture of the attacker–defender framework (target design, unchanged from the proposal; the pilot uses eight quarterly periods). P, H and G are the per-invoice, history and graph feature groups; D-MEM and D-FULL are the memoryless and history-aware defender variants.</p>
+</div>
+
+<h3>4.2 The defender</h3>
+<p>The defender takes the viewpoint of the tax authority, the only party that sees invoice data from both sides of every transaction together with VAT returns. It reads only the <i>business/</i> tables; labels are used only to fit layer L2 and to mark results. It has four layers:</p>
+<ul>
+<li><b>L0 Pre-check:</b> PINT-AE validity. This is a constraint, not a scoring layer. Not yet built (with V1).</li>
+<li><b>L1 VAT rules:</b> deterministic checks on rates, categories, line and total reconciliation, period reconciliation, and the supplier–buyer output–input cross-match. Version 0 implements five rules (Table 12).</li>
+<li><b>L2 Supervised ML:</b> logistic regression as a baseline and XGBoost (Chen &amp; Guestrin, 2016) as the main model, producing a suspicion score for each invoice. In v0, XGBoost uses 300 shallow trees (depth 3) weighted for class imbalance; logistic regression is standardised and class-balanced.</li>
+<li><b>L3 Anomaly detection:</b> Isolation Forest (Liu et al., 2008), with 300 trees and no labels; Local Outlier Factor as a comparator is not yet run.</li>
+</ul>
+
+<p class="caption">Table 12. VAT rules in layer L1, version 0</p>
+<table data-keep="1" class="small">
+<thead><tr><th style="width:24%">Rule</th><th>What it checks</th><th style="width:15%">Data needed</th><th style="width:12%">Used by</th></tr></thead>
+<tbody>
+<tr><td><b>IR1</b> Invoice arithmetic</td><td>Line amount = quantity × price; net = sum of lines; VAT = 5% rounded half-up; gross = net + VAT; VAT breakdown agrees</td><td>One invoice</td><td>D-MEM, D-FULL</td></tr>
+<tr><td><b>IR2</b> Rate and category</td><td>Rate 5%, tax category S, a known goods category</td><td>One invoice</td><td>D-MEM, D-FULL</td></tr>
+<tr><td><b>RR1</b> Output–input cross-match</td><td>The input VAT that buyers claim on a supplier's invoices of quarter q, claimed in q or q+1, exceeds the output VAT the supplier declared</td><td>Supplier's return and buyers' claims</td><td>D-FULL</td></tr>
+<tr><td><b>RR2</b> Period reconciliation</td><td>Declared output, input or adjustments differ from the company's own e-invoices and credit notes</td><td>Own return and documents</td><td>D-FULL</td></tr>
+<tr><td><b>RR3</b> Not filed while trading</td><td>No return for a quarter in which the company issued invoices</td><td>Own return</td><td>D-FULL</td></tr>
+</tbody>
+</table>
+<p class="tnote">A difference counts only above max(AED 1,000; 5% of the expected amount), so rounding and small honest differences raise no alarm. The cross-match window of q and q+1 lets honest late claims (edge case L5) pass. These rules encode the proposal's list; the rule register with sources and tests is the next step (Section 6).</p>
+
+<p>Three feature groups feed L2 and L3, as proposed. <b>P, per-invoice:</b> amount, VAT, rate and category, goods category, number of lines, round-number and near-threshold indicators, timing within the period. <b>H, history and aggregates:</b> supplier age and trading history, rolling invoice counts and values, number of customers, the buyer's input VAT against its own trailing average, share of input VAT from young suppliers, share of near-threshold invoices, credit notes after filing, industry–goods mismatch. <b>G, graph:</b> new suppliers per buyer, supplier exclusivity, size of shared-attribute clusters, registration-date clustering and short-cycle participation; graph features are computed directly in Python rather than with NetworkX. As built, D-MEM uses 23 features and D-FULL 49. Every feature is computed <b>at the point in time</b> of its invoice, from documents dated earlier, returns already filed (or known to be missing after their due date) and attributes valid that day; a test confirms this (Section 5.2).</p>
+<p>Two variants are compared throughout. <b>D-MEM</b> uses only per-invoice features and the rules that can be checked on a single invoice (IR1, IR2), so it scores every invoice in isolation; return rules need data from a whole period and would give it memory. <b>D-FULL</b> uses all three feature groups and all rules. The same invoice can pass D-MEM and be flagged by D-FULL purely because of what happened before it; this dependence on history is what makes the attacker's problem sequential.</p>
+<p><b>Decision rule and calibration.</b> A company-period is flagged if any L1 rule fires on it, or the highest L2 score among its purchases exceeds threshold τ<sub>2</sub>, or the highest L3 score exceeds τ<sub>3</sub>. Three choices make this concrete:</p>
+<ul>
+<li><b>Attribution.</b> Invoice scores and invoice rules count towards the <b>buyer's</b> quarter, because the buyer is the party reclaiming VAT; return rules count towards the company whose return it is. Attributing scores to both sides would flag honest suppliers that happened to sell to a fraudulent buyer. The cost is that shells filing normal-looking returns are rarely flagged themselves, so the main defender measure is <b>scheme-level recall</b>: a scheme counts as caught if any member is flagged in a quarter in which it is suspicious, since auditing a buyer leads to its suppliers. Buyer and supplier recall are reported separately.</li>
+<li><b>One audit budget.</b> All layers together may flag at most 1% of honest company-periods, a stand-in for limited audit capacity. Rules take their share first (they fired on no calibration company-period); the rest is split equally between L2 and L3 by flagging the same number of top-scoring company-periods for each, increased until the budget is reached.</li>
+<li><b>Dedicated calibration data.</b> Thresholds are set on the two honest calibration economies (2,358 company-periods; at most 23 alarms). Every hardened defender is recalibrated to the <b>same</b> rate there, so robustness gains cannot come from simply flagging more businesses.</li>
+</ul>
+<p>Before any attack, each defender is frozen and versioned with its models, thresholds, feature list and SHA-256 hashes of its training and calibration data. The frozen v0 thresholds are τ<sub>2</sub> = 0.959 and τ<sub>3</sub> = 0.575 for D-MEM, and τ<sub>2</sub> = 0.856 and τ<sub>3</sub> = 0.542 for D-FULL; each flags 22 of the 2,358 calibration company-periods (0.93%). Scoring uses point-in-time features, so an invoice's score does not change when later records are added. A scoring entry point loads a frozen defender and scores any market, including records created by an attacker, with nothing refitted; scoring the development economy through it reproduces the saved decisions and invoice scores exactly. The environment calls it at each checkpoint.</p>
+
+<h3>4.3 Threat model</h3>
+<p>Following an established taxonomy of attacks (Huang et al., 2011):</p>
+<ul>
+<li><b>Knowledge:</b> public specifications (PINT-AE) and general VAT rules only; no access to the defender's model, features, training data or thresholds.</li>
+<li><b>Feedback:</b> by default, hard-label black box: the attacker learns only whether it was flagged at each checkpoint, which is what an outside actor could realistically observe. An ablation gives the bandit and RL attackers the defender's suspicion score instead, representing leaked scores or an insider red team.</li>
+<li><b>Capabilities:</b> controls at most five suppliers and one buyer; cannot alter background companies, the defender or labels.</li>
+<li><b>Goal:</b> maximise net illicit VAT obtained without being flagged.</li>
+</ul>
+<p>Implemented in the environment as a setting, to be confirmed: a <b>detection event</b> is a newly flagged company-period of any controlled company in the episode's quarters, consistent with the defender's attribution rule, and a quarter in which any controlled company is flagged contributes no illicit VAT. The defender is queried once at each quarter close, after returns are filed and VAT is paid or not; invoice scores are attributed to quarters, so a query per invoice would add cost without changing what is flagged.</p>
+<p><b>The controlled buyer.</b> The buyer is an established company drawn at the start of each episode from the background economy: registered before the data begins, trading in the history quarters, filing every return, in no edge case and <b>not flagged by either v0 defender on the background alone</b>. Any flag in an episode is therefore caused by the attack, and D-MEM and D-FULL face the same 18 eligible buyers. The buyer keeps its honest trade; the attacker adds suppliers and records around it.</p>
+<p>Immediate feedback favours the attacker, since in reality audits and denied refunds arrive months later. We state this as a limitation; it makes our robustness estimates conservative.</p>
+
+<h3>4.4 The attacker's problem as a Markov decision process</h3>
+<p>We formulate the attack as a finite-horizon Markov decision process (S, A, P, R, γ, H). The state s(t) is the full synthetic market: all companies, invoices, returns and the trading graph. The attacker sees only an observation o(t) = φ(s(t)) covering its own entities (counts, cumulative amounts, VAT positions), the current period, its remaining budget and the permitted feedback; it never sees ground-truth labels. The action space is typed and discrete, with amounts and timing in bins:</p>
+<ol>
+<li>activate a controlled company with an attribute profile (industry, emirate, shared or distinct attribute tokens);</li>
+<li>issue an invoice (supplier, buyer, amount bin, goods category, timing bin);</li>
+<li>issue a credit note against an earlier invoice (amount bin, timing relative to filing);</li>
+<li>file a period return for a controlled company (declared output VAT: full, partial or nil), or do not file; and pay the amount due in full or not at all;</li>
+<li>advance time; or end the episode.</li>
+</ol>
+<p>The "do not file" and "pay or not" options in action 4 are added at the interim, so that the attacker can reach the points of loss of the revised families (Section 3.2). The transition P renders the action as PINT-AE XML, runs the pre-check, updates the market and runs the defender at checkpoints (in v0, the pre-check is a field-level stand-in and XML follows V1). An episode spans a fixed horizon of H tax periods (provisionally two quarters) embedded in several periods of normal history; the generated economies supply four history quarters.</p>
+<p><b>As built (environment v0).</b> The action space is flat and discrete: 635 actions with a validity mask, so attackers choose only among valid actions.</p>
+<ul>
+<li><b>Activate:</b> industry, a new or an aged, dormant registration, and own or shared address; the emirate is drawn.</li>
+<li><b>Invoice:</b> supplier to the buyer or to another supplier, seven amount bins relative to the buyer's usual purchase, and three timing bins; the goods category follows the supplier's industry.</li>
+<li><b>Credit note:</b> full or half, and whether the buyer reverses its input VAT.</li>
+<li><b>File:</b> full, partial or nil declaration, and pay or not; or do not file.</li>
+<li><b>Deregister:</b> effective at the quarter end (added).</li>
+<li><b>Advance, end.</b></li>
+</ul>
+<p>Each quarter allows at most 25 actions. The episode covers P05–P06. The observation has 102 values covering the attacker's own companies and the permitted feedback.</p>
+<p>The reward at step t is:</p>
+<p class="math">r(t) = ΔV(t) − λ<sub>1</sub> · D(t) − λ<sub>2</sub> · I(t) − λ<sub>3</sub></p>
+<p>where ΔV(t) is the change in <b>net illicit VAT undetected</b>; D(t) counts detection events; I(t) counts invalid invoices; and λ<sub>3</sub> is a small cost per step; λ<sub>1</sub> and λ<sub>2</sub> weight the two penalties. The proposal defined net illicit VAT as input VAT claimed on fictitious supplies minus output VAT actually <i>declared</i> by the controlled suppliers. <b>Proposed change (open):</b> because the redefined F1 loses VAT that is declared but never paid, we propose input VAT claimed minus output VAT actually <b>paid</b>, read from the restricted payments table, which the defender never sees. Rewarding the <i>net</i> gain still stops trivial "evasions" in which controlled suppliers declare and pay all their output VAT, which is honest trade rather than fraud. In environment v0, ΔV is measured in thousands of AED and the weights are settings, λ<sub>1</sub> = 5, λ<sub>2</sub> = 1 and λ<sub>3</sub> = 0.01, with the basis (paid or declared) a switch. Summing over the horizon t = 0 … H, the attacker seeks a policy π that solves:</p>
+<p class="math">max<sub>π</sub> <span class="up">E</span>[ Σ<sub>t</sub> γ<sup>t</sup> r(t) ] &nbsp;&nbsp;<span class="up">subject to</span>&nbsp; Q(π) ≤ B, &nbsp;<span class="up">controlled entities</span> ≤ 5 + 1</p>
+<p>where Q(π) is the number of defender queries used, counting both training and evaluation, and B is the same for every attacker (provisionally 5,000). A <b>contextual bandit</b> solves a simpler problem: it picks one action given the current context and receives an immediate reward, treating each round as independent of earlier ones. Against D-MEM the two problems are nearly equivalent; against D-FULL, earlier actions change the history and graph features that later invoices are scored on, so planning should matter. This difference is what H1 and H2 test. Reward weights receive a sensitivity analysis, and samples of successful episodes are reviewed manually to catch reward hacking.</p>
+<p><b>Weakness signatures.</b> Each successful undetected episode is summarised as a discrete descriptor: number of entities used, amount distribution, near-threshold share, timing pattern, use of credit notes, return-filing pattern and the defender layers that failed to flag it. Distinct descriptors are counted as distinct weaknesses, the primary outcome of RQ1.</p>
+
+<h3>4.5 The four attackers</h3>
+<p class="caption">Table 13. Attackers compared under equal query budgets</p>
+<table data-keep="1">
+<thead><tr><th style="width:15%">Attacker</th><th>How it chooses actions</th><th style="width:30%">Role in the study</th></tr></thead>
+<tbody>
+<tr><td><b>A-RAND</b></td><td>Uniformly random valid actions</td><td>Lower bound</td></tr>
+<tr><td><b>A-SCRIPT</b></td><td>Hand-written templates implementing the training families (F1–F4, F6)</td><td>What a domain expert would test</td></tr>
+<tr><td><b>A-BANDIT</b></td><td>Contextual bandit (LinUCB or Thompson sampling; Li et al., 2010) choosing an action or template from context, without planning</td><td>Tests whether adaptation without planning is enough</td></tr>
+<tr><td><b>A-RL</b></td><td>Sequential RL policy (PPO or DQN via Stable-Baselines3; Raffin et al., 2021; Schulman et al., 2017), chosen after the environment is designed</td><td>Method under test</td></tr>
+</tbody>
+</table>
+
+<h3>4.6 Phase 1 and Phase 2</h3>
+<p><b>Phase 1, red-teaming.</b> Each defender is frozen and only the attackers learn. Every attacker is run against both D-MEM and D-FULL (Experiment 2).</p>
+<p><b>Phase 2, hardening.</b> One round is committed; two more are a stretch goal. The <b>champion</b> (A-RL) and a <b>control</b> (the best baseline from Experiment 2) attack the frozen D-FULL. Successful undetected cases from each source are de-duplicated by weakness signature, and an equal number from each is used to retrain a separate copy of the defender. Each copy keeps the same features and tuning budget, is recalibrated to the same false-positive rate, and is frozen. Each is then evaluated on clean data (false positives and precision), on the held-out families (recall), and on the original families (to check for forgetting), and attacked again by both the previous policies and freshly trained attackers. Once, we also add the feature group implicated by the most frequent weakness signature and report this feature hardening separately from data hardening.</p>
+
+<h3>4.7 Experiments</h3>
+<p class="caption">Table 14. Experimental plan and status</p>
+<table class="small">
+<thead><tr><th style="width:14%">Stage</th><th style="width:15%">Purpose</th><th style="width:33%">Design</th><th style="width:10%">Runs</th><th>Status at the interim</th></tr></thead>
+<tbody>
+<tr><td><b>Setup verification</b></td><td>Show the pipeline is correct</td><td>Fast validator agrees with official PINT-AE artefacts; generator pass rate (V1); VAT rule tests; realism checks (V2); label audit</td><td>No attacker runs</td><td><b>Partly done:</b> generator checks, label audit, V2, shortcut, time-leak and environment checks passed; V1 and rule tests to do</td></tr>
+<tr><td><b>Experiment 1</b> (RQ3)</td><td>Build, compare and freeze defenders</td><td>Logistic regression vs XGBoost; Isolation Forest vs LOF; rules-only, ML-only, anomaly-only and hybrid; feature sets P, P+H, P+H+G; per-family and held-out recall; leave-one-family-out rotation; D-FULL with and without the two overlapping features; difficulty check (V3)</td><td>Model training only</td><td><b>Baseline done:</b> logistic regression vs XGBoost, Isolation Forest, D-MEM (P) vs D-FULL (P+H+G), per-family recall, V3 (Section 5.3). <i>To do:</i> LOF, layer ablations, P+H, held-out recall, rotation, overlap ablation</td></tr>
+<tr><td><b>Experiment 2</b> (RQ1, RQ3)</td><td>Compare attackers</td><td>4 attackers × 2 defenders, equal budgets, 10 seeds per cell; feedback ablation: bandit and RL against D-FULL with score feedback, 5 seeds each</td><td>80 + 10 (25 RL)</td><td>Not started; environment v0 built and checked (Section 5.4)</td></tr>
+<tr><td><b>Experiment 3</b> (RQ2)</td><td>Harden and test generalisation</td><td>Round 1: 2 hardened copies × 2 attackers × 10 seeds; generator-sensitivity analysis (V5)</td><td>40 (20 RL)</td><td>Not started</td></tr>
+<tr><td>Stretch</td><td>Trend and scale</td><td>Hardening rounds 2–3 (20 runs each); entity-scaling study with 1, 3, 5 and 10 controlled suppliers (80 runs)</td><td>Decided at the 15 Dec presentation</td><td>–</td></tr>
+</tbody>
+</table>
+
+<h3>4.8 Metrics and statistical analysis</h3>
+<ul>
+<li><b>Defender:</b> scheme-level recall (main measure, Section 4.2), company-period precision, recall, F1 and PR-AUC, recall at the fixed false-positive rate, buyer and supplier recall separately, false-positive rate on clean data and on each of L1–L6, per-family recall, and which layer triggered each flag; invoice-level PR-AUC for each model. Accuracy is never reported alone, because fraud is rare. With few schemes per family, results are reported as counts ("k of n").</li>
+<li><b>Attack:</b> unique weakness signatures per budget (primary), attack success rate, queries to first successful evasion, net illicit VAT undetected per budget, invalid-action rate and coverage of the signature space.</li>
+<li><b>Hardening:</b> change in held-out recall at the same false-positive rate, change in clean false-positive rate and precision, forgetting on the original families, and attack success after hardening.</li>
+<li><b>Statistics:</b> at least 10 seeds per main cell; means with bootstrap 95% confidence intervals; pairwise comparisons by Mann–Whitney U tests with Holm correction, with effect sizes reported. Hypotheses and primary metrics are registered in Table 2, before Experiment 2.</li>
+</ul>
+
+<h3>4.9 Expected outcomes and how we will interpret them</h3>
+<p>Every combination of results is informative (Table 15). Beyond answering the research questions, the project will deliver a reproducible benchmark environment, a map of which fraud variants pass which defender layer, a hardened and recalibrated defender, and evidence on what data a tax authority needs to see.</p>
+<p class="caption">Table 15. Interpreting the main outcomes</p>
+<table data-keep="1">
+<thead><tr><th style="width:42%">If we observe…</th><th>It means…</th></tr></thead>
+<tbody>
+<tr><td>RL beats the bandit against D-FULL only</td><td>Sequential attackers are needed exactly when defenders use history: the strongest support for H1 and H2</td></tr>
+<tr><td>RL roughly equals the bandit against both defenders</td><td>The weaknesses can be exploited one step at a time, a finding about the defender; cheaper bandit red-teaming may suffice. Reported as a negative result</td></tr>
+<tr><td>RL does worse than the random or scripted attacker</td><td>Most likely an implementation or reward-design fault; debugged with learning curves and hand-made scenarios before anything is reported</td></tr>
+<tr><td>RL-sourced hardening beats baseline-sourced hardening on held-out families at the same FPR</td><td>Adaptive attackers produce better training data, supporting H3</td></tr>
+</tbody>
+</table>
+
+<h3>4.10 Technology stack</h3>
+<p class="caption">Table 16. Tools, proposed and in use</p>
+<table class="small">
+<thead><tr><th style="width:15%">Layer</th><th style="width:40%">Proposed</th><th>In use at the interim</th></tr></thead>
+<tbody>
+<tr><td>Language, data</td><td>Python 3.11; pandas, NumPy; SQLite or Parquet; Pydantic or Pandera data contracts</td><td>Python 3.11, pandas, NumPy, PyArrow; Parquet tables with JSON manifests; data contracts enforced by the independent audit</td></tr>
+<tr><td>Invoices and validation</td><td>Faker and custom generators; lxml for XML and schema; saxonche for Schematron (XSLT 2.0); pure-Python VAT rules with pytest</td><td>Custom generator (no Faker needed: every identifier is a SYN- token); XML tooling arrives with V1; rule tests to follow with the rule register</td></tr>
+<tr><td>Defender</td><td>scikit-learn, XGBoost, Isolation Forest, LOF; NetworkX graph features (no graph neural networks); SHAP for selected explanations</td><td>scikit-learn 1.8 (logistic regression, Isolation Forest), XGBoost 3.2; graph features in plain Python; LOF and SHAP with Experiment 1 final</td></tr>
+<tr><td>Attackers</td><td>Gymnasium environment with action masking; Stable-Baselines3 (PPO, DQN, MaskablePPO); custom LinUCB or Thompson sampling</td><td>Gymnasium 1.4 environment with action masking (built); Stable-Baselines3 and the bandit arrive with the attackers</td></tr>
+<tr><td>Reproducibility</td><td>Git and GitHub; MLflow or structured JSON run logs; pinned environment, artefact checksums, seeds and run manifests</td><td>Git; a recorded seed per economy, with identical regeneration checked; content hashes for every table; a frozen record per defender with the hashes of its data; environment episodes reproducible from a seed (checked)</td></tr>
+<tr><td>Compute</td><td>Team laptops and Google Colab first; university GPUs only if needed. The bottleneck is environment speed, not GPU</td><td>One laptop; training, calibrating and scoring both defenders takes seconds. In the environment one defender query takes about 0.5 s for D-FULL and 0.2 s for D-MEM, so environment speed is the bottleneck, as expected</td></tr>
+</tbody>
+</table>
+
+<h3>4.11 Timeline</h3>
+<p>Table 17 shows the plan of execution with the status at the interim. The data and defender milestones were met, at a larger pilot scale than planned; the format check (V1), the attackers and the expert review slipped. The time went into data quality: the first audits found generator defects that would have invalidated any defender result (Section 5.2), and we chose to fix them before building the defender. The remaining windows are revised so that the presentation on 15 December covers Experiments 1 and 2, and Experiment 3 runs in the week after it.</p>
+<p class="caption">Table 17. Plan of execution, revised at the interim</p>
+<table class="small">
+<thead><tr><th style="width:11%">Window</th><th style="width:16%">Milestone</th><th>Key outputs</th><th style="width:27%">Status at the interim</th></tr></thead>
+<tbody>
+<tr><td>1 Dec</td><td>Proposal submitted</td><td>Research proposal</td><td>Done</td></tr>
+<tr><td>2–8 Dec</td><td>Design freeze, pilot and environment</td><td>Environment, feature and scenario specifications; PINT-AE 1.0.4 artefacts pinned; pilot market (~5,000 invoices) with V1 and V2; rule register and VAT rules layer; D-MEM and D-FULL v0; random and scripted attackers running end to end; V4 expert review arranged</td><td><b>Done:</b> feature, scenario and environment specifications; pilot (19,199 invoices) with V2; VAT rules layer v0; D-MEM and D-FULL v0; environment v0 with its background economy. <b>Not done:</b> artefacts pinned, V1, rule tests, attackers, V4</td></tr>
+<tr><td>9 Dec</td><td>Interim submission</td><td>Pilot statistics and validity checks, baseline defender metrics, environment design, random-attacker demonstration; hypotheses and primary metrics registered</td><td>This report (Section 5.4)</td></tr>
+<tr><td>9–12 Dec</td><td>Format check, held-out families, Experiment 1 final, environment</td><td>PINT-AE 1.0.4 artefacts pinned, XML rendering, official validation (V1) and pre-check L0; rule register with sources and tests; test economy with F5 and F7 (blind); scale to ~50,000 invoices; Experiment 1 final with rotation check and overlap ablation; V4 expert review; defenders frozen (v1); environment with a scoring entry point; random and scripted attackers end to end; bandit and RL attackers</td><td>Planned (revised); environment and scoring entry point done early (8 Dec)</td></tr>
+<tr><td>12–14 Dec</td><td>Experiment 2 and presentation preparation</td><td>Experiment 2 (90 runs); headline results and figures; slide deck and rehearsal</td><td>Planned (revised)</td></tr>
+<tr><td>15–16 Dec</td><td>Presentation</td><td>Presentation delivered 15 Dec; slide deck submitted 16 Dec; go/no-go on stretch studies</td><td>Unchanged</td></tr>
+<tr><td>17 Dec–4 Jan</td><td>Experiment 3, final evaluation and stretch</td><td>Hardening round 1 (40 runs) by 23 Dec; final untouched test set; V5 sensitivity analysis; hardening rounds 2–3 or entity scaling if approved; final figures</td><td>Planned (Experiment 3 moved here)</td></tr>
+<tr><td>5–11 Jan</td><td>Final report</td><td>Paper-standard final report and reproducibility package; submitted 11 Jan</td><td>Unchanged</td></tr>
+</tbody>
+</table>
+
+<h3>4.12 Risks and mitigations</h3>
+<p class="caption">Table 18. Main risks</p>
+<table class="small">
+<thead><tr><th style="width:30%">Risk</th><th>Mitigation</th></tr></thead>
+<tbody>
+<tr><td>The attacker only rediscovers the scenarios we planted</td><td>Field-level typed actions rather than scenario templates; blind-designed held-out families; manual review of weakness signatures; sensitivity to generator settings</td></tr>
+<tr><td>Synthetic data too easy (defender near-perfect). <b>Observed at invoice level in v0</b></td><td>Legitimate edge cases, realistic noise and calibration to public aggregates; difficulty check V3. Next: replace the placeholder share of newly registered honest companies with a sourced figure, add small honest errors to some returns, and report V3 at both invoice and company-period level</td></tr>
+<tr><td><b>New:</b> the generator leaves giveaways (shortcut learning). <b>Observed once, fixed</b></td><td>Every fraud signal paired with an honest counterpart; shortcut test re-run after every generator change; data inspected whenever a single feature dominates a model</td></tr>
+<tr><td><b>New:</b> small numbers (14 development schemes, 2–4 per family)</td><td>Scale-up to ~50,000 invoices and more calibration economies; results reported as counts; bootstrap confidence intervals</td></tr>
+<tr><td>Reviewers question synthetic-to-real transfer</td><td>Layered realism, checks V1–V5, comparative claims only, expert review</td></tr>
+<tr><td>RL unstable or slow</td><td>Bandit as fallback; fast in-loop validator with official validation offline; action masking; early run-time measurement; parallel runs on Colab. <b>Measured:</b> at about 0.5 s per D-FULL query, a 5,000-query budget is about 45 minutes of scoring per run; if the 90 runs of Experiment 2 do not fit, rescoring only the records an action can affect comes next</td></tr>
+<tr><td>Reward hacking</td><td>Net-illicit-VAT reward; penalties for invalid actions; manual review of successful episodes; reward sensitivity analysis</td></tr>
+<tr><td>Apparent gains from looser thresholds</td><td>Every defender recalibrated to the same false-positive rate on the same calibration economies</td></tr>
+<tr><td>Label leakage</td><td>Labels hidden from attackers and from defender features; separate economies, time and family splits; point-in-time features with a leak test; untouched final test set</td></tr>
+<tr><td>Regulatory misreading or specification change</td><td>Rule register with sources; Decision 13 text read before encoding (thresholds beyond AED 10,000 being confirmed); PINT-AE version pinned with checksums and re-checked before the final report</td></tr>
+<tr><td>Blind design weakened</td><td>Full feature list withheld from the F5/F7 designer; F5 and F7 built by the designer alone; residual knowledge of the proposal's feature groups reported as a limitation</td></tr>
+<tr><td>Timeline slip over the holidays. <b>Interim slip observed</b> (V1, attackers, V4)</td><td>Priority order fixed in Section 6: random and scripted attackers first (the environment is ready), then V1 and the held-out families; core Experiments 1 and 2 before the 15 Dec presentation; Experiment 3 by 23 Dec; stretch work clearly separated from the committed core</td></tr>
+</tbody>
+</table>
+
+<h3>4.13 Ethics and responsible research</h3>
+<ul>
+<li><b>Dual use.</b> The attacker learns to build valid but evasive schemes. We will publish weakness categories, aggregate metrics and defensive lessons, not trained attacker policies, step-by-step evasion sequences or threshold-specific recipes. Fraud families are described at typology level only. Whether to release the environment and defender code will be decided with faculty.</li>
+<li><b>Responsible disclosure.</b> Any potentially genuine validation gap identified in official PINT-AE artefacts will be documented and reported through the appropriate official channel to the relevant UAE authority before public disclosure.</li>
+<li><b>Data privacy and security:</b> No real taxpayer or personally identifiable financial data will be used. Synthetic data and research outputs will be stored securely with access restricted to the project team.</li>
+<li><b>Research containment:</b> All adversarial experiments will be conducted exclusively within a controlled synthetic environment. No real companies, taxpayers, live e-invoicing systems, APIs or production infrastructure will be targeted.</li>
+<li><b>No real-world accusations.</b> Model predictions will be treated solely as risk indicators within the simulation and will not constitute findings of fraud or criminal conduct.</li>
+<li><b>Limitations</b>: The synthetic dataset, simulated attacker feedback and simplified tax environment may not fully reflect real-world fraud behaviour or operational systems. These limitations will be explicitly acknowledged in the final report.</li>
+</ul>
+
+<h2>5. Results and Progress</h2>
+<p>This section reports what the project has produced by 8 December 2026: the pilot data (5.1), the checks it passed (5.2), the baseline defenders (5.3), and the environment and the status of the interim deliverables (5.4). All results come from the pilot and are comparative baselines, not claims about real-world detection rates.</p>
+
+<h3>5.1 Pilot data</h3>
+<p>Four economies were generated with generator 0.3.1 for the defenders (Table 19). Each holds the same honest market of 300 companies; the training and development economies add shell companies and fraud schemes on top. Together they contain 19,199 invoices, 185 credit notes and 9,497 VAT return rows.</p>
+<p>A fifth, honest economy (<b>attack</b>) was added on 8 December as the background market of the environment. Seeds 5505 and 5506 were tried first and set aside because they failed audit checks: in 5505 one seasonal-spike quarter rose by 1.46 times against a floor of 1.5, and 5506 failed two checks. The generator was not changed to make them pass, because that would have altered the data on which the frozen defenders were built; adding the attack economy left every file of the four existing economies unchanged (checked in version control).</p>
+<p class="caption">Table 19. Pilot data by economy</p>
+<table class="small">
+<thead><tr><th style="width:30%"></th><th class="num">training</th><th class="num">development</th><th class="num">calibration_1</th><th class="num">calibration_2</th><th class="num">attack</th></tr></thead>
+<tbody>
+<tr><td>Seed</td><td class="num">1101</td><td class="num">2202</td><td class="num">3303</td><td class="num">4404</td><td class="num">5507</td></tr>
+<tr><td>Companies (honest + shells)</td><td class="num">333 (300 + 33)</td><td class="num">322 (300 + 22)</td><td class="num">300</td><td class="num">300</td><td class="num">300</td></tr>
+<tr><td>Invoices</td><td class="num">4,832</td><td class="num">4,640</td><td class="num">4,853</td><td class="num">4,874</td><td class="num">4,721</td></tr>
+<tr><td>Credit notes</td><td class="num">45</td><td class="num">44</td><td class="num">48</td><td class="num">48</td><td class="num">46</td></tr>
+<tr><td>VAT return rows (P01–P08)</td><td class="num">2,457</td><td class="num">2,421</td><td class="num">2,294</td><td class="num">2,325</td><td class="num">2,348</td></tr>
+<tr><td>Used company-periods (P05–P08)</td><td class="num">1,286</td><td class="num">1,256</td><td class="num">1,177</td><td class="num">1,181</td><td class="num">1,189</td></tr>
+<tr><td>Suspicious company-periods</td><td class="num">65 (5.1%)</td><td class="num">64 (5.1%)</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
+<tr><td>Fraud schemes F1 / F2 / F3 / F4 / F6</td><td class="num">4 / 5 / 3 / 3 / 3 = 18</td><td class="num">3 / 4 / 2 / 3 / 2 = 14</td><td class="num">–</td><td class="num">–</td><td class="num">–</td></tr>
+<tr><td>Fraud invoices</td><td class="num">154</td><td class="num">119</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
+<tr><td>VAT lost across all schemes</td><td class="num">AED 93,224</td><td class="num">AED 107,753</td><td class="num">–</td><td class="num">–</td><td class="num">–</td></tr>
+<tr><td>Returns filed on time</td><td class="num">81.3%</td><td class="num">82.2%</td><td class="num">83.4%</td><td class="num">84.5%</td><td class="num">81.6%</td></tr>
+<tr><td>Returns in a refund position</td><td class="num">47%</td><td class="num">46%</td><td class="num">49%</td><td class="num">52%</td><td class="num">49%</td></tr>
+<tr><td>Company-periods with no invoices</td><td class="num">24%</td><td class="num">25%</td><td class="num">20%</td><td class="num">20%</td><td class="num">20%</td></tr>
+</tbody>
+</table>
+<p>Three features of the pilot matter for interpreting the results. Histories are thin: there are about two invoices per company-period on average, and a fifth or more of company-periods have none, as expected in a market where four in five companies are micro or small. About half of all returns are refund positions; this follows from the closed business-to-business economy, in which every VAT amount is someone's output and someone else's input, and is not a fraud signal. And the number of schemes is small: the development economy holds 14 schemes, two to four per family, so per-family figures in Section 5.3 are indicative only.</p>
+
+<h3>5.2 Data validity: checks and what they caught</h3>
+<p>The defender was built only after the data passed every check in Table 20. The independent audit re-reads the written files without importing any generator code, so a generator bug cannot hide itself.</p>
+<p class="caption">Table 20. Data checks and results</p>
+<table class="small">
+<thead><tr><th style="width:17%">Check</th><th>What it guarantees</th><th style="width:28%">Result</th></tr></thead>
+<tbody>
+<tr><td><b>Generator checks</b></td><td>Integrity, arithmetic, honest returns that match the company's invoices, complete labels; the same seed regenerates identical data</td><td>All pass in all five economies</td></tr>
+<tr><td><b>Independent audit</b></td><td>Structure; SYN- identifiers only; references; arithmetic in fils; calendar and registration windows; one return per registered company-quarter; honest returns and payments; filing rates; labels only in <i>labels/</i> and no payment data in <i>business/</i>; identifiers carry no information; credit-note rules; each edge case and each fraud family against its definition; a point of loss in every scheme; company-period labels; separation between economies; V2</td><td><b>762 checks across five economies: 712 pass, 50 informational, 0 fail</b> (the four defender economies alone: 621 checks, 579 pass)</td></tr>
+<tr><td><b>Test of the audit</b></td><td>18 errors planted in a copy of the data, for example VAT off by one fils, a credit note larger than its invoice, an F1 shell that pays, an F2 invoice above AED 10,000, fraud in a history quarter</td><td><b>18 of 18 caught</b></td></tr>
+<tr><td><b>V2 realism</b></td><td>Benford's law on first digits; heavy-tailed trading network; seasonality; filing behaviour</td><td><b>Pass.</b> Benford mean absolute deviation 0.0026–0.0054 (limit 0.015; Nigrini, 2012); most customers of any supplier 43–68 against a median of 3–4; Q4 busier than Q3 in every economy; 81–85% of returns on time against the FTA's 83%</td></tr>
+<tr><td><b>Shortcut test</b></td><td>A model trained only on meaningless fields (identifier order, row position, weekday, the fils part of amounts, token digits) must score at chance; no single real signal may be a perfect detector</td><td><b>Pass.</b> ROC-AUC 0.45 for fraud invoices and 0.51 for shell companies (pass band 0.35–0.65); best single signal, "supplier sells to only one buyer", precision 0.74 and recall 0.83</td></tr>
+<tr><td><b>Defender time-leak test</b></td><td>Every feature is rebuilt from data cut off at three dates; features of earlier invoices must not change</td><td><b>Pass</b>; a deliberately planted future-looking feature was caught at every cut</td></tr>
+<tr><td><b>Scheme examples</b></td><td>One example scheme per family, written as plain tables and inspected by hand</td><td>Match the definitions in Table 5</td></tr>
+<tr><td><b>Environment checks</b></td><td>The scoring entry point reproduces the saved development results; Gymnasium's interface checker; the same seed and actions give the same episode; no eligible buyer is flagged on the background; honest trade gives zero illicit VAT; not filing, or filing nil while invoicing, is caught by the return rules (D-FULL only); random valid actions keep every record in the SYN- namespace</td><td><b>7 of 7 pass</b></td></tr>
+<tr><td><b>V1 format</b></td><td>Official PINT-AE validation of every document</td><td><b>Not yet built</b></td></tr>
+</tbody>
+</table>
+<p><b>What the checks caught.</b> Each of the following was found by a check, fixed in the generator and re-tested, and each would have distorted the defender results. (1) The seasonal-spike edge case L1 added a few invoices that vanished in normal quarter-to-quarter variation; it now raises purchases by value. (2) Only fraudulent companies ever failed to file, so "not filed" meant fraud with certainty; honest companies with no trade in a quarter now sometimes skip their nil return. (3) Every shell sold to exactly one buyer; some shells now also make small sales to unrelated businesses. (4) F6 shells often stopped after the last quarter in the data, so their churn was invisible; F6 schemes now start earlier. (5) Every shell had sales but no purchases. The first defender run found this: its invoice PR-AUC was 0.96, and that one feature carried 57% of the model's importance. Some shells now buy inputs, and the feature was added to the shortcut test. The lesson, now a project rule, is that <b>every fraud behaviour needs an honest counterpart</b>, or the defender learns a giveaway instead of a pattern.</p>
+
+<h3>5.3 Baseline defenders (Experiment 1, v0)</h3>
+<p>Both defenders were trained on the training economy (2,545 invoices in P05–P08, 154 of them fraudulent), calibrated on the two honest economies, frozen, and scored once on the development economy, which none of the models had seen. Table 21 gives the headline results and Figure 2 the recall per family.</p>
+<p class="caption">Table 21. Baseline defender results on the development economy (P05–P08; thresholds set at 1% of honest company-periods)</p>
+<table class="small">
+<thead><tr><th style="width:52%">Measure</th><th class="num">D-MEM v0</th><th class="num">D-FULL v0</th></tr></thead>
+<tbody>
+<tr><td><b>Scheme-level recall</b> (main measure)</td><td class="num"><b>2 / 14</b> (14%)</td><td class="num"><b>14 / 14</b> (100%)</td></tr>
+<tr><td>Company-period recall</td><td class="num">2 / 64 (3%)</td><td class="num">35 / 64 (55%)</td></tr>
+<tr><td>Company-period precision</td><td class="num">2 / 8 (25%)</td><td class="num">35 / 53 (66%)</td></tr>
+<tr><td>F1 score (company-period)</td><td class="num">0.06</td><td class="num">0.60</td></tr>
+<tr><td>False-positive rate on honest company-periods</td><td class="num">0.5% (6 / 1,192)</td><td class="num">1.5% (18 / 1,192)</td></tr>
+<tr><td>Company-period PR-AUC</td><td class="num">0.068</td><td class="num">0.570</td></tr>
+<tr><td>Buyer company-periods caught</td><td class="num">2 / 26</td><td class="num">25 / 26</td></tr>
+<tr><td>Supplier (shell) company-periods caught</td><td class="num">0 / 38</td><td class="num">10 / 38</td></tr>
+<tr><td>Invoice PR-AUC: XGBoost / logistic regression / Isolation Forest</td><td class="num">0.105 / 0.113 / 0.100</td><td class="num">0.921 / 0.904 / 0.409</td></tr>
+</tbody>
+</table>
+<p class="tnote">Invoice base rate: 119 fraud invoices among 2,531 invoices claimed in P05–P08 (4.7%). Company-period PR-AUC ranks company-periods by their highest layer-L2 score, with any rule alarm ranked first.</p>
+
+<div class="figure">
+<!--FIG2-->
+<p class="figcap"><b>Figure 2.</b> Company-period recall by fraud family on the development economy, at 1% of honest company-periods flagged. Bar labels give recall; <i>n</i> is the number of suspicious company-periods. At scheme level, D-FULL catches every scheme of every family (14 of 14); D-MEM catches 2 of the 4 F2 schemes and nothing else.</p>
+</div>
+
+<p class="caption">Table 22. Where the alarms fell (development economy)</p>
+<table data-keep="1" class="small">
+<thead><tr><th style="width:40%">Group of honest company-periods</th><th class="num">D-MEM v0</th><th class="num">D-FULL v0</th></tr></thead>
+<tbody>
+<tr><td>Plain honest (no edge case)</td><td class="num">3 / 880</td><td class="num">7 / 880</td></tr>
+<tr><td>L1 Seasonal spike</td><td class="num">0 / 8</td><td class="num">0 / 8</td></tr>
+<tr><td>L2 New supplier, large first order</td><td class="num">0 / 6</td><td class="num">2 / 6</td></tr>
+<tr><td>L3 Annual bulk purchase</td><td class="num">1 / 15</td><td class="num">0 / 15</td></tr>
+<tr><td>L4 Legitimate credit notes</td><td class="num">0 / 45</td><td class="num">1 / 45</td></tr>
+<tr><td>L5 Timing differences</td><td class="num">2 / 186</td><td class="num">10 / 186</td></tr>
+<tr><td>L6 Group companies</td><td class="num">0 / 92</td><td class="num">2 / 92</td></tr>
+<tr><td><b>Layer that raised true alarms</b></td><td class="num">L2: 1, L3: 1</td><td class="num">L2: 17, rules: 10, L2 and L3: 8</td></tr>
+<tr><td><b>Layer that raised false alarms</b></td><td class="num">L2: 5, L3: 1</td><td class="num">L2: 13, L3: 5, rules: 0</td></tr>
+</tbody>
+</table>
+<p class="tnote">A company-period can belong to more than one edge case (for example L4 and L5), so the rows overlap.</p>
+
+<p><b>What the results show.</b></p>
+<ul>
+<li><b>The schemes are visible only through history.</b> D-MEM, which sees one invoice at a time, catches only F2's near-threshold amounts (2 of 4 F2 schemes). D-FULL catches every scheme. This is the premise of H1 and H2: against D-MEM there is little for planning to exploit, while D-FULL's decisions depend on what came before.</li>
+<li><b>Buyers are caught; shells mostly are not.</b> D-FULL flags 25 of 26 fraudulent buyers' company-periods but only 10 of 38 shell company-periods, all ten through the rules (five F4 missing traders and five under-declaring F2 and F6 shells). This is the expected cost of attributing scores to the buyer (Section 4.2), and the reason scheme-level and supplier recall are reported together. F3, whose three or four shells each sell little, has the lowest company-period recall (4 of 18).</li>
+<li><b>Rules are precise, but flattered by the data.</b> The rules raised 10 true alarms and no false ones, in calibration or development, because honest returns in the pilot match their invoices exactly. Real returns contain honest errors; adding them is planned (Section 6).</li>
+<li><b>The false-positive rate drifts from 1% to 1.5%.</b> Thresholds rest on 22 calibration alarms; with about 11 false alarms expected on development, 18 is within small-sample variation. More calibration economies will tighten it. Timing differences (L5) produce the most edge-case false alarms (10 of 186), and the Isolation Forest's false alarms fall on high-volume buyers, since taking the highest score over many purchases favours busy companies.</li>
+<li><b>V3 is met at company-period level, not at invoice level.</b> Company-period PR-AUC (0.57) is well below 1 and edge cases L2, L4, L5 and L6 produce false alarms, but D-FULL's invoice PR-AUC of 0.92 is too high. Its strongest features describe the supplier's lifecycle: days since the supplier's first sale (56% of XGBoost importance), its number of customers (14%) and its prior purchases (10%). All 13 honest false alarms from layer L2 were buyers from honest suppliers that had only recently started selling: 12 registered in 2028, and one registered in 2023 but first sold in October 2027. In the pilot, a supplier that starts selling mid-window is almost always one of the 8% of honest companies that register during the window, a placeholder value. The strength of these features therefore depends on an unsourced parameter, and replacing it with a public UAE registration figure is the first data task after the interim. A model built on five obvious features (not the defender) already reaches invoice PR-AUC 0.77.</li>
+<li><b>First evidence on H4, with a caveat.</b> Moving from D-MEM to D-FULL raises company-period recall on the multi-entity families F3 (0 to 4 of 18) and F4 (0 to 10 of 12), but also raises false alarms on edge cases L2 and L5. Because D-FULL also adds the return rules, this comparison mixes features and rules; the planned ablation of P, P+H and P+H+G under the same rules (Table 2) separates them.</li>
+</ul>
+
+<h3>5.4 Interim deliverables against the proposal</h3>
+<p><b>The environment.</b> The attacker–defender environment (v0) is built as a Gymnasium environment around the frozen defenders (Sections 4.3–4.4). Its background is the honest attack economy, so every suspicious record in an episode is the attacker's. At each quarter close the controlled suppliers' returns are filed as instructed, VAT is paid or not, and the frozen defender scores the market as it stands at that date. Seven checks pass (Table 20). Three results show that the mechanics behave as designed:</p>
+<ul>
+<li>an honest trade, in which the supplier declares and pays all its output VAT, yields exactly zero illicit VAT;</li>
+<li>a supplier that invoices but does not file is flagged by D-FULL's return rule RR3 and is not seen by D-MEM;</li>
+<li>a quarter that is flagged keeps no illicit VAT.</li>
+</ul>
+<p>Runs of random valid actions were used only to check the environment; they are not the random-attacker baseline, which is run in Experiment 2 with its own seeds and budget.</p>
+<p>Table 23 checks each output the proposal promised for the interim (Table 17, rows "2–8 Dec" and "9 Dec") against what exists.</p>
+<p class="caption">Table 23. Status of the promised interim outputs</p>
+<table class="small">
+<thead><tr><th style="width:30%">Promised output</th><th style="width:15%">Owner</th><th style="width:15%">Status</th><th>Evidence or next step</th></tr></thead>
+<tbody>
+<tr><td colspan="4"><b>Interim submission (9 Dec)</b></td></tr>
+<tr><td>Pilot statistics and validity checks</td><td>Nandana Santhosh</td><td><b>Done</b>, except V1</td><td>Sections 5.1 and 5.2; V1 scheduled 9–12 Dec</td></tr>
+<tr><td>Baseline defender metrics</td><td>Anish Borkar</td><td><b>Done</b></td><td>Section 5.3</td></tr>
+<tr><td>Environment design</td><td>Anurag Devarakonda</td><td><b>Done</b></td><td>Specified (Sections 4.3–4.4) and built as environment v0, with seven checks passed (Section 5.4); detection definition, controlled buyer and reward weights to be confirmed</td></tr>
+<tr><td>Random-attacker demonstration</td><td>Anurag Devarakonda</td><td><b>Not done</b></td><td>Moved to 9–12 Dec; the environment and the scoring entry point it needs are ready</td></tr>
+<tr><td>Hypotheses and primary metrics registered</td><td>Team</td><td><b>Done</b></td><td>Tables 1 and 2</td></tr>
+<tr><td colspan="4"><b>Design freeze, pilot and environment (2–8 Dec)</b></td></tr>
+<tr><td>Feature and scenario specifications</td><td>Anish Borkar; Neha Thapa</td><td><b>Done</b></td><td>Section 4.2; Tables 5 and 6</td></tr>
+<tr><td>Environment specification</td><td>Anurag Devarakonda</td><td><b>Done</b></td><td>As "environment design" above</td></tr>
+<tr><td>PINT-AE 1.0.4 artefacts pinned</td><td>Neha Thapa</td><td><b>Not done</b></td><td>With V1, 9–12 Dec</td></tr>
+<tr><td>Pilot market (~5,000 invoices) with V1 and V2</td><td>Nandana Santhosh</td><td><b>Done</b> with V2; V1 not done</td><td>19,199 invoices in four economies</td></tr>
+<tr><td>Rule register and VAT rules layer</td><td>Neha Thapa</td><td><b>Partly done</b></td><td>Rules layer v0 (Table 12); register with sources and tests 9–12 Dec</td></tr>
+<tr><td>D-MEM and D-FULL v0</td><td>Anish Borkar</td><td><b>Done</b></td><td>Trained, calibrated and frozen (Section 4.2)</td></tr>
+<tr><td>Random and scripted attackers end to end</td><td>Anurag Devarakonda; Neha Thapa</td><td><b>Not done</b></td><td>9–12 Dec</td></tr>
+<tr><td>V4 expert review arranged</td><td>Neha Thapa</td><td><b>Not done</b></td><td>To be arranged and completed by 12 Dec</td></tr>
+</tbody>
+</table>
+<p>Of the five interim-submission outputs, four are complete (V1 apart) and the random-attacker demonstration has moved to the next window. Of the eight design-freeze outputs, four are complete (the pilot without V1), one is partly complete and three are not done. The data, defender and environment path, on which every later experiment depends, is complete and verified; the slipped items are concentrated in the format check and the attackers, which Section 6 puts first.</p>
+
+<h2>6. Plans for Completion</h2>
+<h3>6.1 Remaining work, in priority order</h3>
+<ol>
+<li><b>First attackers</b> (Anurag Devarakonda; scripted attacker with Neha Thapa). Random and scripted attackers end to end in the environment, which is built; confirm the detection definition, the controlled-buyer pool, the reward on VAT paid and the reward weights; then the bandit and RL attackers, using the environment's action mask. If the 0.5 s per D-FULL query makes Experiment 2 too slow, rescore only the records an action can affect.</li>
+<li><b>Format check V1 and pre-check L0</b> (Nandana Santhosh and Neha Thapa). Pin the PINT-AE 1.0.4 artefacts with checksums, render every invoice and credit note as XML, validate with the official artefacts (all documents, or a stratified sample if validation is too slow), and fill the pre-check results table; then replace the environment's stand-in pre-check with the official validation.</li>
+<li><b>Rule register</b> (Neha Thapa). Review rules IR1, IR2 and RR1–RR3 and their tolerance; record a source and tests for each rule; confirm the Decision 13 thresholds beyond AED 10,000 against the Decision text.</li>
+<li><b>Held-out families and test economies</b> (Nandana Santhosh, blind). Generate F5, F7 and the test economy, then the sealed final test economy.</li>
+<li><b>Data realism and scale</b> (Nandana Santhosh). Replace placeholder parameters with public UAE figures, starting with the share of newly registered companies; add small honest errors to some returns; scale to about 50,000 invoices with more calibration economies; re-run every check; then V5 sensitivity in the final window.</li>
+<li><b>Experiment 1 final</b> (Anish Borkar). Retrain and recalibrate on the scaled data; LOF; rules-only, ML-only, anomaly-only and hybrid; P, P+H and P+H+G; held-out recall with and without the overlapping features; rotation check; bootstrap confidence intervals; SHAP for selected cases; freeze v1 defenders.</li>
+<li><b>Experiments 2 and 3</b> (Anurag Devarakonda; retraining by Anish Borkar). Experiment 2 before the presentation, Experiment 3 hardening round 1 by 23 December, with the statistics registered in Table 2.</li>
+<li><b>Expert review V4</b> (Neha Thapa). A UAE VAT practitioner rates a blind mix of scenarios before Experiment 2.</li>
+</ol>
+<p>Design choices made while building the pilot are in use as settings and need confirmation by their owners before the v1 defenders are frozen: the company-period labelling rule (Nandana Santhosh), the buyer attribution, the definition of detection, the controlled-buyer pool, the reward weights and the limit of 25 actions per quarter (Anurag Devarakonda), and D-MEM's rule set, the cross-match window, the split of the alarm budget between layers and the rule tolerance (Neha Thapa).</p>
+
+<h3>6.2 What completion means</h3>
+<p>The project is complete when: every generated document passes official PINT-AE validation (V1); the v1 defenders are frozen after Experiment 1 with held-out recall, the rotation check and the feature ablations; Experiment 2 (90 runs) and hardening round 1 of Experiment 3 (40 runs) have answered H1–H4 with the registered metrics and tests; the expert review (V4) and the sensitivity analysis (V5) are reported; and the final test economy has been opened exactly once. The final report on 11 January will present these results with every limitation stated, including those identified here: invoice-level difficulty, error-free honest returns, placeholder market parameters, small numbers of schemes, and the residual knowledge of feature groups by the F5/F7 designer.</p>
+
+<h2>References</h2>
+<div class="ref">
+<p>Alexopoulos, A., Dellaportas, P., Gyoshev, S., Kotsogiannis, C., Olhede, S. C., &amp; Pavkov, T. (2026). A network approach to detect value added tax fraud. <i>Journal of the Royal Statistical Society Series A: Statistics in Society, 189</i>(4), 2319–2345. https://doi.org/10.1093/jrsssa/qnaf205</p>
+<p>Altman, E., Blanuša, J., von Niederhäusern, L., Egressy, B., Anghel, A., &amp; Atasu, K. (2023). Realistic synthetic financial transactions for anti-money laundering models. In <i>Advances in Neural Information Processing Systems 36: Datasets and Benchmarks Track</i>. https://doi.org/10.48550/arXiv.2306.16424</p>
+<p>Bellon, M., Dabla-Norris, E., Khalid, S., &amp; Lima, F. (2022). Digitalization to improve tax compliance: Evidence from VAT e-invoicing in Peru. <i>Journal of Public Economics, 210</i>, Article 104661. https://doi.org/10.1016/j.jpubeco.2022.104661</p>
+<p>Ben-Tov, M., Deutch, D., Frost, N., &amp; Sharif, M. (2024). CaFA: Cost-aware, feasible attacks with database constraints against neural tabular classifiers. In <i>2024 IEEE Symposium on Security and Privacy (SP)</i>. IEEE. https://doi.org/10.1109/SP54263.2024.00218</p>
+<p>Biggio, B., &amp; Roli, F. (2018). Wild patterns: Ten years after the rise of adversarial machine learning. <i>Pattern Recognition, 84</i>, 317–331. https://doi.org/10.1016/j.patcog.2018.07.023</p>
+<p>Böttinger, K., Godefroid, P., &amp; Singh, R. (2018). Deep reinforcement fuzzing. In <i>2018 IEEE Security and Privacy Workshops (SPW)</i> (pp. 116–122). IEEE. https://doi.org/10.1109/SPW.2018.00026</p>
+<p>Cartella, F., Anunciação, O., Funabiki, Y., Yamaguchi, D., Akishita, T., &amp; Elshocht, O. (2021). <i>Adversarial attacks for tabular data: Application to fraud detection and imbalanced data</i> (arXiv:2101.08030). arXiv. https://doi.org/10.48550/arXiv.2101.08030</p>
+<p>Chen, T., &amp; Guestrin, C. (2016). XGBoost: A scalable tree boosting system. In <i>Proceedings of the 22nd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining</i> (pp. 785–794). ACM. https://doi.org/10.1145/2939672.2939785</p>
+<p>Chica, M., Hernández, J. M., Manrique-de-Lara-Peñate, C., &amp; Chiong, R. (2021). <i>An evolutionary game model for understanding fraud in consumption taxes</i> (arXiv:2101.04424). arXiv. https://doi.org/10.48550/arXiv.2101.04424</p>
+<p>Dalvi, N., Domingos, P., Mausam, Sanghai, S., &amp; Verma, D. (2004). Adversarial classification. In <i>Proceedings of the Tenth ACM SIGKDD International Conference on Knowledge Discovery and Data Mining</i> (pp. 99–108). ACM. https://doi.org/10.1145/1014052.1014066</p>
+<p>European Commission. (2025). <i>VAT gap in Europe: Report 2025</i>. Directorate-General for Taxation and Customs Union. https://taxation-customs.ec.europa.eu/taxation/vat/fight-against-vat-fraud/vat-gap_en</p>
+<p>Federal Tax Authority. (2026a). <i>Decision No. 13 of 2026 on the measures, procedures and conditions for verifying the validity and integrity of supplies before deducting input tax</i>. https://tax.gov.ae/en/legislation/federal.decree-law.no.8.of.2017.on.value.added.tax.aspx</p>
+<p>Federal Tax Authority. (2026b, November 11). <i>FTA announces Corporate Tax, VAT and Excise Tax and tax compliance rates statistics</i> [News release]. https://tax.gov.ae/en/media.centre/News/fta.announces.corporate.tax.vat.and.excise.tax.and.tax.compliance.rates.statistics.aspx</p>
+<p>Geirhos, R., Jacobsen, J.-H., Michaelis, C., Zemel, R., Brendel, W., Bethge, M., &amp; Wichmann, F. A. (2020). Shortcut learning in deep neural networks. <i>Nature Machine Intelligence, 2</i>(11), 665–673. https://doi.org/10.1038/s42256-020-00257-z</p>
+<p>González-Martel, C., Hernández, J. M., &amp; Manrique-de-Lara-Peñate, C. (2021). Identifying business misreporting in VAT using network analysis. <i>Decision Support Systems, 141</i>, Article 113464. https://doi.org/10.1016/j.dss.2020.113464</p>
+<p>Goodfellow, I., Pouget-Abadie, J., Mirza, M., Xu, B., Warde-Farley, D., Ozair, S., Courville, A., &amp; Bengio, Y. (2014). Generative adversarial nets. In <i>Advances in Neural Information Processing Systems 27</i> (pp. 2672–2680). https://doi.org/10.48550/arXiv.1406.2661</p>
+<p>Huang, L., Joseph, A. D., Nelson, B., Rubinstein, B. I. P., &amp; Tygar, J. D. (2011). Adversarial machine learning. In <i>Proceedings of the 4th ACM Workshop on Security and Artificial Intelligence</i> (pp. 43–58). ACM. https://doi.org/10.1145/2046684.2046692</p>
+<p>Jensen, R. I. T., Ferwerda, J., Jørgensen, K. S., Jensen, E. R., Borg, M., Krogh, M. P., Jensen, J. B., &amp; Iosifidis, A. (2023). A synthetic data set to benchmark anti-money laundering methods. <i>Scientific Data, 10</i>, Article 661. https://doi.org/10.1038/s41597-023-02569-2</p>
+<p>Kapoor, S., &amp; Narayanan, A. (2023). Leakage and the reproducibility crisis in machine-learning-based science. <i>Patterns, 4</i>(9), Article 100804. https://doi.org/10.1016/j.patter.2023.100804</p>
+<p>Kaufman, S., Rosset, S., Perlich, C., &amp; Stitelman, O. (2012). Leakage in data mining: Formulation, detection, and avoidance. <i>ACM Transactions on Knowledge Discovery from Data, 6</i>(4), Article 15. https://doi.org/10.1145/2382577.2382579</p>
+<p>Keen, M., &amp; Smith, S. (2006). VAT fraud and evasion: What do we know and what can be done? <i>National Tax Journal, 59</i>(4), 861–887. https://doi.org/10.17310/ntj.2006.4.07</p>
+<p>Li, L., Chu, W., Langford, J., &amp; Schapire, R. E. (2010). A contextual-bandit approach to personalized news article recommendation. In <i>Proceedings of the 19th International Conference on World Wide Web</i> (pp. 661–670). ACM. https://doi.org/10.1145/1772690.1772758</p>
+<p>Liu, F. T., Ting, K. M., &amp; Zhou, Z.-H. (2008). Isolation forest. In <i>2008 Eighth IEEE International Conference on Data Mining</i> (pp. 413–422). IEEE. https://doi.org/10.1109/ICDM.2008.17</p>
+<p>Lopez-Rojas, E. A., Elmir, A., &amp; Axelsson, S. (2016). PaySim: A financial mobile money simulator for fraud detection. In <i>Proceedings of the 28th European Modeling and Simulation Symposium (EMSS 2016)</i> (pp. 249–255).</p>
+<p>Lunghi, D., Molinghen, Y., Simitsis, A., Lenaerts, T., &amp; Bontempi, G. (2026). FRAUD-RLA: A new reinforcement learning adversarial attack against credit card fraud detection. <i>IEEE Transactions on Dependable and Secure Computing</i>. Advance online publication. https://doi.org/10.1109/TDSC.2026.3673847</p>
+<p>Lunghi, D., Simitsis, A., Caelen, O., &amp; Bontempi, G. (2023). Adversarial learning in real-world fraud detection: Challenges and perspectives. In <i>Proceedings of the Second ACM Data Economy Workshop (DEC '23)</i>. ACM. https://doi.org/10.1145/3600046.3600051</p>
+<p>Madry, A., Makelov, A., Schmidt, L., Tsipras, D., &amp; Vladu, A. (2018). Towards deep learning models resistant to adversarial attacks. In <i>International Conference on Learning Representations (ICLR 2018)</i>. https://doi.org/10.48550/arXiv.1706.06083</p>
+<p>Mehta, P., Bhargava, S., Kumar, M. R., Kumar, K. S., &amp; Babu, C. S. (2022). <i>Representation learning on graphs to identifying circular trading in goods and services tax</i> (arXiv:2208.07660). arXiv. https://doi.org/10.48550/arXiv.2208.07660</p>
+<p>Merkx, M., &amp; Luna Calzado, B. (2025). Navigating the risks of the use of digital reporting and e-invoicing in the age of advanced fraud detection. <i>EC Tax Review, 34</i>(5). https://kluwerlawonline.com/JournalArticle/EC+Tax+Review/34.5/ECTA2025035</p>
+<p>Ministry of Finance. (2025). <i>Ministry of Finance announces the issuance of two ministerial decisions on the scope of obligations and the timelines for implementing the electronic invoicing system</i> [Press release]. https://mof.gov.ae/en/news/ministry-of-finance-announces-the-issuance-of-two-ministerial-decisions-on-the-scope-of-obligations-and-the-timelines-for-implementing-the-electronic-invoicing-system-2/</p>
+<p>Nigrini, M. J. (2012). <i>Benford's law: Applications for forensic accounting, auditing, and fraud detection</i>. Wiley. https://doi.org/10.1002/9781119203094</p>
+<p>OpenPeppol. (2026). <i>PINT-AE billing: Release notes (Version 1.0.4)</i>. https://docs.peppol.eu/poac/ae/pint-ae/specialized-release-notes/</p>
+<p>Oztas, B., Cetinkaya, D., Adedoyin, F., Budka, M., Dogan, H., &amp; Aksu, G. (2023). Enhancing anti-money laundering: Development of a synthetic transaction monitoring dataset. In <i>2023 IEEE International Conference on e-Business Engineering (ICEBE)</i>. IEEE. https://doi.org/10.1109/ICEBE59045.2023.00028</p>
+<p>Raffin, A., Hill, A., Gleave, A., Kanervisto, A., Ernestus, M., &amp; Dormann, N. (2021). Stable-Baselines3: Reliable reinforcement learning implementations. <i>Journal of Machine Learning Research, 22</i>(268), 1–8. https://jmlr.org/papers/v22/20-1364.html</p>
+<p>Saito, T., &amp; Rehmsmeier, M. (2015). The precision-recall plot is more informative than the ROC plot when evaluating binary classifiers on imbalanced datasets. <i>PLOS ONE, 10</i>(3), Article e0118432. https://doi.org/10.1371/journal.pone.0118432</p>
+<p>Schulman, J., Wolski, F., Dhariwal, P., Radford, A., &amp; Klimov, O. (2017). <i>Proximal policy optimization algorithms</i> (arXiv:1707.06347). arXiv. https://doi.org/10.48550/arXiv.1707.06347</p>
+<p>Simonetto, T., Ghamizi, S., &amp; Cordy, M. (2024). TabularBench: Benchmarking adversarial robustness for tabular deep learning in real-world use-cases. In <i>Advances in Neural Information Processing Systems 37: Datasets and Benchmarks Track</i>. https://doi.org/10.48550/arXiv.2408.07579</p>
+<p>The National. (2024, December 6). <i>Attorney General refers 15 defendants to criminal court in Dh107 million fraud case</i>. https://www.thenationalnews.com/news/uae/2024/12/06/attorney-general-refers-15-defendants-to-criminal-court-in-dh107-million-fraud-case/</p>
+<p>UAE Government. (2017). <i>Federal Decree-Law No. 8 of 2017 on Value Added Tax</i>. Federal Tax Authority. https://tax.gov.ae/en/legislation/federal.decree-law.no.8.of.2017.on.value.added.tax.aspx</p>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,86 @@
+{
+  "generator_version": "0.3.1",
+  "config": {
+    "economy_id": "attack",
+    "role": "attack",
+    "seed": 5507,
+    "n_companies": 300,
+    "n_quarters": 8,
+    "history_quarters": 4,
+    "start_year": 2027,
+    "target_invoices": 5000,
+    "suspicious_share": 0.0,
+    "scenario_invoice_reserve": 0.04,
+    "vat_rate_pct": 5,
+    "payment_due_days": 28,
+    "late_filing_share": 0.15,
+    "late_payment_share": 0.02,
+    "new_company_share": 0.08,
+    "honest_deregistration_share": 0.02,
+    "address_change_share": 0.1,
+    "nil_nonfiling_share": 0.1,
+    "l1_buyers": 8,
+    "l2_suppliers": 6,
+    "l3_buyers": 8,
+    "l4_credit_note_share": 0.01,
+    "l5_share": 0.05,
+    "l5_two_quarter_share": 0.1,
+    "l6_groups": 8,
+    "aged_shell_share": 0.3,
+    "shell_cover_share": 0.4,
+    "shell_purchase_share": 0.5
+  },
+  "python": "3.11.9",
+  "numpy": "2.3.5",
+  "pandas": "2.3.3",
+  "tables": {
+    "business/companies": {
+      "rows": 300,
+      "content_sha256": "9afb1de771d8fe2cbfce60afefa3599f0417f2d10ad96a0f78ccfb43e5126a18"
+    },
+    "business/company_attributes": {
+      "rows": 933,
+      "content_sha256": "516667200b92665d17af009fbc7168226be5fea09e89a7e28c0a0b866f7b3ad7"
+    },
+    "business/invoices": {
+      "rows": 4721,
+      "content_sha256": "86440ec3d3260acedd952530dc5f2c5d6246b2a9f6d19bf5fffbbf49d7f2eb42"
+    },
+    "business/invoice_lines": {
+      "rows": 8571,
+      "content_sha256": "b9d1e56e2309ac363d2a9a4c530c39c427d312887874277bf6be97a8a0257873"
+    },
+    "business/vat_breakdowns": {
+      "rows": 4721,
+      "content_sha256": "091790e701a0eea632e12a292795732b299da715c87b6db419ef91b6b7bfa586"
+    },
+    "business/credit_notes": {
+      "rows": 46,
+      "content_sha256": "3e28917aa55b39512a326cda3412fe7a8cce9452672069d9f5c8101d85534768"
+    },
+    "business/vat_returns": {
+      "rows": 2348,
+      "content_sha256": "f3d93e6c64f94802aed306d54acfe29a3b8496e35c888a3c3f04e5ee7362156e"
+    },
+    "restricted/vat_payments": {
+      "rows": 2348,
+      "content_sha256": "b8044b9e6aca03e3df88cc7fd2c72bc87dc9389ef14155fa0545b749c7aad578"
+    },
+    "labels/record_labels": {
+      "rows": 4767,
+      "content_sha256": "2f724b398a6da3a1aa45b9649821430064c2d978a51f4d50e008fef0c8cfcef3"
+    },
+    "labels/company_period_labels": {
+      "rows": 2348,
+      "content_sha256": "5ba44af90242e77b27a01211516e0031f63aad46e2c791caea002eb91c5bb9f8"
+    },
+    "labels/scenarios": {
+      "rows": 307,
+      "content_sha256": "fef2b713c5607804507b3978cc5d298af100337a5e0c752a6abcb9e281f15f8c"
+    },
+    "labels/scenario_members": {
+      "rows": 610,
+      "content_sha256": "01b1747982d94bf1136de095c672e50e2bff0fddb5a7c6ee8ceac4ac4d849f93"
+    }
+  }
+}
