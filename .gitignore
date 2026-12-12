@@ -13,3 +13,4 @@ data/heldout/*/*
 !data/heldout/*/manifest.json
 # Python bytecode
 __pycache__/
+data/xml_heldout/
