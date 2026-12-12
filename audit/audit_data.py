@@ -291,7 +291,7 @@ def audit_economy(root: Path, eid: str, role: str, A: Audit, tokens_seen: dict):
     want = 0.0 if role in HONEST_ROLES else 0.05
     a("Composition", f"Suspicious share of used company-periods ~{want:.0%}",
       "PASS" if abs(share - want) <= 0.015 else "FAIL", f"{share:.1%}")
-    needed = {f"L{k}" for k in range(1, 7)} | ({"F1", "F2", "F3", "F4", "F6"} if role not in HONEST_ROLES else set())
+    needed = {f"L{k}" for k in range(1, 7)} | {"L8"} | ({"F1", "F2", "F3", "F4", "F6"} if role not in HONEST_ROLES else set())
     a("Composition", "All required edge cases and fraud families present",
       needed <= set(fams), "missing " + ", ".join(sorted(needed - set(fams))) if not needed <= set(fams) else "")
     if role in HONEST_ROLES:
@@ -387,11 +387,11 @@ def audit_credit_notes_and_edge_cases(t, eid, A, honest_cps):
     a("Edge cases", "Edge-case scenario IDs in labels match the scenarios table",
       set(edge.scenario_id) <= set(sc.scenario_id))
     counts = sc.family.value_counts().to_dict()
-    a("Edge cases", "Instances per family", "INFO", ", ".join(f"{k}:{counts.get(k, 0)}" for k in ["L1", "L2", "L3", "L4", "L5", "L6", "L9"]))
+    a("Edge cases", "Instances per family", "INFO", ", ".join(f"{k}:{counts.get(k, 0)}" for k in ["L1", "L2", "L3", "L4", "L5", "L6", "L8", "L9"]))
     fam = cpl.families.str.split(",").explode()
     used = cpl.period.map(pnum).reindex(fam.index) > HISTORY
     a("Edge cases", "Company-periods touched in P05-P08", "INFO",
-      ", ".join(f"{f}:{int(((fam == f) & used).sum())}" for f in ["L1", "L2", "L3", "L4", "L5", "L6", "L9"]))
+      ", ".join(f"{f}:{int(((fam == f) & used).sum())}" for f in ["L1", "L2", "L3", "L4", "L5", "L6", "L8", "L9"]))
     buyer_med = inv[inv.family == "none"].groupby("buyer_id").net_amount.median()
 
     # L1: input-VAT spike in the same quarter each year, from suppliers the buyer already used

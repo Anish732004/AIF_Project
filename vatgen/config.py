@@ -3,13 +3,13 @@ from __future__ import annotations
 
 from dataclasses import asdict, dataclass
 
-GENERATOR_VERSION = "0.4.0"
+GENERATOR_VERSION = "0.5.0"
 
 
 @dataclass(frozen=True)
 class EconomyConfig:
     economy_id: str
-    role: str                         # "training", "development", "calibration" or "attack"
+    role: str                         # "training", "development", "calibration", "attack" or "test"
     seed: int
     n_companies: int = 3000           # 0.4.0: scaled 10x from the pilot (300)
     n_quarters: int = 8               # P01..P08
@@ -47,9 +47,15 @@ class EconomyConfig:
     # in the next return's adjustment boxes, as UAE rules allow for errors of AED 10,000 or less.
     l9_share: float = 0.03
     l9_max_fils: int = 1_000_000       # AED 10,000 of tax
+    # L8 (0.5.0): honest two-way trade between related companies (common owner, separate VAT
+    # registrations, not a VAT tax group). Pairs trade both ways; some groups of three trade
+    # round a triangle. Counterpart of F7.
+    l8_groups: int = 60
+    l8_triangle_share: float = 0.30
     # Generator enforces at least this share of the configured edge-case instances.
     edge_case_min_fill: float = 0.90
-    # Fraud families F1-F4, F6 (training and development only; schemes in P05-P08).
+    # Fraud families F1-F4, F6 (training, development and test; schemes in P05-P08).
+    # Held-out families F5 and F7 are added only in role "test" (vatgen/heldout.py).
     aged_shell_share: float = 0.30     # shells that are old dormant registrations, not new ones
     shell_cover_share: float = 0.40    # F1, F2, F6 shells that also sell to innocent businesses
     shell_purchase_share: float = 0.50 # shells that buy some inputs from ordinary suppliers
@@ -58,7 +64,12 @@ class EconomyConfig:
     def has_fraud(self) -> bool:
         # Calibration and attack economies are honest: no planted fraud. In the attack
         # economy every suspicious record comes from the attacker (environment/).
-        return self.role in ("training", "development")
+        return self.role in ("training", "development", "test")
+
+    @property
+    def has_heldout(self) -> bool:
+        # F5 and F7 (held out, blind design) appear only in test economies.
+        return self.role == "test"
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -77,4 +88,9 @@ PILOT_ECONOMIES = [
     # checks, so 5507 is used; the generator itself is unchanged (8 Dec 2026).
     EconomyConfig("attack", "attack", seed=5507,
                   suspicious_share=0.0, scenario_invoice_reserve=0.04),
+    # Held-out test economies (0.5.0): same size and mix as training, plus F5 and F7.
+    # Written to data/heldout/, which the defender team must not read (only manifests are committed).
+    # The 5% suspicious budget is shared equally by the seven families (see vatgen/HELDOUT_SPEC.md).
+    EconomyConfig("test", "test", seed=6606),
+    EconomyConfig("final_test", "test", seed=7707),
 ]

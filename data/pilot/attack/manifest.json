@@ -1,5 +1,5 @@
 {
-  "generator_version": "0.4.0",
+  "generator_version": "0.5.0",
   "config": {
     "economy_id": "attack",
     "role": "attack",
@@ -28,6 +28,8 @@
     "l6_groups": 80,
     "l9_share": 0.03,
     "l9_max_fils": 1000000,
+    "l8_groups": 60,
+    "l8_triangle_share": 0.3,
     "edge_case_min_fill": 0.9,
     "aged_shell_share": 0.3,
     "shell_cover_share": 0.4,
@@ -39,51 +41,51 @@
   "tables": {
     "business/companies": {
       "rows": 3000,
-      "content_sha256": "fff7994fd6a5b8b8ead8564b131a0e5ed4e445e185b875817fd9c071fc837907"
+      "content_sha256": "12b11882f86aede333c5e1fb30fd53c921ba4399f8e653b24759f276289b66e1"
     },
     "business/company_attributes": {
       "rows": 9293,
-      "content_sha256": "a1ecc7bfae9647c0b77bf3b1ef10c5599034a6118fde7c54322ebe3fbf81092e"
+      "content_sha256": "1bdb46888edd35c60a1ed9a598d94993a7da7adb5f6685bc5afe4ecf6cba3b77"
     },
     "business/invoices": {
-      "rows": 48734,
-      "content_sha256": "1dbf2fe976fdbe1c5786911707579b47c4852be1ea4822b6ae9d996db16a6dd8"
+      "rows": 49398,
+      "content_sha256": "c7eea7f3255db3caaa061370ed25128499797bda8513217147aeb979b186256d"
     },
     "business/invoice_lines": {
-      "rows": 87830,
-      "content_sha256": "bcd24ffdf8ce6bcae9e6cad63b385168b8f6aaf8d8eb39e7006a2411a5786203"
+      "rows": 89029,
+      "content_sha256": "588eaf52b1b5b3b1f7bc71fcbb565df87d4810c94b38f2c4c5e848502a9f205e"
     },
     "business/vat_breakdowns": {
-      "rows": 48734,
-      "content_sha256": "31b2da5b3b7bdbc63ab78e904f4d5eacd2f325cc5a1ecfebe67f668a1b28a125"
+      "rows": 49398,
+      "content_sha256": "e3817727ebb4c92987069d6e2a781e375a54dff781890933099b7b5b71517e83"
     },
     "business/credit_notes": {
       "rows": 478,
-      "content_sha256": "0910db5a2d63ba9592ec3cf9a39441379224e777f637655eda7862219fd90b27"
+      "content_sha256": "1195dc1ba18c263240915bbe17c4cc75e5ef904a3f26088a4fae9051f20a21bf"
     },
     "business/vat_returns": {
       "rows": 21565,
-      "content_sha256": "8f6f46ca67d1aa7a0dada10898fd1488eb92e17bca1880d0f806586a3d711a41"
+      "content_sha256": "b69c1a16d2274194ef05c1ed88e1911a60710397c8d7db835e3469c6d084b7fa"
     },
     "restricted/vat_payments": {
       "rows": 21565,
-      "content_sha256": "00d4bdbb48c261748370f3925ff3d832352d4fc832e36bd4a16d7408b4c58148"
+      "content_sha256": "be82d747464f6875fcff92ede2996f127f60629f52a252dc4c69d9c3e27a27aa"
     },
     "labels/record_labels": {
-      "rows": 49212,
-      "content_sha256": "c8374a1bf84faed3f6e72098ae47ec35a07b2ab77f5b19ea6969acbd342f08a3"
+      "rows": 49876,
+      "content_sha256": "b865c7ead527c5c2af2a7753d66abecdf70351987934b1c4c3b1308e55b86e1f"
     },
     "labels/company_period_labels": {
       "rows": 21565,
-      "content_sha256": "ed48c463f82dbd334b090c41770df2351872ac300c36d54ebe8980e45d7201e8"
+      "content_sha256": "c347d9dbecfc45995f02ffe513fa22de6cbb38477b0da93f092a5c54cae99b76"
     },
     "labels/scenarios": {
-      "rows": 3813,
-      "content_sha256": "baeaf1f6531e58e503f44443c2dd770d788667b1a3636482c7d499cb28e2f24b"
+      "rows": 3873,
+      "content_sha256": "65bb89b70065d62188e300df7d0dd80993675e51bbf90a182a701bc3ab5fa626"
     },
     "labels/scenario_members": {
-      "rows": 6980,
-      "content_sha256": "586083aed21b43692caa2792aa55767bcefca6d408ebbb2502ee124bc69774de"
+      "rows": 7118,
+      "content_sha256": "9e456ff0d3407254957fd45c179e4608a9e0aaf9141543a4aaaaf3c9c6efb3d2"
     }
   }
 }

@@ -1,5 +1,7 @@
 """Training fraud families F1-F4 and F6 (proposal Table 3, revised family
-document, decisions D9-D14). Only in training and development economies.
+document, decisions D9-D14). In training, development and test economies.
+Test economies also get the held-out families, whose builders are passed in
+by run.py (apply_fraud's `extra` argument); nothing about them is here.
 
 Every scheme has a fraudulent buyer (an established business that also trades
 honestly) and one or more shell suppliers made for the scheme. VAT is lost at
@@ -45,8 +47,8 @@ SELLER_OF = {cat: ind for ind, (_, sells, _) in INDUSTRIES.items() for cat in se
 # ---------------------------------------------------------------- helpers
 class Book:
     """Running count of suspicious company-periods per family."""
-    def __init__(self):
-        self.cps: dict[str, set] = {f: set() for f in FAMILIES}
+    def __init__(self, families=FAMILIES):
+        self.cps: dict[str, set] = {f: set() for f in families}
 
     def add(self, family, company, quarter):
         self.cps[family].add((company, quarter))
@@ -365,19 +367,29 @@ def _used_company_periods(state):
     return n
 
 
-def apply_fraud(state) -> None:
+def apply_fraud(state, extra: dict | None = None) -> None:
+    """Add schemes family by family until about cfg.suspicious_share of used
+    company-periods are suspicious. `extra` adds more builders (family -> function);
+    every family then gets an equal share of the same budget."""
     cfg = state.cfg
     if not cfg.has_fraud or cfg.suspicious_share <= 0:
         return
-    book = Book()
-    for _ in range(200):                       # safety bound
+    builders = {**BUILDERS, **(extra or {})}
+    families = list(builders)
+    book = Book(families)
+    fails = {f: 0 for f in families}
+    for _ in range(400):                       # safety bound
         target = cfg.suspicious_share * _used_company_periods(state)
         if book.total() >= target:
             break
-        quota = target / len(FAMILIES)
-        fam = min(FAMILIES, key=lambda f: len(book.cps[f]) / quota)
+        quota = target / len(families)
+        live = [f for f in families if fails[f] < 25]   # 0.5.0: a family that keeps failing is dropped
+        if not live:
+            break
+        fam = min(live, key=lambda f: len(book.cps[f]) / quota)
         before = book.total()
-        BUILDERS[fam](state, book)
+        builders[fam](state, book)
+        fails[fam] = fails[fam] + 1 if book.total() == before else 0
         if book.total() == before and _pick_buyer_available(state) is False:
             break
     add_shell_purchases(state)

@@ -1,6 +1,10 @@
 """Generate the pilot economies, check them and write a report.
 
-    python3 -m vatgen.run --out data/pilot
+    python3 -m vatgen.run --out data/pilot --only training,development,calibration_1,calibration_2,attack
+    python3 -m vatgen.run --out data/heldout --only test,final_test
+
+Held-out test economies go to data/heldout/ (git-ignored apart from manifests and the
+checks report), so the defender team never reads their records.
 """
 from __future__ import annotations
 
@@ -11,6 +15,7 @@ from .checks import run_checks
 from .config import GENERATOR_VERSION, PILOT_ECONOMIES
 from .edge_cases import apply_edge_cases
 from .fraud import apply_fraud
+from .heldout import heldout_builders, heldout_checks
 from .finalize import build_tables, table_hash, write_economy
 from .labels import build_labels
 from .market import build_companies
@@ -24,7 +29,7 @@ def generate(cfg) -> dict:
     build_companies(state)
     generate_normal_trade(state)
     apply_edge_cases(state)
-    apply_fraud(state)                 # F1-F4, F6; skipped in calibration economies
+    apply_fraud(state, heldout_builders(cfg))   # F1-F4, F6 (+ F5, F7 in test only); none in calibration
     returns, payments = build_returns(state)
     record_labels, cp_labels = build_labels(state, returns)
     return build_tables(state, returns, payments, record_labels, cp_labels)
@@ -43,11 +48,15 @@ def main() -> None:
     for cfg in PILOT_ECONOMIES:
         if wanted and cfg.economy_id not in wanted:
             continue
+        if not wanted and cfg.role == "test":
+            continue                       # held-out economies only when named with --only
+        if (cfg.role == "test") != (out.name == "heldout"):
+            raise SystemExit(f"{cfg.economy_id}: test economies go to data/heldout only, others never do")
         tables = generate(cfg)
         again = generate(cfg)
         same = all(table_hash(tables[k]) == table_hash(again[k]) for k in tables)
         root = write_economy(tables, cfg, out)
-        results = run_checks(tables, cfg) + [("Same seed gives identical data", "PASS" if same else "FAIL", "")]
+        results = run_checks(tables, cfg) + heldout_checks(tables, cfg) + [("Same seed gives identical data", "PASS" if same else "FAIL", "")]
         all_ok &= all(s != "FAIL" for _, s, _ in results)
         report += [f"## {cfg.economy_id} (role: {cfg.role}, seed {cfg.seed})", "",
                    "| Check | Result | Detail |", "|---|---|---|"]

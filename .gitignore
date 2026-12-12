@@ -4,3 +4,12 @@ xml/artefacts/ubl-2.1/
 # Rendered PINT AE XML: regenerated from the data by xml/l0.py, not committed (checksums are in l0_results)
 data/xml/*/invoices/
 data/xml/*/credit_notes/
+# Held-out test economies (F5, F7; blind design): records never committed, so the defender
+# team cannot read them. Only the manifests (content hashes seal the data) and checks report.
+data/heldout/*
+!data/heldout/checks_report.md
+!data/heldout/*/
+data/heldout/*/*
+!data/heldout/*/manifest.json
+# Python bytecode
+__pycache__/

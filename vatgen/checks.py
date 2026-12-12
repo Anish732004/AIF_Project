@@ -97,11 +97,28 @@ def run_checks(t: dict[str, pd.DataFrame], cfg) -> list[tuple[str, str, str]]:
     # Edge-case minimums (0.4.0): the generator must reach most of each configured count
     sc_fam = t["labels/scenarios"].family.value_counts()
     want = {"L1": cfg.l1_buyers, "L2": cfg.l2_suppliers, "L3": cfg.l3_buyers, "L6": cfg.l6_groups,
-            "L9": cfg.l9_share * n_rows}
+            "L8": cfg.l8_groups, "L9": cfg.l9_share * n_rows}
     for f, w in want.items():
         got = int(sc_fam.get(f, 0))
         check(f"Edge case {f}: at least {cfg.edge_case_min_fill:.0%} of target instances",
               got >= cfg.edge_case_min_fill * w, f"{got} of {w:,.0f}")
+
+    # L8 (0.5.0): honest two-way trade between related companies
+    l8_ids = set(t["labels/scenarios"].query("family == 'L8'").scenario_id)
+    l8_mem = t["labels/scenario_members"].query("scenario_id in @l8_ids")
+    l8_rec = rec[rec.scenario_family == "L8"]
+    check("L8 records are labelled normal and no L8 member is fraudulent",
+          bool((l8_rec.risk == "normal").all()) and not l8_mem.fraudulent.any(), f"{len(l8_rec)} invoices")
+    l8_inv = inv[inv.invoice_id.isin(l8_rec.record_id)].merge(
+        l8_rec[["record_id", "scenario_id"]], left_on="invoice_id", right_on="record_id")
+    both_ways = all(
+        {(s, b) for s, b in zip(g.supplier_id, g.buyer_id)} >= (
+            {(m[i], m[(i + 1) % len(m)]) for i in range(len(m))} if len(m) == 3 else {(m[0], m[1]), (m[1], m[0])})
+        for sid, g in l8_inv.groupby("scenario_id")
+        for m in [list(l8_mem[l8_mem.scenario_id == sid].company_id)])
+    check("L8 groups trade both ways (pairs) or round their triangle", both_ways and l8_inv.scenario_id.nunique() == len(l8_ids))
+    l8_cp = cpl[cpl.families.str.contains("L8")]
+    check("L8 company-periods are never suspicious", bool((l8_cp.risk == "normal").all()), f"{len(l8_cp)} company-periods")
 
     # Labels
     check("Every invoice and credit note has a record label",

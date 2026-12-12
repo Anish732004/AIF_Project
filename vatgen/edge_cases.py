@@ -1,4 +1,4 @@
-"""Honest but unusual behaviour: legitimate edge cases L1-L6 (proposal Table 4).
+"""Honest but unusual behaviour: legitimate edge cases L1-L6 and L8 (proposal Table 4).
 
 Every record made here is labelled risk = normal with its edge-case family, so
 the defender has to learn "suspicious" rather than merely "unusual". The same
@@ -12,6 +12,8 @@ calibration economies as in training and development.
 | L4   | Legitimate credit notes, both sides adjust  | F5             |
 | L5   | Buyer claims a quarter (or two) later       | F4             |
 | L6   | Group companies sharing an address          | F3             |
+| L8   | Related companies trading both ways         | F7             |
+(L9, honest return errors, is in returns.py.)
 """
 from __future__ import annotations
 
@@ -311,10 +313,88 @@ def add_l6_group_companies(state) -> None:
         state.reserved.update(members)
 
 
+# ---------------------------------------------------------------- L8
+def _trade_graph() -> dict[str, dict[str, list[str]]]:
+    """edge[i][j] = categories industry i sells that industry j buys."""
+    g = {}
+    for i, (_, sells, _) in INDUSTRIES.items():
+        for j, (_, _, buys) in INDUSTRIES.items():
+            cats = [c for c in sells if c in buys]
+            if cats:
+                g.setdefault(i, {})[j] = cats
+    return g
+
+
+def add_l8_related_two_way_trade(state) -> None:
+    """Related companies under a common owner that are registered for VAT
+    separately (a tax group is optional, Decree-Law No. 8 of 2017, Art. 14), so
+    they invoice each other like any other customer. A pair sells to each other
+    in both directions (each sells what it makes and the other buys); in about
+    30% of groups three companies trade round a triangle (A -> B -> C -> A).
+    They trade regularly across P01-P08, at ordinary amounts, and declare and
+    pay everything. They share no address, contact or bank (that is L6), so the
+    link shows only in the trade. Labelled normal, family L8."""
+    cfg, rng = state.cfg, state.rng
+    g = _trade_graph()
+    pool = [c for c in _established(state) if state.companies[c]["industry"] in g]
+    by_ind = defaultdict(list)
+    for c in pool:
+        by_ind[state.companies[c]["industry"]].append(c)
+    used: set[int] = set()
+
+    def take(ind, exclude):
+        cands = [c for c in by_ind.get(ind, []) if c not in used and c not in exclude]
+        return int(cands[int(rng.integers(len(cands)))]) if cands else None
+
+    made, tries = 0, 0
+    while made < cfg.l8_groups and tries < 50 * max(cfg.l8_groups, 1):
+        tries += 1
+        a = take(str(rng.choice(sorted(by_ind))), set())
+        if a is None:
+            continue
+        ia = state.companies[a]["industry"]
+        triangle = rng.random() < cfg.l8_triangle_share
+        if triangle:
+            options = [(j, k) for j in g[ia] for k in g.get(j, {}) if ia in g.get(k, {})]
+            if not options:
+                continue
+            j, k = options[int(rng.integers(len(options)))]
+            b = take(j, {a}); c = take(k, {a, b}) if b is not None else None
+            if b is None or c is None:
+                continue
+            members = [a, b, c]
+        else:
+            options = [j for j in g[ia] if ia in g.get(j, {})]
+            if not options:
+                continue
+            b = take(str(rng.choice(options)), {a})
+            if b is None:
+                continue
+            members = [a, b]
+        n = len(members)
+        edges = [(members[i], members[(i + 1) % n]) for i in range(n)] if n == 3 else [(a, b), (b, a)]
+        sid = _scenario(state, "L8", [(m, "related_company") for m in members],
+                        {"group_size": n, "shape": "triangle" if n == 3 else "pair",
+                         "link": "common_owner", "vat_group": False})
+        for s, buyer in edges:
+            cats = g[state.companies[s]["industry"]][state.companies[buyer]["industry"]]
+            quarters = [q for q in range(1, cfg.n_quarters + 1) if _window_in_quarter(state, q, s, buyer)]
+            active = [q for q in quarters if rng.random() < 0.5] or [int(rng.choice(quarters))]
+            for q in active:
+                for _ in range(1 + int(rng.poisson(0.3))):
+                    cat = str(rng.choice(cats))
+                    state.add_invoice(s, buyer, random_date(rng, *_window_in_quarter(state, q, s, buyer)),
+                                      make_lines(state, buyer, cat), label=_label("L8", sid))
+        used.update(members)
+        state.reserved.update(members)
+        made += 1
+
+
 def apply_edge_cases(state) -> None:
-    # Order matters: invoices added by L1-L3 and L6 are labelled, so L4 and L5
+    # Order matters: invoices added by L1-L3, L6 and L8 are labelled, so L4 and L5
     # only pick from plain honest invoices.
     add_l6_group_companies(state)
+    add_l8_related_two_way_trade(state)
     add_l1_seasonal_spikes(state)
     add_l2_new_supplier_large_first_order(state)
     add_l3_annual_bulk_purchase(state)
