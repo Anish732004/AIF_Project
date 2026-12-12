@@ -15,6 +15,7 @@ This file tells the project's story so far: what we set out to do, what we built
 | `AIF_Interim_Report_Group1.pdf` (source `interim_report/report.html`) | Interim report as submitted, 9 Dec (34 pages) | What we told the faculty: results, revised timeline (Table 17), interim status (Table 23), plan (Section 6) |
 | `AIF_Interim_Presentation_Group1.pptx` | Interim deck, 10 slides with speaker notes (2 per member) | Reusing slides for 15 Dec |
 | [environment/README.md](environment/README.md) | Environment specification as built | Attacker work (Experiments 2–3) |
+| `AIF_Work_Plan_Group1.pdf` (source `work_plan/plan.html`) | Team work plan of 12 Dec: one XML document pipeline, gates 1–9, who does what by date | **Proposed**; the plan once the kickoff decisions are agreed. Where it differs from Section 15 below, the plan is newer |
 | **This file** | Handover and single source of context | Start here |
 
 > **Blind-design notice (proposal §3.5).** Nandana designs the held-out fraud families F5 and F7 without seeing the defender's feature list. **If you are writing F5 or F7, skip Section 12 (Defender internals and results).** Nothing in this file describes F5 or F7 beyond the proposal's one-line typologies, and nobody who builds the defender should read F5/F7 code or records.
@@ -55,7 +56,7 @@ This file tells the project's story so far: what we set out to do, what we built
 | Held-out families F5, F7 and the test economy | Nandana (blind) | Not started | — |
 | Pilot data: 4 economies, about 19,000 invoices | Anish, Nandana | **Done, all checks pass** | `data/pilot/` |
 | V2 realism check | Nandana | **Done** (Benford, heavy tails, seasonality, filing rates) | `data/pilot/audit_report.md` |
-| V1 format check: PINT-AE XML and official validation | Neha (pre-check), Nandana (V1 report); renderer unowned | **Not built.** Deferred by Anish: "will be sorted later" | — |
+| V1 format check: PINT-AE XML and official validation | Neha (pre-check), Nandana (V1 report); renderer Neha (work plan) | **Artefacts pinned and validator proven (12 Dec):** PINT AE 1.0.4 and UBL 2.1, checksummed; all 30 official examples pass. Renderer, extractor and field map not built yet | `xml/` (see its README) |
 | Independent data audit, shortcut test, scheme examples | Anish | **Done** | `audit/` |
 | Defenders D-MEM v0 and D-FULL v0: trained, calibrated, scored, frozen | Anish | **Done** | `defender/`, `defender/v0/` |
 | VAT rules register | Neha | v0 placeholder rules written by Anish; **need Neha's review** | `defender/rules.py` |
@@ -70,7 +71,7 @@ This file tells the project's story so far: what we set out to do, what we built
 | Data realism fixes and scale-up to ≈50,000 invoices | Nandana | Not started | — |
 | Experiment 1 final (LOF, layer ablations, P vs P+H vs P+H+G, rotation check, overlap ablation, bootstrap CIs, SHAP), v1 defenders frozen | Anish | Not started (needs the scaled data and the test economy) | — |
 
-**Interim outcome (Table 23 of the report).** Of the five interim-submission outputs, four were delivered: pilot statistics and validity checks (except V1), baseline defender metrics, environment design (built, not just designed), and hypotheses and metrics. The random-attacker demonstration slipped. Of the eight design-freeze outputs (2–8 Dec), four were done, the rules layer was partly done, and three were not done: PINT-AE artefacts pinned, attackers end to end, V4 arranged. **As of 12 Dec nothing from the 9–12 Dec window is in the repository** (GitHub `origin/main` is still at the 8 Dec commit, and most of the working tree is uncommitted). Section 15 has the plan by owner.
+**Interim outcome (Table 23 of the report).** Of the five interim-submission outputs, four were delivered: pilot statistics and validity checks (except V1), baseline defender metrics, environment design (built, not just designed), and hypotheses and metrics. The random-attacker demonstration slipped. Of the eight design-freeze outputs (2–8 Dec), four were done, the rules layer was partly done, and three were not done: PINT-AE artefacts pinned, attackers end to end, V4 arranged. **As of 12 Dec nothing from the 9–12 Dec window is in the repository.** Everything up to the interim is committed and pushed (commit `b30087a`, 12 Dec), so the team can pull a single, complete starting point. Section 15 has the plan by owner.
 
 ---
 
@@ -397,6 +398,7 @@ Status: **Adopted** = in use for the pilot. **Pending** = in use as a setting bu
 |---|---|---|---|---|
 | D20 | A fifth, honest-only **attack economy** (seed 5507) is the environment's background market | Training, calibration and development each have a conflicting job; development's planted fraud would mix with the attacker's records. Made without prior team agreement | Nandana (data), Anurag (environment) | **Pending**: keep, or fall back to calibration_2 |
 | D21 | The controlled buyer is drawn from a pool of established companies: registered before P01, never deregistered, ≥6 purchases in P01–P04, files every return in the episode, not in an edge case, and not flagged by **either** v0 defender on the background alone (18 buyers) | A new buyer would be flagged for being new; the shared pool keeps D-MEM and D-FULL runs comparable | Anurag | **Pending** |
+| D23 | **No TRNs in our data.** Official rules require a seller TRN (ibr-134-ae) in a fixed real format (ibr-132-ae). With no TRN and `SYN-` Peppol endpoints, exactly three identity rules fail: ibr-134-ae, ibr-135-ae, ibr-149-ae. L0 runs every official rule and records these three as waived by design; predefined `99000000xx` endpoints are not used (reserved for deemed supply, exports and non-UAE buyers) | Keeps the no-real-looking-numbers rule while staying as close to official validation as possible | Neha | **Decided (team); waiver list to confirm** |
 | D22 | Reward r = ΔV/1000 − 5·D − 1·I − 0.01 per step; at most 25 actions per quarter; hard-label feedback by default (score feedback is a setting); query budget 5,000 | Placeholders chosen to make the environment run | Anurag | **Pending** |
 
 ### 11.4 Considered and decided against (or deferred)
@@ -664,6 +666,8 @@ AIF/
 │   ├── README.md
 │   └── v0/                           frozen D-MEM and D-FULL, results.md, summary.json
 ├── environment/                      ← VatAttack-v0 (Gymnasium): env.py, actions.py, market.py, test_env.py, README.md
+├── xml/                              ← PINT AE: fetch_artefacts.py, check_artefacts.py, artefacts/ (MANIFEST committed; files fetched, not committed), README.md
+├── work_plan/                        ← plan.html + build.py → AIF_Work_Plan_Group1.pdf
 └── data/pilot/<economy>/{business,restricted,labels}/*.parquet + manifest.json
 ```
 
@@ -676,9 +680,12 @@ python3 -m defender.run --data data/pilot --out defender/v0   # train, calibrate
 python3 audit/defender_time_leak_test.py data/pilot           # point-in-time test (expect PASS)
 python3.11 -m environment.test_env                            # environment checks (expect 7/7, ~35 s)
 python3 interim_report/build.py                               # rebuild the interim report PDF
+python3 work_plan/build.py                                    # rebuild the work plan PDF
+python3.11 xml/fetch_artefacts.py                             # download + verify PINT AE 1.0.4 and UBL 2.1 artefacts
+python3.11 xml/check_artefacts.py                             # validator on the official examples (expect exit 0)
 ```
 
-Environment: Python 3.11; numpy, pandas, pyarrow, scikit-learn 1.8, xgboost 3.2, joblib, gymnasium 1.4. Not installed: stable-baselines3, sb3-contrib, faker, saxonche, pytest, tabulate (the proposal's XML tooling is not needed until V1).
+Environment: Python 3.11; numpy, pandas, pyarrow, scikit-learn 1.8, xgboost 3.2, joblib, gymnasium 1.4, lxml, saxonche 13.1 (Schematron). Not installed: stable-baselines3, sb3-contrib, faker, pytest, tabulate.
 
 ---
 
@@ -695,4 +702,4 @@ Environment: Python 3.11; numpy, pandas, pyarrow, scikit-learn 1.8, xgboost 3.2,
 9. **Synthetic only:** every ID and token `SYN-`; no real or real-looking tax numbers, names, addresses or bank details; no connection to real systems.
 10. **Typology level only:** describe fraud families as patterns, never as step-by-step evasion recipes (proposal §4.13). Publish weakness categories, not attacker policies.
 11. **Report honestly:** small numbers as "k of n", buyer and supplier recall alongside scheme-level recall, and every limitation in Section 12.5 and 13.
-12. **Decision IDs are stable.** New decisions continue from D23; don't renumber.
+12. **Decision IDs are stable.** New decisions continue from D24; don't renumber.

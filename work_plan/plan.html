@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>AIF_Work_Plan_Group1</title>
+<!--FONTS-->
+<style>
+@page {
+  size: Letter;
+  margin: 0.72in 0.75in 0.75in 0.75in;
+  @top-right { content: "Team Work Plan · MAIB AI 217 · Group 1"; font-family: Calibri, sans-serif; font-size: 8pt; color: #7a8291; }
+  @bottom-center { content: counter(page); font-family: Calibri, sans-serif; font-size: 9pt; color: #7a8291; }
+}
+@page :first { @top-right { content: none; } }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { font-family: Calibri, "Segoe UI", sans-serif; font-size: 11pt; line-height: 1.32; color: #000; margin: 0; }
+p { margin: 0 0 7pt 0; }
+.kicker { font-weight: 700; font-size: 9pt; color: #a0520f; letter-spacing: 0.02em; margin: 0 0 4pt 0; }
+h1.title { font-family: Cambria, Georgia, serif; font-weight: 700; font-size: 18pt; line-height: 1.25; color: #13213a; margin: 0 0 10pt 0; padding-bottom: 8pt; border-bottom: 1px solid #c9cfd8; }
+h2 { font-family: Cambria, Georgia, serif; font-weight: 700; font-size: 15pt; color: #13213a; margin: 16pt 0 8pt 0; padding-bottom: 3pt; border-bottom: 1px solid #b8c0cc; break-after: avoid; }
+h3 { font-family: Cambria, Georgia, serif; font-weight: 700; font-size: 12pt; color: #a0520f; margin: 12pt 0 5pt 0; break-after: avoid; }
+ul, ol { margin: 0 0 7pt 0; padding-left: 18pt; }
+li { margin: 0 0 3pt 0; }
+table { border-collapse: collapse; width: 100%; margin: 0 0 9pt 0; font-size: 8.8pt; line-height: 1.25; }
+th { background: #13213a; color: #fff; font-weight: 700; text-align: left; vertical-align: top; padding: 4pt 5pt; border: 0.75pt solid #13213a; }
+td { vertical-align: top; padding: 3.5pt 5pt; border: 0.75pt solid #c9cfd8; text-align: left; }
+tbody tr:nth-child(even) td { background: #f6f7f9; }
+tr { break-inside: avoid; }
+thead { display: table-header-group; }
+table.info { font-size: 9.5pt; }
+table.info td:first-child { background: #eef1f6 !important; color: #13213a; font-weight: 700; width: 20%; }
+table.info td { background: #fff !important; }
+table.cal { font-size: 8.2pt; }
+table.cal td:first-child { font-weight: 700; color: #13213a; white-space: nowrap; }
+table.cal tr.gate td, table.gates tr.gate td { background: #13213a !important; color: #fff; font-weight: 700; font-size: 8.5pt; }
+table.cal tr.event td { background: #fbeee0 !important; color: #8a4510; font-weight: 700; font-size: 8.5pt; border-color: #e3c4a3; }
+table.cal td.all { text-align: center; font-style: italic; }
+.caption { font-weight: 700; font-size: 9.5pt; margin: 10pt 0 4pt 0; break-after: avoid; }
+.note { font-size: 9.5pt; color: #333; margin: -3pt 0 9pt 0; }
+.box { border: 0.75pt solid #9aa6b8; border-left: 3pt solid #13213a; background: #f4f6f9; padding: 6pt 9pt; margin: 4pt 0 10pt 0; break-inside: avoid; font-size: 10pt; }
+.box.warn { border-left-color: #a0520f; background: #fdf6ee; border-color: #e3c4a3; }
+.box p:last-child, .box ul:last-child { margin-bottom: 0; }
+b.k { color: #13213a; }
+code { font-family: Menlo, Consolas, monospace; font-size: 0.82em; }
+h2.newpage { break-before: page; }
+.keep { break-inside: avoid; }
+
+/* flow diagram */
+.flow { margin: 6pt 0 8pt 0; }
+.frow { display: grid; grid-template-columns: 66pt 1fr 178pt; column-gap: 8pt; break-inside: avoid; }
+.fdate { font-size: 8.3pt; color: #5b6472; font-weight: 700; text-align: right; padding-top: 4pt; }
+.fbox { border: 0.75pt solid #9aa6b8; border-radius: 3pt; padding: 2.5pt 7pt; font-size: 8.8pt; line-height: 1.22; background: #fff; }
+.fbox .who { color: #5b6472; font-size: 8.3pt; }
+.fgate { background: #13213a; color: #fff; border-radius: 3pt; padding: 2.2pt 7pt; margin-top: 1.5pt; font-size: 8.8pt; font-weight: 700; }
+.fevent { background: #fbeee0; border: 0.75pt solid #a0520f; color: #8a4510; border-radius: 3pt; padding: 2.2pt 7pt; margin-top: 1.5pt; font-size: 8.8pt; font-weight: 700; }
+.fside { border: 0.75pt dashed #c9a27c; border-radius: 3pt; padding: 2.5pt 6pt; font-size: 8pt; line-height: 1.2; background: #fdf8f2; color: #333; }
+.farrow { text-align: center; color: #8d97a6; font-size: 6.5pt; line-height: 0.95; }
+.legend { font-size: 8.5pt; color: #444; margin: 2pt 0 8pt 0; }
+.legend span { display: inline-block; margin-right: 12pt; }
+.sw { display: inline-block; width: 10pt; height: 8pt; vertical-align: -0.5pt; margin-right: 3pt; border-radius: 1.5pt; }
+
+/* document pipeline diagram */
+.pipe { margin: 6pt auto 10pt auto; width: 88%; break-inside: avoid; }
+.prow { display: flex; justify-content: center; gap: 10pt; }
+.pbox { border: 0.75pt solid #9aa6b8; border-radius: 3pt; padding: 4pt 8pt; font-size: 9pt; background: #fff; text-align: center; flex: 1; }
+.pbox.main { background: #eef1f6; border-color: #13213a; }
+.pbox .who { display: block; color: #5b6472; font-size: 8pt; }
+.pbox.reject { background: #fdf0f1; border-color: #c98a92; color: #6b1f2a; flex: 0 0 34%; text-align: left; }
+.pbox.side { background: #fdf8f2; border: 0.75pt dashed #c9a27c; }
+.parrow { text-align: center; color: #6b7686; font-size: 9pt; line-height: 1.2; margin: 1pt 0; }
+</style>
+</head>
+<body>
+
+<p class="kicker">TEAM WORK PLAN · FROM THE INTERIM TO THE FINAL REPORT</p>
+<h1 class="title">Who Does What, and in Which Order: Work Plan to Completion</h1>
+
+<table class="info">
+<tbody>
+<tr><td>Project</td><td>An adaptive attacker–defender framework for adversarial testing of VAT fraud detection in UAE e-invoicing</td></tr>
+<tr><td>Team</td><td>Neha Thapa (domain, rules, PINT-AE pre-check, scripted attacker, ethics) · Nandana Santhosh (synthetic data, labels, validity checks, held-out families F5/F7) · Anish Borkar (defender, Experiment 1, retraining) · Anurag Devarakonda (environment, attackers, Experiments 2–3, statistics, integration)</td></tr>
+<tr><td>Date</td><td>12 December 2026. Covers the period up to the final report on 11 January 2027</td></tr>
+<tr><td>Based on</td><td>The revised plan in the interim report (Table 17 and Section 6), updated for one new requirement: every invoice and credit note travels as PINT-AE XML (Section 3)</td></tr>
+<tr><td>Status</td><td><b>Proposed.</b> It becomes the plan once the team agrees the decisions in Section 4 at today's kickoff</td></tr>
+</tbody>
+</table>
+
+<h2>1. How to read this plan</h2>
+<ul>
+<li><b>Section 2</b> shows the whole project as one chain of steps. Each step needs the one before it to finish.</li>
+<li><b>Section 3</b> explains the one path every invoice takes, from the generator or the attacker to the defender. Everyone builds against it.</li>
+<li><b>Section 5</b> is your to-do list: find your name's column and read down by date.</li>
+<li><b>Gates</b> (dark bars) are hand-over points. A gate is passed only when its check in Section 6 is met. Work that depends on a gate does not start before it, apart from preparation that the calendar marks.</li>
+</ul>
+
+<div class="box warn">
+<p><b>What changes from the interim plan.</b> The format check (V1) and the PINT-AE pre-check (L0) move <b>before</b> the data freeze, because the defender must be trained on data that went through the same XML path as the attacker's invoices. As a result, two dates move:</p>
+<ul>
+<li>Experiment 2 moves from "before 15 December" to <b>18–21 December</b>.</li>
+<li>Experiment 3 round 1 moves from 23 December to <b>28 December</b>.</li>
+</ul>
+<p>The 15 December presentation shows the v0 results, the environment, progress on the XML pipeline and pilot attacker runs. The final report date, <b>11 January</b>, does not change.</p>
+</div>
+
+<h2 class="newpage">2. The project flow at a glance</h2>
+<p>Read from top to bottom. The left column is the date. The middle column is the <b>main chain</b>: nothing in it can start before the box above it is finished. The right column is <b>parallel work</b>: it runs alongside the chain and has its own deadline.</p>
+
+<div class="legend">
+<span><i class="sw" style="background:#fff;border:0.75pt solid #9aa6b8"></i>Step on the main chain</span>
+<span><i class="sw" style="background:#13213a"></i>Gate (hand-over)</span>
+<span><i class="sw" style="background:#fdf8f2;border:0.75pt dashed #c9a27c"></i>Parallel work</span>
+<span><i class="sw" style="background:#fbeee0;border:0.75pt solid #a0520f"></i>Fixed event</span>
+</div>
+
+<div class="flow">
+  <div class="frow"><div class="fdate">Sat 12 Dec</div><div class="fbox"><b>Kickoff:</b> agree the decisions in Section 4 <span class="who">· everyone, 1 hour</span></div><div class="fside">Attackers coded and tried on the current v0 defenders <i>(Anurag, Neha)</i></div></div>
+  <div class="frow"><div></div><div class="farrow">▼</div><div></div></div>
+  <div class="frow"><div class="fdate">12–13 Dec</div><div class="fbox"><b>Field map:</b> which XML element fills each table column <span class="who">· Neha, Nandana, Anish</span></div><div class="fside">Data fixes in the generator: sourced new-company share, honest return errors, edge-case minimums <i>(Nandana)</i></div></div>
+  <div class="frow"><div></div><div class="fgate">GATE 1 · Field map agreed · Sun 13, 20:00 · Neha</div><div></div></div>
+  <div class="frow"><div></div><div class="farrow">▼</div><div></div></div>
+  <div class="frow"><div class="fdate">14–16 Dec</div><div class="fbox"><b>Build the document pipeline</b> (renderer, L0 check, extractor) and prove it on the pilot data <span class="who">· Neha, Anish, Nandana</span></div><div class="fside">Rule review with sources <i>(Neha)</i>; F5/F7 designed, blind <i>(Nandana)</i>; Experiment 1 scripts <i>(Anish)</i>; RL attacker <i>(Anurag)</i></div></div>
+  <div class="frow"><div class="fdate">Tue 15 Dec</div><div class="fevent">★ Presentation (slide deck submitted 16 Dec)</div><div></div></div>
+  <div class="frow"><div></div><div class="fgate">GATE 2 · Pipeline proven on the pilot · Wed 16 · Neha + Anish</div><div></div></div>
+  <div class="frow"><div></div><div class="farrow">▼</div><div></div></div>
+  <div class="frow"><div class="fdate">Thu 17 Dec</div><div class="fbox"><b>Generate all economies through the pipeline</b> (≈50,000 invoices), run every check, freeze <span class="who">· Nandana</span></div><div class="fside">Environment switched to the real pipeline <i>(Anurag)</i></div></div>
+  <div class="frow"><div></div><div class="fgate">GATE 3 · Data frozen · Thu 17, 22:00 · Nandana</div><div></div></div>
+  <div class="frow"><div></div><div class="farrow">▼</div><div></div></div>
+  <div class="frow"><div class="fdate">Fri 18 Dec</div><div class="fbox"><b>Retrain, recalibrate (1%) and freeze defenders v1</b> <span class="who">· Anish</span></div><div class="fside">Test and final-test economies with F5/F7 <i>(Nandana)</i> → <b>Gate 5, Sat 19</b>; V4 expert review held <i>(Neha)</i></div></div>
+  <div class="frow"><div></div><div class="fgate">GATE 4 · Defenders v1 frozen · Fri 18, 13:00 · Anish</div><div></div></div>
+  <div class="frow"><div></div><div class="farrow">▼</div><div></div></div>
+  <div class="frow"><div class="fdate">18–21 Dec</div><div class="fbox"><b>Experiment 2:</b> 90 attack runs on all four laptops <span class="who">· Anurag (everyone's laptop)</span></div><div class="fside">Experiment 1 measurements on v1, held-out recall after Gate 5 <i>(Anish)</i></div></div>
+  <div class="frow"><div></div><div class="fgate">GATE 6 · Experiment 2 complete · Mon 21 · Anurag</div><div></div></div>
+  <div class="frow"><div></div><div class="farrow">▼</div><div></div></div>
+  <div class="frow"><div class="fdate">Tue 22 Dec</div><div class="fbox"><b>Hardened defender copies</b> retrained on attacker-found cases, recalibrated, frozen <span class="who">· Anish</span></div><div></div></div>
+  <div class="frow"><div></div><div class="fgate">GATE 7 · Hardened defenders frozen · Tue 22 · Anish</div><div></div></div>
+  <div class="frow"><div></div><div class="farrow">▼</div><div></div></div>
+  <div class="frow"><div class="fdate">22–28 Dec</div><div class="fbox"><b>Experiment 3 round 1:</b> 40 attack runs on the hardened copies <span class="who">· Anurag (everyone's laptop)</span></div><div class="fside">V5 sensitivity designed <i>(Nandana)</i>; rule register and V4 written up <i>(Neha)</i></div></div>
+  <div class="frow"><div></div><div class="fgate">GATE 8 · Experiment 3 complete · Mon 28 · Anurag</div><div></div></div>
+  <div class="frow"><div></div><div class="farrow">▼</div><div></div></div>
+  <div class="frow"><div class="fdate">Tue 29 Dec</div><div class="fbox"><b>Final test economy opened, once</b> <span class="who">· Anish runs, Nandana witnesses</span></div><div class="fside">V5 sensitivity; stretch studies only if approved on 15 Dec</div></div>
+  <div class="frow"><div></div><div class="fgate">GATE 9 · Final results · Tue 29 · Anish</div><div></div></div>
+  <div class="frow"><div></div><div class="farrow">▼</div><div></div></div>
+  <div class="frow"><div class="fdate">5–11 Jan</div><div class="fbox"><b>Final report</b>, sections by proposal role <span class="who">· everyone; Anurag integrates</span></div><div></div></div>
+  <div class="frow"><div class="fdate">Mon 11 Jan</div><div class="fevent">★ Final report submitted</div><div></div></div>
+</div>
+
+<h2 class="newpage">3. How a document travels: one pipeline for training data and attacks</h2>
+<p>The defender must see attacker invoices in exactly the same form as the invoices it was trained on. Otherwise a difference in format, not in behaviour, could decide whether it catches them. So <b>every invoice and every credit note follows one path</b>, whether the generator or an attacker made it. This is also what the proposal promised (§3.3: "every invoice and credit note is rendered as PINT-AE XML and must pass the official validator").</p>
+
+<div class="pipe">
+  <div class="prow">
+    <div class="pbox side"><b>Generator</b><span class="who">Nandana · training, calibration, development, attack and test data</span></div>
+    <div class="pbox side"><b>Attacker</b><span class="who">Anurag · one action in the environment</span></div>
+  </div>
+  <div class="parrow">▼ both produce the same thing: a <b>typed document</b> (all fields of one invoice or credit note) ▼</div>
+  <div class="prow"><div class="pbox main"><b>1. Renderer</b>: writes the document as PINT-AE 1.0.4 XML<span class="who">Neha</span></div></div>
+  <div class="parrow">▼</div>
+  <div class="prow">
+    <div class="pbox main"><b>2. L0 pre-check</b>: official PINT-AE validation<span class="who">Neha</span></div>
+    <div class="pbox reject"><b>Invalid →</b> logged, never reaches the tables or the defender.<br>Generator: a bug, fixed before the data freeze.<br>Attacker: the action is rejected and penalised.</div>
+  </div>
+  <div class="parrow">▼ valid only</div>
+  <div class="prow"><div class="pbox main"><b>3. Extractor</b>: reads the XML and writes rows into the invoice, line, VAT-breakdown and credit-note tables<span class="who">Anish</span></div></div>
+  <div class="parrow">▼ joined with the records that are <b>not</b> e-invoices (VAT returns, company register): they go straight into their tables</div>
+  <div class="prow"><div class="pbox main"><b>4. Defender</b>: features → rules (L1), ML (L2), anomaly (L3) → flags<span class="who">Anish · trains on training economies, sets thresholds on calibration, scores everything else</span></div></div>
+</div>
+
+<h3>3.1 What each person builds for this pipeline</h3>
+<table class="keep">
+<thead><tr><th style="width:22%">Piece</th><th style="width:15%">Owner</th><th>What it is</th><th style="width:16%">Needed by</th></tr></thead>
+<tbody>
+<tr><td><b>Field map</b></td><td>Neha, with Nandana and Anish</td><td>One table: for every column of <code>invoices</code>, <code>invoice_lines</code>, <code>vat_breakdowns</code> and <code>credit_notes</code>, the XML element it comes from, or "derived", or "not in XML" (Section 3.2). It also records how the synthetic IDs appear in the XML. This is the contract the other three pieces are built against</td><td>Gate 1, Sun 13</td></tr>
+<tr><td><b>Renderer + L0 check</b></td><td>Neha</td><td>Typed document → PINT-AE XML; validation with the official PINT-AE 1.0.4 artefacts. <b>Already done:</b> artefacts pinned, validator proven on all 30 official examples (<code>xml/check_artefacts.py</code>)</td><td>Gate 2, Wed 16</td></tr>
+<tr><td><b>Extractor + round-trip test</b></td><td>Anish</td><td>XML → table rows. The round-trip test proves nothing is lost: tables → XML → tables gives identical rows, to the fils</td><td>Gate 2, Wed 16</td></tr>
+<tr><td><b>Generator wiring</b></td><td>Nandana</td><td>The generator hands typed documents to the renderer instead of writing invoice tables itself. It still writes VAT returns, the company register, payments and labels directly</td><td>Gate 3, Thu 17</td></tr>
+<tr><td><b>Environment wiring</b></td><td>Anurag</td><td>An attacker's invoice action goes renderer → L0 → extractor, replacing today's stand-in pre-check; re-run the environment checks</td><td>Gate 4, Fri 18</td></tr>
+</tbody>
+</table>
+
+<h3>3.2 Where each piece of data comes from</h3>
+<p>Not everything the defender reads is on an e-invoice. The field map makes this explicit, so the generator produces each item in the right place.</p>
+<table class="keep">
+<thead><tr><th style="width:24%">Data</th><th style="width:22%">Source</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td>Invoice: parties, dates, amounts, VAT, lines, goods category, tax category and rate, VAT breakdown</td><td><b>XML e-invoice</b> (through the extractor)</td><td>The exact element for each field, including the goods category, is fixed in the field map</td></tr>
+<tr><td>Credit note: original invoice, amounts, reason</td><td><b>XML credit note</b> (through the extractor)</td><td>Needed for edge case L4, and for F5 in the test economies</td></tr>
+<tr><td>Supplier's period of an invoice or credit note</td><td><b>Derived</b> from the issue date</td><td>Computed by the extractor</td></tr>
+<tr><td>Quarter in which the buyer claims the VAT</td><td><b>Not in the XML</b>: the buyer's return</td><td>Comes from the buyer's VAT return side; edge case L5 depends on it</td></tr>
+<tr><td>VAT returns (declared output and input VAT, filing status)</td><td><b>Not XML</b>: return filing</td><td>Written by the generator, or by the environment when the attacker files</td></tr>
+<tr><td>Company register (registration dates, industry, shared address, contact and bank tokens)</td><td><b>Not XML</b>: registration data</td><td>The party details shown on the XML must match the register</td></tr>
+<tr><td>VAT payments</td><td><b>Restricted</b></td><td>Used only for labels and the attacker's reward. Never read by the defender</td></tr>
+<tr><td>Labels (fraud or normal, family, scheme)</td><td><b>Generator only</b></td><td>Never in the XML; never in any table the defender reads</td></tr>
+</tbody>
+</table>
+
+<div class="box">
+<p><b>Rules for the pipeline</b></p>
+<ul>
+<li><b>One writer per table.</b> Only the extractor writes the invoice and credit-note tables. Nobody writes or edits them any other way, including by hand.</li>
+<li><b>Generated data must be 100% valid</b> (apart from the three waived identity rules below). Any other L0 failure in generated data is a bug, fixed before Gate 3. Only attackers can produce invalid documents.</li>
+<li><b>The defender never reads XML directly.</b> It reads the extracted tables, so the training data and the attack data are identical in form by construction.</li>
+<li><b>XML files are not committed to git</b> (they are large and can be regenerated from the seed). Their checksums are stored in the invoice table.</li>
+<li><b>Tax registration numbers (decided 12 Dec): none in our data.</b> Official PINT-AE rules require a seller TRN on every tax invoice, so documents without one break exactly three identity rules: ibr-134-ae, ibr-135-ae and ibr-149-ae. Measured on the official examples (<code>xml/README.md</code>). L0 runs every official rule and records these three as waived by design. All other rules must pass. Neha confirms this at the field map.</li>
+</ul>
+</div>
+
+<h2 class="newpage">4. Decisions to agree at today's kickoff</h2>
+<p>Each decision has a recommended default, so the meeting can move fast. If the owner keeps the default, nothing needs to be discussed.</p>
+<table>
+<thead><tr><th style="width:3%">#</th><th style="width:27%">Decision</th><th style="width:14%">Owner</th><th>Recommended default</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Document path for training and attack data</td><td>Team</td><td>Every invoice and credit note goes through the one XML pipeline (Section 3)</td></tr>
+<tr><td>2</td><td>Who builds which piece of the pipeline</td><td>Team</td><td>As in Section 3.1</td></tr>
+<tr><td>3</td><td>Shape of the ≈50,000-invoice dataset</td><td>Nandana</td><td><b>More economies of today's size, not bigger economies</b>: 4 training, 2 development, 4 calibration (≈48,000 invoices), plus 1 attack economy at pilot size, 1 test and 1 final test. A bigger attack economy would make every defender query slower</td></tr>
+<tr><td>4</td><td>Which placeholders are fixed in this round</td><td>Nandana</td><td>New-company share (from a public UAE source), small honest errors in some returns, and edge-case minimums enforced by the generator. Other placeholders stay and are reported as limitations</td></tr>
+<tr><td>5</td><td>Labelling rule (D3); F5/F7 process (D8)</td><td>Nandana</td><td>Keep as now</td></tr>
+<tr><td>6</td><td>Rules, tolerance, D-MEM's rule set, cross-match window (D5, D6)</td><td>Neha</td><td>Keep, unless the review changes them by Mon 14, 18:00</td></tr>
+<tr><td>7</td><td>Split of the 1% alarm budget between L2 and L3 (D7)</td><td>Neha, Anurag, Anish</td><td>Keep equal for v1 and report L3's contribution. Changing it to improve the results would be tuning</td></tr>
+<tr><td>8</td><td>What v1 is</td><td>Anish</td><td>The same design as v0, plus the reviewed rules, retrained on the new data. The Experiment 1 comparisons are measurements and do not change v1</td></tr>
+<tr><td>9</td><td>Environment settings: detection, attribution (D4), buyer pool (D21), reward and weights (D22), reward on VAT paid (R4)</td><td>Anurag</td><td>Keep the v0 settings</td></tr>
+<tr><td>10</td><td>Attack economy (D20)</td><td>Nandana, Anurag</td><td>Keep, regenerated through the pipeline with the new generator</td></tr>
+<tr><td>11</td><td>What the 15 Dec presentation shows</td><td>Team</td><td>v0 results, the environment, pipeline progress, and random and scripted attacker runs on v0 labelled "pilot"; the revised dates in Section 1</td></tr>
+<tr><td>12</td><td>Expert review (V4)</td><td>Neha</td><td>Book today; hold by Fri 18. Findings are reported; no regeneration after Gate 3</td></tr>
+<tr><td>13</td><td>Where experiment runs execute</td><td>Team</td><td>Every laptop runs a block of seeds; Anurag assigns the blocks</td></tr>
+</tbody>
+</table>
+
+<h2>5. Who does what, when</h2>
+<p>Find your column and read down. Dark rows are gates and orange rows are fixed events. A task is due by the end of its day unless a time is given.</p>
+<table class="cal">
+<thead><tr><th style="width:11%">When</th><th style="width:22.25%">Neha</th><th style="width:22.25%">Nandana</th><th style="width:22.25%">Anish</th><th style="width:22.25%">Anurag</th></tr></thead>
+<tbody>
+<tr class="event"><td>Sat 12</td><td colspan="4">Kickoff, 1 hour, everyone: agree Section 4</td></tr>
+<tr><td>Sat 12</td><td>Field map: XML side (artefacts already pinned and checked, see <code>xml/</code>). Confirm the TRN waiver policy. Book the V4 expert</td><td>Field map: data side. Find a public UAE figure for the new-company share</td><td>Field map: defender side (which columns the defender reads). A requirements file so every laptop can run the project</td><td>Random attacker on v0. Experiment runner: seeds, budgets, run log</td></tr>
+<tr><td>Sun 13</td><td>Finish the field map, including the TRN question. Start the rule review (IR1–IR2, RR1–RR3, tolerance) with sources</td><td>Generator: honest return errors; edge-case minimums enforced; layout of 4 training, 2 development, 4 calibration and attack economies</td><td>Start the extractor. Incremental scoring (rescore only what an action changes)</td><td>Scripted attacker, following Neha's typology patterns. Bandit attacker (LinUCB)</td></tr>
+<tr><td>Sun 13</td><td colspan="4" class="all">Everyone: set the project up on your own laptop and run the environment checks once (needed for the experiment runs)</td></tr>
+<tr class="gate"><td colspan="5">GATE 1 · Field map agreed · Sun 13, 20:00 · Neha</td></tr>
+<tr><td>Mon 14</td><td>Renderer and L0 check. Rule changes to Anish by 18:00. Deck slides: rules, pipeline</td><td>Generator hands typed documents to the renderer. Start designing F5/F7 (blind). Deck slides: data</td><td>Extractor and round-trip test. Implement Neha's rule changes. Deck slides: defender</td><td>RL attacker (MaskablePPO). Pilot runs of random and scripted attackers on v0 for the deck. Deck integration</td></tr>
+<tr><td>Mon 14 eve</td><td colspan="4" class="all">Rehearsal, everyone</td></tr>
+<tr class="event"><td>Tue 15</td><td colspan="4">Presentation, everyone. Go/no-go on stretch studies</td></tr>
+<tr><td>Wed 16</td><td>Submit the deck. Run the renderer and L0 on all pilot documents with Anish</td><td>F5/F7 code (blind). Check the generator's documents pass L0</td><td>Round trip on the pilot: identical tables. Rescore v0 from extracted tables: identical results</td><td>Prepare the environment for the real pipeline. Exp 1 statistics templates</td></tr>
+<tr class="gate"><td colspan="5">GATE 2 · Pipeline proven on the pilot · Wed 16 · Neha + Anish</td></tr>
+<tr><td>Thu 17</td><td>Rule register: a source and a test for each rule. Help Nandana with V1 reporting</td><td>Regenerate all economies through the pipeline; audit, shortcut test, V2, V1 (100% valid). Update the data description</td><td>Time-leak test on the new data (part of Gate 3). Get retraining ready for the new economy layout</td><td>Environment on the real pipeline; environment checks pass; dry runs of every attacker</td></tr>
+<tr class="gate"><td colspan="5">GATE 3 · Data frozen · Thu 17, 22:00 · Nandana</td></tr>
+<tr><td>Fri 18</td><td>V4 expert review held</td><td>Generate the test and final-test economies through the pipeline (blind). Seal the final test</td><td>Retrain on 4 training economies, calibrate to 1% on 4 calibration economies, score 2 development economies, freeze v1. Environment checks on v1</td><td>Launch Experiment 2 on all four laptops by 15:00</td></tr>
+<tr class="gate"><td colspan="5">GATE 4 · Defenders v1 frozen · Fri 18, 13:00 · Anish</td></tr>
+<tr class="gate"><td colspan="5">GATE 5 · Held-out economies ready (test and sealed final test) · Sat 19 · Nandana</td></tr>
+<tr><td>Sat 19 – Mon 21</td><td>V4 write-up. Rule register finished</td><td>V1 report. Design the V5 sensitivity analysis</td><td>Experiment 1 measurements on v1: LR vs XGBoost, Isolation Forest vs LOF, layer ablations, P / P+H / P+H+G, rotation check, confidence intervals, SHAP. From Sun 20: held-out recall, with and without the two overlapping features</td><td>Monitor the runs. Statistics on Experiment 2. Export the cases the attackers found</td></tr>
+<tr class="gate"><td colspan="5">GATE 6 · Experiment 2 complete (90 runs) · Mon 21 · Anurag</td></tr>
+<tr><td>Tue 22</td><td>Ethics section draft</td><td>Data section draft</td><td>Two hardened copies (one from RL-found cases, one from baseline-found cases), recalibrated to 1%, frozen</td><td>Prepare Experiment 3 runs</td></tr>
+<tr class="gate"><td colspan="5">GATE 7 · Hardened defenders frozen · Tue 22 · Anish</td></tr>
+<tr><td>Tue 22 – Mon 28</td><td>Rules and V4 sections of the final report</td><td>V5 sensitivity runs</td><td>Held-out recall: original vs hardened copies. Write the evaluation script for the final test and commit it before Gate 9</td><td>Experiment 3 round 1: 40 runs on all laptops. Statistics</td></tr>
+<tr class="gate"><td colspan="5">GATE 8 · Experiment 3 complete · Mon 28 · Anurag</td></tr>
+<tr><td>Tue 29</td><td>—</td><td>Witness the final test opening</td><td>Open the final test economy once with the committed script</td><td>—</td></tr>
+<tr class="gate"><td colspan="5">GATE 9 · Final results · Tue 29 · Anish</td></tr>
+<tr><td>30 Dec – 4 Jan</td><td>Final sections; references for rules</td><td>V5 results; final data figures</td><td>Final defender figures and SHAP cases</td><td>Final statistics and figures; stretch only if approved</td></tr>
+<tr><td>5 – 11 Jan</td><td colspan="4" class="all">Final report: each person writes their sections; Anurag integrates; submit Mon 11 Jan</td></tr>
+</tbody>
+</table>
+
+<h2>6. The gates: when a step counts as done</h2>
+<p>The gate owner checks every item, pushes the work with the tag shown, and posts one line in the group chat, such as "Gate 3 passed, tag <code>data-v1</code>". The people in the last column can start only then.</p>
+<table class="gates">
+<thead><tr><th style="width:17%">Gate · owner</th><th>Done when</th><th style="width:20%">Hands over to</th></tr></thead>
+<tbody>
+<tr><td><b>1 Field map</b> · Neha</td><td>Every column of the invoice, line, VAT-breakdown and credit-note tables has a source (XML element, derived, or not in XML). The TRN question is decided. Committed to the repo</td><td>Neha (renderer), Anish (extractor), Nandana (generator)</td></tr>
+<tr><td><b>2 Pipeline proven</b> · Neha + Anish</td><td>All pilot invoices and credit notes render and pass official validation. Tables → XML → tables is identical. v0 defenders rescored from the extracted tables give identical results. Tag <code>pipeline-v1</code></td><td>Nandana (regeneration), Anurag (environment)</td></tr>
+<tr><td><b>3 Data frozen</b> · Nandana</td><td>Generator 0.4.0. All economies in the agreed layout generated through the pipeline; 100% pass L0; audit 0 fail; shortcut and time-leak tests pass; V2 reported. Data description and <code>context.md</code> updated. Tag <code>data-v1</code></td><td>Anish</td></tr>
+<tr><td><b>4 Defenders v1</b> · Anish</td><td>D-MEM and D-FULL v1 trained, calibrated to ≤1% false alarms, development results written, <code>frozen.json</code> saved. Environment checks pass on v1 with the real pipeline. Tag <code>defender-v1</code></td><td>Anurag</td></tr>
+<tr><td><b>5 Held-out economies</b> · Nandana</td><td>Test and final-test economies generated through the pipeline. Every other economy byte-identical to Gate 3 (manifest hashes). Final test sealed: hash recorded, not opened. Tag <code>heldout-v1</code></td><td>Anish (held-out recall). Final test: nobody until Gate 9</td></tr>
+<tr><td><b>6 Experiment 2</b> · Anurag</td><td>All 90 runs logged with their seeds; attacker-found cases exported. Tag <code>exp2</code></td><td>Anish</td></tr>
+<tr><td><b>7 Hardened defenders</b> · Anish</td><td>Two copies retrained, recalibrated to 1% on the calibration economies, frozen. Tag <code>defender-v2</code></td><td>Anurag</td></tr>
+<tr><td><b>8 Experiment 3</b> · Anurag</td><td>All 40 runs logged; held-out recall compared for original vs hardened. Tag <code>exp3</code></td><td>Team</td></tr>
+<tr><td><b>9 Final results</b> · Anish</td><td>Evaluation script committed <b>before</b> opening. Final test scored once. Results committed and never re-run. Tag <code>final</code></td><td>Team (report)</td></tr>
+</tbody>
+</table>
+
+<h2>7. The economies: when each is made and when it is opened</h2>
+<table>
+<thead><tr><th style="width:14%">Economy</th><th style="width:7%">How many</th><th style="width:20%">Contains</th><th style="width:13%">Made</th><th style="width:15%">First opened</th><th>Used for (and never for)</th></tr></thead>
+<tbody>
+<tr><td><b>Training</b></td><td>4</td><td>Honest trade, edge cases, fraud F1–F4 and F6</td><td>Gate 3, Thu 17</td><td>Gate 4, Fri 18</td><td>Teaching the defender, and retraining the hardened copies. Never for thresholds or scoring</td></tr>
+<tr><td><b>Calibration</b></td><td>4</td><td>Honest trade and edge cases only</td><td>Gate 3</td><td>Gate 4</td><td>Setting the 1% thresholds for v1 and for every hardened copy. Never for training or attacks</td></tr>
+<tr><td><b>Development</b></td><td>2</td><td>Same mix as training, new seeds</td><td>Gate 3</td><td>Gate 4</td><td>v1 results and the Experiment 1 comparisons. Never for training</td></tr>
+<tr><td><b>Attack</b></td><td>1, pilot size</td><td>Honest trade and edge cases only</td><td>Gate 3</td><td>Gate 4 (environment checks)</td><td>Background market for Experiments 2 and 3. Never for training or thresholds</td></tr>
+<tr><td><b>Test</b></td><td>1</td><td>Adds the held-out families F5 and F7 (designed blind by Nandana)</td><td>Gate 5, Sat 19</td><td>After v1 is frozen (Sun 20)</td><td>Held-out recall in Experiment 1, and original vs hardened in Experiment 3. Read only by scripts; only Nandana inspects its records. Never for training, thresholds or attacks</td></tr>
+<tr><td><b>Final test</b></td><td>1</td><td>Same design as test, sealed</td><td>Gate 5</td><td><b>Once</b>, at Gate 9, Tue 29</td><td>The final numbers in the report. Never for anything else, by anyone</td></tr>
+</tbody>
+</table>
+<p class="note">The test economies are made <b>after</b> the defender's data is frozen but <b>before</b> they are needed. They are opened only after v1 is frozen, so the held-out test stays honest.</p>
+
+<h2>8. Working rules that stop us working in silos</h2>
+<ol>
+<li><b>One repository, one version.</b> Pull before you start. Every gate is a pushed, tagged commit plus a one-line message in the group chat.</li>
+<li><b>Don't build ahead of a gate.</b> Work that depends on a gate starts only after it passes. The only exception is preparation on the current pilot and v0, where Section 5 lists it.</li>
+<li><b>Every folder has one owner.</b> Change someone else's folder only through its owner.
+  <table class="keep" style="margin-top:4pt">
+  <thead><tr><th style="width:38%">Folder</th><th style="width:20%">Owner</th><th>Notes</th></tr></thead>
+  <tbody>
+  <tr><td><code>vatgen/</code>, <code>data/</code></td><td>Nandana</td><td>F5/F7 code in a separate file that only Nandana opens</td></tr>
+  <tr><td><code>xml/</code> (new: renderer, L0, field map)</td><td>Neha</td><td>The field map is the contract for Section 3</td></tr>
+  <tr><td><code>extract/</code> (new), <code>defender/</code>, <code>audit/</code></td><td>Anish</td><td>Rule logic is specified by Neha and implemented by Anish. The audit stays independent of the generator</td></tr>
+  <tr><td><code>environment/</code>, <code>attackers/</code> and <code>experiments/</code> (new)</td><td>Anurag</td><td>Scripted-attacker patterns come from Neha</td></tr>
+  <tr><td>Report and deck sources</td><td>Section owners</td><td>Anurag integrates</td></tr>
+  </tbody>
+  </table></li>
+<li><b>Blind design.</b> Only Nandana reads the F5/F7 code or inspects the test economies' records. Nandana does not open <code>defender/features.py</code> or Section 12 of <code>context.md</code>.</li>
+<li><b>A daily 15-minute check-in.</b> Each person says what they finished, what is next, and what is blocking them.</li>
+<li><b>The gate owner updates <code>context.md</code></b> at each gate, so it stays the single place that describes the project.</li>
+</ol>
+
+<h3>8.1 Already built: reuse it, don't rebuild it</h3>
+<table class="keep">
+<thead><tr><th style="width:34%">What</th><th style="width:24%">Where</th><th>Use it for</th></tr></thead>
+<tbody>
+<tr><td>Market generator with edge cases and fraud families F1–F4, F6</td><td><code>vatgen/</code></td><td>All new economies (the field-map wiring is added to it)</td></tr>
+<tr><td>Independent audit, shortcut test, time-leak test, scheme examples</td><td><code>audit/</code></td><td>Gate 3 checks</td></tr>
+<tr><td>Defender pipeline: features, rules, models, calibration, marking</td><td><code>defender/</code></td><td>v1 and the hardened copies</td></tr>
+<tr><td>Scoring entry point for a frozen defender</td><td><code>defender/score.py</code></td><td>Every score in the environment and in experiments</td></tr>
+<tr><td>Attacker–defender environment with 7 checks</td><td><code>environment/</code></td><td>All attackers; no second environment</td></tr>
+<tr><td>Project handover document</td><td><code>context.md</code></td><td>The single description of the project</td></tr>
+</tbody>
+</table>
+
+<h3>8.2 Don't build these</h3>
+<ul>
+<li>A second way to write invoice tables, or a defender that reads XML directly (Section 3).</li>
+<li>New defender features after Gate 4. Any change makes a new version, and every later step has to be redone.</li>
+<li>Registered experiment runs on v0. On v0, runs are pipeline tests and pilot demonstrations only.</li>
+<li>New data after Gate 3, unless the whole team agrees, because the whole chain would have to be re-run.</li>
+<li>Parked items: a separate supplier model, a payment-arrears clue, an F4 buffer variant, new edge cases L7 and L8, and others listed in <code>context.md</code>.</li>
+<li>Separate copies of the deck or report. There is one file per deliverable, and Anurag integrates.</li>
+</ul>
+
+<h2>9. What this plan fixes from the interim</h2>
+<table>
+<thead><tr><th style="width:38%">Weakness found at the interim</th><th style="width:34%">Fixed by</th><th>When</th></tr></thead>
+<tbody>
+<tr><td>D-FULL too easy (invoice PR-AUC 0.92): only 8% of honest companies are new, which is a placeholder</td><td>A public UAE figure for new registrations (Nandana)</td><td>Gate 3</td></tr>
+<tr><td>Rules never raise false alarms, because honest returns contain no mistakes</td><td>Small honest errors in some returns (Nandana); recalibration (Anish)</td><td>Gates 3–4</td></tr>
+<tr><td>False-alarm rate 1.5% on new data vs the 1% target (thresholds rest on 22 alarms)</td><td>4 calibration economies: ≈4,700 honest company-quarters, ≈47 alarms</td><td>Gates 3–4</td></tr>
+<tr><td>Results rest on 14 fraud schemes</td><td>4 training and 2 development economies</td><td>Gate 3</td></tr>
+<tr><td>Edge-case strength depends on the random seed</td><td>The generator enforces the minimums</td><td>Gate 3</td></tr>
+<tr><td>No XML; the environment uses a stand-in pre-check</td><td>The document pipeline (Section 3)</td><td>Gates 1–4</td></tr>
+<tr><td>Rules are placeholders nobody has reviewed</td><td>Rule register with sources and tests (Neha)</td><td>Mon 14 (changes); Thu 17 (register)</td></tr>
+<tr><td>Environment settings not confirmed</td><td>Kickoff decision 9 (Anurag)</td><td>Today</td></tr>
+<tr><td>0.5 s per defender query makes the runs slow</td><td>Incremental scoring (Anish); all four laptops run</td><td>Before Gate 4</td></tr>
+<tr><td>L3 adds nothing alone; shells mostly missed</td><td>Measured and reported in Experiment 1 (not redesigned)</td><td>19–21 Dec</td></tr>
+<tr><td>Other placeholder market settings</td><td>Reported as limitations; tested in V5</td><td>30 Dec – 4 Jan</td></tr>
+</tbody>
+</table>
+
+<h2>10. If something slips</h2>
+<table class="keep">
+<thead><tr><th style="width:36%">If…</th><th>Then…</th></tr></thead>
+<tbody>
+<tr><td>The pipeline (Gate 1 or 2) is late</td><td>Every later date moves by the same number of days. Don't freeze data before the pipeline is proven.</td></tr>
+<tr><td>A Gate 3 check fails</td><td>Fix it and regenerate. Data is never frozen with a failing check.</td></tr>
+<tr><td>An attacker isn't ready at Gate 4</td><td>Start the runs of the attackers that are ready, and add the rest with the same seeds and budget when they are.</td></tr>
+<tr><td>Runs are slower than expected</td><td>Add laptops and use incremental scoring. If seeds must be cut, record the cut; never drop them silently.</td></tr>
+<tr><td>The V4 expert finds a realism problem</td><td>Report it as a limitation. No regeneration after Gate 3 unless the whole team agrees.</td></tr>
+<tr><td>Experiment 3 runs past 28 December</td><td>Drop the stretch studies first. The final test moves, but the final report stays on 11 January.</td></tr>
+</tbody>
+</table>
+
+</body>
+</html>
