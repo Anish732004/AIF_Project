@@ -390,7 +390,7 @@ Status: **Adopted** = in use for the pilot. **Pending** = in use as a setting bu
 | D7 | All alarm sources together stay within the 1% FPR; rules use their share first; the rest split **equally** between layers L2 and L3 | One audit budget, shared; the equal split is a setting | Neha, Anurag | **Pending** |
 | R4 | Attacker reward counts VAT **paid** rather than declared | Needed for the new F1 to count as a successful attack | Anurag | **Open** |
 | — | "Detected" for the attacker = any company-period of a controlled company flagged | Defines attack success | Anurag | **Open** (proposed) |
-| — | Rule tolerance: a gap counts above max(AED 1,000, 5%) | Rounding and tiny honest errors shouldn't raise alarms | Neha | **Pending** |
+| D25 | **Return-rule tolerance from the FTA (13 Dec), replacing max(AED 1,000, 5%).** RR1 and RR2 look only at understated payable tax (overstating is the company's own loss; disclosing it is optional). A shortfall above AED 10,000 fires; a shortfall of AED 10,000 or less fires unless the next return's adjustment boxes pay it back; tax taken off in adjustment boxes counts as understatement beyond what the previous return overstated. A quarter's RR1/RR2 is final only once the next return is in; a small shortfall in the data's last quarter does not fire. RR3 has no tolerance. Source: FTA, *Voluntary Disclosure User Guide – VAT & Excise Tax* (Feb 2022) §2.1–2.2; current legal text (Cabinet Resolution 74/2023, amended by Cabinet Decision 17/2026) not read directly | The old tolerance had no source and flagged honest corrected errors (L9): 127 and 118 false alarms on the calibration economies, about the whole 1% budget. New: 0 on calibration; 134 of 627 fraud company-quarters on training (old 106). Zero false alarms on L9 is by construction (L9 follows the same rule), not proof the rules handle real mistakes. Tests: `defender/test_rules.py` (22 cases) | Neha (rules owner) | **Chosen by Anish 13 Dec; Neha to sign off and confirm the current article** |
 
 ### 11.3 Environment (added 8 Dec, environment v0)
 
@@ -431,7 +431,7 @@ Status: **Adopted** = in use for the pilot. **Pending** = in use as a setting bu
 | Layer L2: XGBoost (main, used in decisions); logistic regression (baseline, reported) | P clues | P+H+G clues |
 | Layer L3: Isolation Forest (no labels) | P clues | P+H+G clues |
 
-Rule tolerance: max(AED 1,000, 5% of the expected amount). The rules are **v0 placeholders written from the proposal's list; Neha owns the rule register.**
+Rule tolerance (v0): max(AED 1,000, 5% of the expected amount). **Replaced for v1 by D25** (FTA AED 10,000 threshold, next-return correction, understatements only). Neha owns the rule register.
 
 ### 12.2 Clues
 
@@ -707,4 +707,4 @@ Environment: Python 3.11; numpy, pandas, pyarrow, scikit-learn 1.8, xgboost 3.2,
 9. **Synthetic only:** every ID and token in the tables is `SYN-`; no real or real-looking names, addresses or bank details; no connection to real systems. **Amended 13 Dec (D24):** the one exception is the synthetic TRN (`199nnnnnnn00003`) and 10-digit endpoint inside rendered XML, derived from the `SYN-` company serial, never taken from a register, and decoded back to `SYN-` IDs by the extractor. No other real-format number is allowed.
 10. **Typology level only:** describe fraud families as patterns, never as step-by-step evasion recipes (proposal §4.13). Publish weakness categories, not attacker policies.
 11. **Report honestly:** small numbers as "k of n", buyer and supplier recall alongside scheme-level recall, and every limitation in Section 12.5 and 13.
-12. **Decision IDs are stable.** New decisions continue from D25; don't renumber.
+12. **Decision IDs are stable.** New decisions continue from D26; don't renumber.

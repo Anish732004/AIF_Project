@@ -39,7 +39,8 @@ Results: `defender/v0/results.md`.
 
 | Setting | Value | Who |
 |---|---|---|
-| Rules IR1–IR2, RR1–RR3 and tolerance max(AED 1,000, 5%) | placeholders from the proposal list | Neha |
+| Rules IR1–IR2, RR1–RR3 | placeholders from the proposal list | Neha |
+| Return-rule tolerance (D25) | FTA AED 10,000 threshold; smaller shortfalls must be paid back in the next return; understatements only. Tests: `python3.11 -m defender.test_rules` | Neha to sign off |
 | Budget split after rules: L2 and L3 equal | setting | Neha, Anurag (D7) |
 | "Detected" for the attacker = any company-period flagged | from D4 | Anurag |
 
