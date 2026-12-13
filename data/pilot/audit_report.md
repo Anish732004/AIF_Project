@@ -26,8 +26,8 @@
 | training · Structure | labels/company_period_labels: economy_id is 'training' on every row | PASS |  |
 | training · Structure | labels/scenarios: economy_id is 'training' on every row | PASS |  |
 | training · Structure | labels/scenario_members: economy_id is 'training' on every row | PASS |  |
-| training · Size | 3,000 honest companies, plus fraud shells | PASS | 3257 = 3000 + 257 shells |
-| training · Size | About 50,000 invoices (90-100% honest share of target) | PASS | 48,440 |
+| training · Size | 3,000 honest companies, plus fraud shells | PASS | 3228 = 3000 + 228 shells (34 hijacked businesses not counted) |
+| training · Size | About 50,000 invoices (90-100% honest share of target) | PASS | 49,609 |
 | training · Integrity | No duplicate keys in companies | PASS |  |
 | training · Integrity | No duplicate keys in invoices | PASS |  |
 | training · Integrity | No duplicate keys in lines | PASS |  |
@@ -69,14 +69,14 @@
 | training · Returns | Net position = output + adj - (input + adj) | PASS |  |
 | training · Returns | Filing status agrees with dates | PASS |  |
 | training · Returns | Not-filed returns have no amounts or date | PASS |  |
-| training · Returns | Honest companies skip only nil returns (no trade that quarter) | PASS | 494 honest not filed |
-| training · Behaviour | On time near 83% (FTA 2026) | PASS | 83.5% |
-| training · Behaviour | Late filing near 15% (D12) | PASS | 14.1% |
+| training · Returns | Honest companies skip only nil returns (no trade that quarter) | PASS | 615 honest not filed |
+| training · Behaviour | On time near 83% (FTA 2026) | PASS | 82.2% |
+| training · Behaviour | Late filing near 15% (D12) | PASS | 14.8% |
 | training · Payments | One payment row per return | PASS |  |
 | training · Payments | Amount due = positive net position, else 0 | PASS |  |
 | training · Payments | Honest companies pay in full | PASS |  |
 | training · Payments | Payment date present exactly when something was paid | PASS |  |
-| training · Behaviour | Late payment near 2%, still paid in full (D12) | PASS | 2.0% |
+| training · Behaviour | Late payment near 2%, still paid in full (D12) | PASS | 1.7% |
 | training · Payments | No payment before the quarter ends | PASS |  |
 | training · Trade logic | Honest supplier sells only its industry's categories | PASS |  |
 | training · Trade logic | Honest buyer buys only its industry's categories | PASS |  |
@@ -87,7 +87,7 @@
 | training · Labels | Every return row has a company-period label | PASS |  |
 | training · Labels | No label information outside labels/ | PASS |  |
 | training · Labels | Business folder holds no payment data (restricted/ only) | PASS |  |
-| training · Leakage | Company ID number unrelated to registration date | PASS | rank corr +0.03 |
+| training · Leakage | Company ID number unrelated to registration date | PASS | rank corr +0.00 |
 | training · Leakage | Invoice IDs follow issue date only | PASS |  |
 | training · Credit notes | Every credit note points to an invoice | PASS |  |
 | training · Credit notes | Issued on or after its invoice, within P01-P08 | PASS |  |
@@ -101,18 +101,18 @@
 | training · Edge cases | Every edge-case record is labelled normal | PASS |  |
 | training · Edge cases | No edge-case scenario member is marked fraudulent | PASS |  |
 | training · Edge cases | Edge-case scenario IDs in labels match the scenarios table | PASS |  |
-| training · Edge cases | Instances per family | INFO | L1:79, L2:60, L3:75, L4:451, L5:2252, L6:80, L8:60, L9:686 |
-| training · Edge cases | Company-periods touched in P05-P08 | INFO | L1:79, L2:64, L3:147, L4:509, L5:1949, L6:988, L8:409, L9:735 |
+| training · Edge cases | Instances per family | INFO | L1:79, L2:60, L3:78, L4:445, L5:2221, L6:80, L7:60, L8:60, L9:683 |
+| training · Edge cases | Company-periods touched in P05-P08 | INFO | L1:79, L2:60, L3:154, L4:473, L5:1780, L6:928, L7:63, L8:399, L9:735 |
 | training · Edge cases | L1 spikes repeat in the same quarter each year | PASS |  |
 | training · Edge cases | L1 extra purchases come from suppliers the buyer already buys from | PASS |  |
-| training · Edge cases | L1 spike-quarter input VAT >= 1.5x the buyer's typical quarter | PASS | median 2.7x, min 1.9x |
+| training · Edge cases | L1 spike-quarter input VAT >= 1.5x the buyer's typical quarter | PASS | median 2.7x, min 2.0x |
 | training · Edge cases | L2 supplier registered during the window | PASS |  |
 | training · Edge cases | L2 order is the new supplier's first sale | PASS |  |
-| training · Edge cases | L2 order at least 2x the category median | PASS | 88% of orders |
-| training · Edge cases | L2 suppliers that also buy inputs (unlike a shell) | INFO | 93% |
+| training · Edge cases | L2 order at least 2x the category median | PASS | 100% of orders |
+| training · Edge cases | L2 suppliers that also buy inputs (unlike a shell) | INFO | 88% |
 | training · Edge cases | L3 repeats yearly with the same supplier | PASS |  |
-| training · Edge cases | L3 purchase at least 4x the buyer's median | PASS | 100% |
-| training · Edge cases | L5 claimed 1 or 2 quarters later (D13) | PASS | 1: 2048, 2: 204 |
+| training · Edge cases | L3 purchase at least 4x the buyer's median | PASS | 99% |
+| training · Edge cases | L5 claimed 1 or 2 quarters later (D13) | PASS | 1: 2044, 2: 177 |
 | training · Edge cases | L5 mostly one quarter (>= 80%) | PASS |  |
 | training · Edge cases | L5 invoices issued in the last 3 weeks of a quarter | PASS |  |
 | training · Edge cases | Only L5 invoices are claimed in a later quarter | PASS |  |
@@ -120,16 +120,21 @@
 | training · Edge cases | L6 members registered before P01 | PASS |  |
 | training · Edge cases | L6 invoices are trade within one group | PASS |  |
 | training · Edge cases | Only L6 groups and F3 shells share attributes (no accidental sharing) | PASS | 0 others |
-| training · L9 return errors | Instances | INFO | 686 errors, 3.1% of honest company-periods |
-| training · L9 return errors | Honest returns differ from invoices only in L9 company-periods | PASS | 1372 differ, 0 outside L9 |
+| training · L9 return errors | Instances | INFO | 683 errors, 3.1% of honest company-periods |
+| training · L9 return errors | Honest returns differ from invoices only in L9 company-periods | PASS | 1366 differ, 0 outside L9 |
 | training · L9 return errors | Each error is undone exactly by the next quarter's adjustment | PASS |  |
 | training · L9 return errors | Each error is at most AED 10,000 of tax (no voluntary disclosure needed) | PASS |  |
 | training · L9 return errors | Each error affects one box only | PASS |  |
 | training · L9 return errors | L9 filers are never fraud scheme members | PASS |  |
-| training · L9 return errors | L9 records are labelled normal | PASS | 293 forgotten invoices |
-| training · L9 return errors | Error types | INFO | typo_input:284, omitted_purchase:155, omitted_sale:140, typo_output:107 |
-| training · Fraud | Schemes per family | INFO | F1:44, F2:35, F3:21, F4:29, F6:23 |
-| training · Fraud | Fraud invoices per family | INFO | F1:220, F2:363, F3:195, F4:172, F6:287 (2.6% of invoices) |
+| training · L9 return errors | L9 records are labelled normal | PASS | 266 forgotten invoices |
+| training · L9 return errors | Error types | INFO | typo_input:268, typo_output:149, omitted_purchase:133, omitted_sale:133 |
+| training · L7 short-lived | Instances | INFO | 60 suppliers, lifetime 95-266 days |
+| training · L7 short-lived | Registered during the window and deregistered within 90-270 days | PASS |  |
+| training · L7 short-lived | Their sales are labelled normal, L7 (or another honest edge case such as an L1 spike order) | PASS | 512 invoices |
+| training · L7 short-lived | They pay their VAT in full | PASS |  |
+| training · L7 short-lived | Mostly one anchor customer | INFO | median top-customer share 96% |
+| training · Fraud | Schemes per family | INFO | F1:44, F2:36, F3:21, F4:31, F6:22 |
+| training · Fraud | Fraud invoices per family | INFO | F1:204, F2:407, F3:188, F4:187, F6:274 (2.5% of invoices) |
 | training · Fraud | Every family has at least 2 schemes | PASS |  |
 | training · Fraud | Fraud records are labelled suspicious, and only they are | PASS |  |
 | training · Fraud | All fraud happens in P05-P08 | PASS |  |
@@ -138,16 +143,19 @@
 | training · Fraud | Each scheme has one buyer and at least one shell | PASS |  |
 | training · Fraud | Fraud invoices go only from the scheme's shells to its buyer | PASS |  |
 | training · Fraud | Shells' other sales are only labelled cover sales | PASS |  |
-| training · Fraud | Cover sales only in F1, F2, F6; their buyers are not fraud members | PASS | 170 cover invoices |
-| training · Fraud | Shells' purchases are labelled normal shell_purchase, from non-members | PASS | 139 of 257 shells buy something |
-| training · Fraud | Shells selling to one buyer only | INFO | 78% of shells |
+| training · Fraud | Cover sales only in F1, F2, F6; their buyers are not fraud members | PASS | 1090 cover invoices |
+| training · Fraud | Shells' purchases are labelled normal shell_purchase, from non-members | PASS | 153 of 262 shells buy something |
+| training · Fraud | Shells selling to one buyer only | INFO | 60% of shells |
 | training · Fraud | Fraud buyers are real businesses with honest purchases too | PASS |  |
 | training · Fraud | Fraud buyers were registered before P01 | PASS |  |
 | training · Fraud | Fraud invoices use categories the shell's industry sells and the buyer's buys | PASS |  |
-| training · Fraud | Shells registered before P01 (old dormant registrations) | INFO | 17% of 257 |
+| training · Fraud | Shells registered before P01 (old dormant registrations) | INFO | 26% of 262 |
+| training · Fraud | Shell profiles (0.6.0) | INFO | bare:52, front:51, hijacked:34 |
+| training · Fraud | Hijacked suppliers are established honest businesses with honest sales in P01-P04 | PASS | 34 hijacked |
 | training · Fraud | Suspicious company-periods = fraud members' fraud quarters (D3) | PASS | extra 0, missing 0 |
-| training · Fraud | Suspicious company-periods per family (P05-P08) | INFO | F1:124, F2:130, F3:125, F4:124, F6:124 |
-| training · Fraud | Every scheme loses VAT: buyer's claimed input VAT > shells' VAT paid | PASS | total lost AED 1,057,265 over 152 schemes |
+| training · Fraud | Suspicious company-periods per family (P05-P08) | INFO | F1:126, F2:123, F3:124, F4:122, F6:124 |
+| training · Fraud | Every scheme loses VAT: buyer's claimed input VAT > shells' VAT paid | PASS | total lost AED 950,836 over 154 schemes |
+| training · Fraud | Hijacked businesses declare and pay their own trade only; scheme sales never declared | PASS | 45 company-quarters |
 | training · Fraud | F1 shells file and declare output VAT exactly | PASS |  |
 | training · Fraud | F1 shells pay nothing of what they owe | PASS |  |
 | training · Fraud | F1 invoices are marked VAT-consistent (the loss is in payment) | PASS |  |
@@ -155,31 +163,31 @@
 | training · Fraud | F2 suppliers stay under AED 100,000 per 12 months (Decision 13) | PASS |  |
 | training · Fraud | F2 suppliers within a scheme share no address, contact or bank | PASS |  |
 | training · Fraud | F3: 3+ shells per scheme share an attribute and sell only to its buyer | PASS |  |
-| training · Fraud | F3 shells each look small (median invoice below the economy median) | PASS | F3 median AED 4,890 vs honest 9,515 |
+| training · Fraud | F3 shells each look small (median invoice below the economy median) | PASS | F3 median AED 4,385 vs honest 9,250 |
 | training · Fraud | F4 missing VAT never appears in any of the trader's returns (unlike L5) | PASS |  |
 | training · Fraud | F4 traders file nothing after their last sale (they disappear) | PASS |  |
 | training · Fraud | F4 invoices are marked VAT-inconsistent | PASS |  |
 | training · Fraud | L5 suppliers did file the quarter of the delayed invoice (so L5 != F4) | PASS |  |
 | training · Fraud | F6: 2+ shells in sequence, 1-2 quarters each, registered just before use | PASS |  |
-| training · Fraud | F6 shells seen stopping inside the window | PASS | 46 |
-| training · Fraud | F2, F3, F6 loss: don't pay or under-declare (D10) | PASS | not_pay:41, under_declare:38 |
-| training · Composition | Record families present | INFO | none:43018, L5:2252, L8:689, L1:491, L4:451, F2:363, L9:293, F6:287, L6:250, F1:220, F3:195, F4:172, L3:150, L2:60 |
+| training · Fraud | F6 shells seen stopping inside the window | PASS | 39 |
+| training · Fraud | F2, F3, F6 loss: don't pay or under-declare (D10) | PASS | under_declare:43, not_pay:36 |
+| training · Composition | Record families present | INFO | none:43757, L5:2221, L8:691, L7:511, L1:458, L4:445, F2:407, F6:274, L9:266, L6:229, F1:204, F3:188, F4:187, L3:156, L2:60 |
 | training · Composition | Suspicious share of used company-periods ~5% | PASS | 5.0% |
 | training · Composition | All required edge cases and fraud families present | PASS |  |
 | training · Composition | No held-out families F5/F7 outside test economies | PASS |  |
-| training · Composition | Credit notes present (needed for L4) | PASS | 451 rows |
-| training · Composition | Some companies share an attribute (needed for L6, F3) | PASS | 146 shared tokens |
-| training · Composition | Some claims fall in a later quarter (needed for L5) | PASS | 2252 invoices |
-| training · Realism (V2) | Benford first digit MAD < 0.015 (Nigrini) | PASS | 0.0029 |
-| training · Realism (V2) | Heavy-tailed network: max buyers per supplier >= 5x median | PASS | median 3, max 147 |
-| training · Realism (V2) | Seasonality: Q4 busier than Q3 | PASS | Q3 10797, Q4 15411 |
-| training · Realism (V2) | Honest companies registering during the window near the setting (24%) | PASS | 24.0% |
-| training · Realism (V2) | Some honest deregistrations (~2%) | PASS | 60 |
-| training · Realism (V2) | Some honest address changes (~10%) | PASS | 10.7% |
-| training · Realism (V2) | Companies that never trade | INFO | 33 of 3257 |
-| training · Realism (V2) | Company-periods with no invoices at all | INFO | 21% |
-| training · Realism (V2) | Honest invoices with net AED 9,000-9,999 (F2 baseline) | INFO | 4.6% |
-| training · Realism (V2) | Refund-position returns (B2B-only limitation, D15) | INFO | 50% |
+| training · Composition | Credit notes present (needed for L4) | PASS | 445 rows |
+| training · Composition | Some companies share an attribute (needed for L6, F3) | PASS | 145 shared tokens |
+| training · Composition | Some claims fall in a later quarter (needed for L5) | PASS | 2221 invoices |
+| training · Realism (V2) | Benford first digit MAD < 0.015 (Nigrini) | PASS | 0.0045 |
+| training · Realism (V2) | Heavy-tailed network: max buyers per supplier >= 5x median | PASS | median 3, max 124 |
+| training · Realism (V2) | Seasonality: Q4 busier than Q3 | PASS | Q3 11021, Q4 15403 |
+| training · Realism (V2) | Honest companies registering during the window near the setting (24%) | PASS | 24.3% |
+| training · Realism (V2) | Some honest deregistrations (~2%) | PASS | 120 |
+| training · Realism (V2) | Some honest address changes (~10%) | PASS | 10.0% |
+| training · Realism (V2) | Companies that never trade | INFO | 85 of 3228 |
+| training · Realism (V2) | Company-periods with no invoices at all | INFO | 26% |
+| training · Realism (V2) | Honest invoices with net AED 9,000-9,999 (F2 baseline) | INFO | 4.7% |
+| training · Realism (V2) | Refund-position returns (B2B-only limitation, D15) | INFO | 43% |
 | development · Structure | business/companies: columns as documented | PASS |  |
 | development · Structure | business/company_attributes: columns as documented | PASS |  |
 | development · Structure | business/invoices: columns as documented | PASS |  |
@@ -204,8 +212,8 @@
 | development · Structure | labels/company_period_labels: economy_id is 'development' on every row | PASS |  |
 | development · Structure | labels/scenarios: economy_id is 'development' on every row | PASS |  |
 | development · Structure | labels/scenario_members: economy_id is 'development' on every row | PASS |  |
-| development · Size | 3,000 honest companies, plus fraud shells | PASS | 3268 = 3000 + 268 shells |
-| development · Size | About 50,000 invoices (90-100% honest share of target) | PASS | 48,284 |
+| development · Size | 3,000 honest companies, plus fraud shells | PASS | 3232 = 3000 + 232 shells (29 hijacked businesses not counted) |
+| development · Size | About 50,000 invoices (90-100% honest share of target) | PASS | 49,393 |
 | development · Integrity | No duplicate keys in companies | PASS |  |
 | development · Integrity | No duplicate keys in invoices | PASS |  |
 | development · Integrity | No duplicate keys in lines | PASS |  |
@@ -248,14 +256,14 @@
 | development · Returns | Net position = output + adj - (input + adj) | PASS |  |
 | development · Returns | Filing status agrees with dates | PASS |  |
 | development · Returns | Not-filed returns have no amounts or date | PASS |  |
-| development · Returns | Honest companies skip only nil returns (no trade that quarter) | PASS | 494 honest not filed |
-| development · Behaviour | On time near 83% (FTA 2026) | PASS | 82.9% |
-| development · Behaviour | Late filing near 15% (D12) | PASS | 14.7% |
+| development · Returns | Honest companies skip only nil returns (no trade that quarter) | PASS | 580 honest not filed |
+| development · Behaviour | On time near 83% (FTA 2026) | PASS | 82.7% |
+| development · Behaviour | Late filing near 15% (D12) | PASS | 14.5% |
 | development · Payments | One payment row per return | PASS |  |
 | development · Payments | Amount due = positive net position, else 0 | PASS |  |
 | development · Payments | Honest companies pay in full | PASS |  |
 | development · Payments | Payment date present exactly when something was paid | PASS |  |
-| development · Behaviour | Late payment near 2%, still paid in full (D12) | PASS | 2.4% |
+| development · Behaviour | Late payment near 2%, still paid in full (D12) | PASS | 2.2% |
 | development · Payments | No payment before the quarter ends | PASS |  |
 | development · Trade logic | Honest supplier sells only its industry's categories | PASS |  |
 | development · Trade logic | Honest buyer buys only its industry's categories | PASS |  |
@@ -266,7 +274,7 @@
 | development · Labels | Every return row has a company-period label | PASS |  |
 | development · Labels | No label information outside labels/ | PASS |  |
 | development · Labels | Business folder holds no payment data (restricted/ only) | PASS |  |
-| development · Leakage | Company ID number unrelated to registration date | PASS | rank corr +0.01 |
+| development · Leakage | Company ID number unrelated to registration date | PASS | rank corr -0.01 |
 | development · Leakage | Invoice IDs follow issue date only | PASS |  |
 | development · Credit notes | Every credit note points to an invoice | PASS |  |
 | development · Credit notes | Issued on or after its invoice, within P01-P08 | PASS |  |
@@ -280,18 +288,18 @@
 | development · Edge cases | Every edge-case record is labelled normal | PASS |  |
 | development · Edge cases | No edge-case scenario member is marked fraudulent | PASS |  |
 | development · Edge cases | Edge-case scenario IDs in labels match the scenarios table | PASS |  |
-| development · Edge cases | Instances per family | INFO | L1:80, L2:60, L3:79, L4:449, L5:2246, L6:80, L8:60, L9:686 |
-| development · Edge cases | Company-periods touched in P05-P08 | INFO | L1:80, L2:40, L3:153, L4:489, L5:1957, L6:932, L8:434, L9:792 |
+| development · Edge cases | Instances per family | INFO | L1:79, L2:60, L3:77, L4:440, L5:2196, L6:80, L7:60, L8:60, L9:679 |
+| development · Edge cases | Company-periods touched in P05-P08 | INFO | L1:79, L2:54, L3:152, L4:479, L5:1833, L6:964, L7:67, L8:426, L9:739 |
 | development · Edge cases | L1 spikes repeat in the same quarter each year | PASS |  |
 | development · Edge cases | L1 extra purchases come from suppliers the buyer already buys from | PASS |  |
 | development · Edge cases | L1 spike-quarter input VAT >= 1.5x the buyer's typical quarter | PASS | median 2.7x, min 1.9x |
 | development · Edge cases | L2 supplier registered during the window | PASS |  |
 | development · Edge cases | L2 order is the new supplier's first sale | PASS |  |
 | development · Edge cases | L2 order at least 2x the category median | PASS | 98% of orders |
-| development · Edge cases | L2 suppliers that also buy inputs (unlike a shell) | INFO | 100% |
+| development · Edge cases | L2 suppliers that also buy inputs (unlike a shell) | INFO | 83% |
 | development · Edge cases | L3 repeats yearly with the same supplier | PASS |  |
 | development · Edge cases | L3 purchase at least 4x the buyer's median | PASS | 100% |
-| development · Edge cases | L5 claimed 1 or 2 quarters later (D13) | PASS | 1: 2042, 2: 204 |
+| development · Edge cases | L5 claimed 1 or 2 quarters later (D13) | PASS | 1: 2000, 2: 196 |
 | development · Edge cases | L5 mostly one quarter (>= 80%) | PASS |  |
 | development · Edge cases | L5 invoices issued in the last 3 weeks of a quarter | PASS |  |
 | development · Edge cases | Only L5 invoices are claimed in a later quarter | PASS |  |
@@ -299,16 +307,21 @@
 | development · Edge cases | L6 members registered before P01 | PASS |  |
 | development · Edge cases | L6 invoices are trade within one group | PASS |  |
 | development · Edge cases | Only L6 groups and F3 shells share attributes (no accidental sharing) | PASS | 0 others |
-| development · L9 return errors | Instances | INFO | 686 errors, 3.1% of honest company-periods |
-| development · L9 return errors | Honest returns differ from invoices only in L9 company-periods | PASS | 1372 differ, 0 outside L9 |
+| development · L9 return errors | Instances | INFO | 679 errors, 3.1% of honest company-periods |
+| development · L9 return errors | Honest returns differ from invoices only in L9 company-periods | PASS | 1358 differ, 0 outside L9 |
 | development · L9 return errors | Each error is undone exactly by the next quarter's adjustment | PASS |  |
 | development · L9 return errors | Each error is at most AED 10,000 of tax (no voluntary disclosure needed) | PASS |  |
 | development · L9 return errors | Each error affects one box only | PASS |  |
 | development · L9 return errors | L9 filers are never fraud scheme members | PASS |  |
-| development · L9 return errors | L9 records are labelled normal | PASS | 281 forgotten invoices |
-| development · L9 return errors | Error types | INFO | typo_input:281, omitted_purchase:156, omitted_sale:125, typo_output:124 |
-| development · Fraud | Schemes per family | INFO | F1:47, F2:35, F3:22, F4:33, F6:20 |
-| development · Fraud | Fraud invoices per family | INFO | F1:201, F2:374, F3:177, F4:169, F6:272 (2.5% of invoices) |
+| development · L9 return errors | L9 records are labelled normal | PASS | 244 forgotten invoices |
+| development · L9 return errors | Error types | INFO | typo_input:254, typo_output:181, omitted_sale:126, omitted_purchase:118 |
+| development · L7 short-lived | Instances | INFO | 60 suppliers, lifetime 91-265 days |
+| development · L7 short-lived | Registered during the window and deregistered within 90-270 days | PASS |  |
+| development · L7 short-lived | Their sales are labelled normal, L7 (or another honest edge case such as an L1 spike order) | PASS | 924 invoices |
+| development · L7 short-lived | They pay their VAT in full | PASS |  |
+| development · L7 short-lived | Mostly one anchor customer | INFO | median top-customer share 87% |
+| development · Fraud | Schemes per family | INFO | F1:43, F2:33, F3:24, F4:30, F6:22 |
+| development · Fraud | Fraud invoices per family | INFO | F1:224, F2:334, F3:199, F4:181, F6:274 (2.5% of invoices) |
 | development · Fraud | Every family has at least 2 schemes | PASS |  |
 | development · Fraud | Fraud records are labelled suspicious, and only they are | PASS |  |
 | development · Fraud | All fraud happens in P05-P08 | PASS |  |
@@ -317,16 +330,19 @@
 | development · Fraud | Each scheme has one buyer and at least one shell | PASS |  |
 | development · Fraud | Fraud invoices go only from the scheme's shells to its buyer | PASS |  |
 | development · Fraud | Shells' other sales are only labelled cover sales | PASS |  |
-| development · Fraud | Cover sales only in F1, F2, F6; their buyers are not fraud members | PASS | 210 cover invoices |
-| development · Fraud | Shells' purchases are labelled normal shell_purchase, from non-members | PASS | 127 of 268 shells buy something |
-| development · Fraud | Shells selling to one buyer only | INFO | 75% of shells |
+| development · Fraud | Cover sales only in F1, F2, F6; their buyers are not fraud members | PASS | 1020 cover invoices |
+| development · Fraud | Shells' purchases are labelled normal shell_purchase, from non-members | PASS | 144 of 261 shells buy something |
+| development · Fraud | Shells selling to one buyer only | INFO | 59% of shells |
 | development · Fraud | Fraud buyers are real businesses with honest purchases too | PASS |  |
 | development · Fraud | Fraud buyers were registered before P01 | PASS |  |
 | development · Fraud | Fraud invoices use categories the shell's industry sells and the buyer's buys | PASS |  |
-| development · Fraud | Shells registered before P01 (old dormant registrations) | INFO | 23% of 268 |
+| development · Fraud | Shells registered before P01 (old dormant registrations) | INFO | 25% of 261 |
+| development · Fraud | Shell profiles (0.6.0) | INFO | bare:50, front:48, hijacked:29 |
+| development · Fraud | Hijacked suppliers are established honest businesses with honest sales in P01-P04 | PASS | 29 hijacked |
 | development · Fraud | Suspicious company-periods = fraud members' fraud quarters (D3) | PASS | extra 0, missing 0 |
-| development · Fraud | Suspicious company-periods per family (P05-P08) | INFO | F1:124, F2:124, F3:129, F4:126, F6:124 |
-| development · Fraud | Every scheme loses VAT: buyer's claimed input VAT > shells' VAT paid | PASS | total lost AED 942,808 over 157 schemes |
+| development · Fraud | Suspicious company-periods per family (P05-P08) | INFO | F1:124, F2:121, F3:124, F4:123, F6:126 |
+| development · Fraud | Every scheme loses VAT: buyer's claimed input VAT > shells' VAT paid | PASS | total lost AED 1,023,982 over 152 schemes |
+| development · Fraud | Hijacked businesses declare and pay their own trade only; scheme sales never declared | PASS | 42 company-quarters |
 | development · Fraud | F1 shells file and declare output VAT exactly | PASS |  |
 | development · Fraud | F1 shells pay nothing of what they owe | PASS |  |
 | development · Fraud | F1 invoices are marked VAT-consistent (the loss is in payment) | PASS |  |
@@ -334,31 +350,31 @@
 | development · Fraud | F2 suppliers stay under AED 100,000 per 12 months (Decision 13) | PASS |  |
 | development · Fraud | F2 suppliers within a scheme share no address, contact or bank | PASS |  |
 | development · Fraud | F3: 3+ shells per scheme share an attribute and sell only to its buyer | PASS |  |
-| development · Fraud | F3 shells each look small (median invoice below the economy median) | PASS | F3 median AED 4,368 vs honest 9,523 |
+| development · Fraud | F3 shells each look small (median invoice below the economy median) | PASS | F3 median AED 5,432 vs honest 9,454 |
 | development · Fraud | F4 missing VAT never appears in any of the trader's returns (unlike L5) | PASS |  |
 | development · Fraud | F4 traders file nothing after their last sale (they disappear) | PASS |  |
 | development · Fraud | F4 invoices are marked VAT-inconsistent | PASS |  |
 | development · Fraud | L5 suppliers did file the quarter of the delayed invoice (so L5 != F4) | PASS |  |
 | development · Fraud | F6: 2+ shells in sequence, 1-2 quarters each, registered just before use | PASS |  |
-| development · Fraud | F6 shells seen stopping inside the window | PASS | 38 |
-| development · Fraud | F2, F3, F6 loss: don't pay or under-declare (D10) | PASS | under_declare:39, not_pay:38 |
-| development · Composition | Record families present | INFO | none:42848, L5:2246, L8:737, L1:491, L4:449, F2:374, L9:281, F6:272, L6:270, F1:201, F3:177, F4:169, L3:158, L2:60 |
+| development · Fraud | F6 shells seen stopping inside the window | PASS | 43 |
+| development · Fraud | F2, F3, F6 loss: don't pay or under-declare (D10) | PASS | not_pay:40, under_declare:39 |
+| development · Composition | Record families present | INFO | none:43150, L5:2196, L7:918, L8:735, L1:489, L4:440, F2:334, F6:274, L9:244, L6:235, F1:224, F3:199, F4:181, L3:154, L2:60 |
 | development · Composition | Suspicious share of used company-periods ~5% | PASS | 5.0% |
 | development · Composition | All required edge cases and fraud families present | PASS |  |
 | development · Composition | No held-out families F5/F7 outside test economies | PASS |  |
-| development · Composition | Credit notes present (needed for L4) | PASS | 449 rows |
-| development · Composition | Some companies share an attribute (needed for L6, F3) | PASS | 150 shared tokens |
-| development · Composition | Some claims fall in a later quarter (needed for L5) | PASS | 2246 invoices |
-| development · Realism (V2) | Benford first digit MAD < 0.015 (Nigrini) | PASS | 0.0035 |
-| development · Realism (V2) | Heavy-tailed network: max buyers per supplier >= 5x median | PASS | median 3, max 126 |
-| development · Realism (V2) | Seasonality: Q4 busier than Q3 | PASS | Q3 10832, Q4 15441 |
-| development · Realism (V2) | Honest companies registering during the window near the setting (24%) | PASS | 24.9% |
-| development · Realism (V2) | Some honest deregistrations (~2%) | PASS | 60 |
-| development · Realism (V2) | Some honest address changes (~10%) | PASS | 10.1% |
-| development · Realism (V2) | Companies that never trade | INFO | 34 of 3268 |
-| development · Realism (V2) | Company-periods with no invoices at all | INFO | 22% |
-| development · Realism (V2) | Honest invoices with net AED 9,000-9,999 (F2 baseline) | INFO | 4.8% |
-| development · Realism (V2) | Refund-position returns (B2B-only limitation, D15) | INFO | 49% |
+| development · Composition | Credit notes present (needed for L4) | PASS | 440 rows |
+| development · Composition | Some companies share an attribute (needed for L6, F3) | PASS | 157 shared tokens |
+| development · Composition | Some claims fall in a later quarter (needed for L5) | PASS | 2196 invoices |
+| development · Realism (V2) | Benford first digit MAD < 0.015 (Nigrini) | PASS | 0.0031 |
+| development · Realism (V2) | Heavy-tailed network: max buyers per supplier >= 5x median | PASS | median 3, max 135 |
+| development · Realism (V2) | Seasonality: Q4 busier than Q3 | PASS | Q3 11176, Q4 15664 |
+| development · Realism (V2) | Honest companies registering during the window near the setting (24%) | PASS | 25.1% |
+| development · Realism (V2) | Some honest deregistrations (~2%) | PASS | 120 |
+| development · Realism (V2) | Some honest address changes (~10%) | PASS | 9.5% |
+| development · Realism (V2) | Companies that never trade | INFO | 83 of 3232 |
+| development · Realism (V2) | Company-periods with no invoices at all | INFO | 25% |
+| development · Realism (V2) | Honest invoices with net AED 9,000-9,999 (F2 baseline) | INFO | 4.6% |
+| development · Realism (V2) | Refund-position returns (B2B-only limitation, D15) | INFO | 44% |
 | calibration_1 · Structure | business/companies: columns as documented | PASS |  |
 | calibration_1 · Structure | business/company_attributes: columns as documented | PASS |  |
 | calibration_1 · Structure | business/invoices: columns as documented | PASS |  |
@@ -383,8 +399,8 @@
 | calibration_1 · Structure | labels/company_period_labels: economy_id is 'calibration_1' on every row | PASS |  |
 | calibration_1 · Structure | labels/scenarios: economy_id is 'calibration_1' on every row | PASS |  |
 | calibration_1 · Structure | labels/scenario_members: economy_id is 'calibration_1' on every row | PASS |  |
-| calibration_1 · Size | 3,000 honest companies, plus fraud shells | PASS | 3000 = 3000 + 0 shells |
-| calibration_1 · Size | About 50,000 invoices (90-100% honest share of target) | PASS | 49,842 |
+| calibration_1 · Size | 3,000 honest companies, plus fraud shells | PASS | 3000 = 3000 + 0 shells (0 hijacked businesses not counted) |
+| calibration_1 · Size | About 50,000 invoices (90-100% honest share of target) | PASS | 49,737 |
 | calibration_1 · Integrity | No duplicate keys in companies | PASS |  |
 | calibration_1 · Integrity | No duplicate keys in invoices | PASS |  |
 | calibration_1 · Integrity | No duplicate keys in lines | PASS |  |
@@ -428,14 +444,14 @@
 | calibration_1 · Returns | Net position = output + adj - (input + adj) | PASS |  |
 | calibration_1 · Returns | Filing status agrees with dates | PASS |  |
 | calibration_1 · Returns | Not-filed returns have no amounts or date | PASS |  |
-| calibration_1 · Returns | Honest companies skip only nil returns (no trade that quarter) | PASS | 351 honest not filed |
-| calibration_1 · Behaviour | On time near 83% (FTA 2026) | PASS | 83.1% |
-| calibration_1 · Behaviour | Late filing near 15% (D12) | PASS | 15.3% |
+| calibration_1 · Returns | Honest companies skip only nil returns (no trade that quarter) | PASS | 517 honest not filed |
+| calibration_1 · Behaviour | On time near 83% (FTA 2026) | PASS | 82.8% |
+| calibration_1 · Behaviour | Late filing near 15% (D12) | PASS | 14.8% |
 | calibration_1 · Payments | One payment row per return | PASS |  |
 | calibration_1 · Payments | Amount due = positive net position, else 0 | PASS |  |
 | calibration_1 · Payments | Honest companies pay in full | PASS |  |
 | calibration_1 · Payments | Payment date present exactly when something was paid | PASS |  |
-| calibration_1 · Behaviour | Late payment near 2%, still paid in full (D12) | PASS | 1.9% |
+| calibration_1 · Behaviour | Late payment near 2%, still paid in full (D12) | PASS | 2.0% |
 | calibration_1 · Payments | No payment before the quarter ends | PASS |  |
 | calibration_1 · Trade logic | Honest supplier sells only its industry's categories | PASS |  |
 | calibration_1 · Trade logic | Honest buyer buys only its industry's categories | PASS |  |
@@ -446,7 +462,7 @@
 | calibration_1 · Labels | Every return row has a company-period label | PASS |  |
 | calibration_1 · Labels | No label information outside labels/ | PASS |  |
 | calibration_1 · Labels | Business folder holds no payment data (restricted/ only) | PASS |  |
-| calibration_1 · Leakage | Company ID number unrelated to registration date | PASS | rank corr +0.03 |
+| calibration_1 · Leakage | Company ID number unrelated to registration date | PASS | rank corr -0.01 |
 | calibration_1 · Leakage | Invoice IDs follow issue date only | PASS |  |
 | calibration_1 · Credit notes | Every credit note points to an invoice | PASS |  |
 | calibration_1 · Credit notes | Issued on or after its invoice, within P01-P08 | PASS |  |
@@ -460,18 +476,18 @@
 | calibration_1 · Edge cases | Every edge-case record is labelled normal | PASS |  |
 | calibration_1 · Edge cases | No edge-case scenario member is marked fraudulent | PASS |  |
 | calibration_1 · Edge cases | Edge-case scenario IDs in labels match the scenarios table | PASS |  |
-| calibration_1 · Edge cases | Instances per family | INFO | L1:79, L2:60, L3:78, L4:482, L5:2410, L6:80, L8:60, L9:653 |
-| calibration_1 · Edge cases | Company-periods touched in P05-P08 | INFO | L1:79, L2:60, L3:155, L4:505, L5:1990, L6:944, L8:394, L9:738 |
+| calibration_1 · Edge cases | Instances per family | INFO | L1:78, L2:60, L3:78, L4:475, L5:2370, L6:80, L7:60, L8:60, L9:649 |
+| calibration_1 · Edge cases | Company-periods touched in P05-P08 | INFO | L1:78, L2:50, L3:152, L4:492, L5:1922, L6:964, L7:71, L8:413, L9:702 |
 | calibration_1 · Edge cases | L1 spikes repeat in the same quarter each year | PASS |  |
 | calibration_1 · Edge cases | L1 extra purchases come from suppliers the buyer already buys from | PASS |  |
-| calibration_1 · Edge cases | L1 spike-quarter input VAT >= 1.5x the buyer's typical quarter | PASS | median 2.8x, min 1.9x |
+| calibration_1 · Edge cases | L1 spike-quarter input VAT >= 1.5x the buyer's typical quarter | PASS | median 2.7x, min 2.0x |
 | calibration_1 · Edge cases | L2 supplier registered during the window | PASS |  |
 | calibration_1 · Edge cases | L2 order is the new supplier's first sale | PASS |  |
 | calibration_1 · Edge cases | L2 order at least 2x the category median | PASS | 97% of orders |
-| calibration_1 · Edge cases | L2 suppliers that also buy inputs (unlike a shell) | INFO | 93% |
+| calibration_1 · Edge cases | L2 suppliers that also buy inputs (unlike a shell) | INFO | 83% |
 | calibration_1 · Edge cases | L3 repeats yearly with the same supplier | PASS |  |
 | calibration_1 · Edge cases | L3 purchase at least 4x the buyer's median | PASS | 100% |
-| calibration_1 · Edge cases | L5 claimed 1 or 2 quarters later (D13) | PASS | 1: 2196, 2: 214 |
+| calibration_1 · Edge cases | L5 claimed 1 or 2 quarters later (D13) | PASS | 1: 2184, 2: 186 |
 | calibration_1 · Edge cases | L5 mostly one quarter (>= 80%) | PASS |  |
 | calibration_1 · Edge cases | L5 invoices issued in the last 3 weeks of a quarter | PASS |  |
 | calibration_1 · Edge cases | Only L5 invoices are claimed in a later quarter | PASS |  |
@@ -479,33 +495,38 @@
 | calibration_1 · Edge cases | L6 members registered before P01 | PASS |  |
 | calibration_1 · Edge cases | L6 invoices are trade within one group | PASS |  |
 | calibration_1 · Edge cases | Only L6 groups and F3 shells share attributes (no accidental sharing) | PASS | 0 others |
-| calibration_1 · L9 return errors | Instances | INFO | 653 errors, 3.0% of honest company-periods |
-| calibration_1 · L9 return errors | Honest returns differ from invoices only in L9 company-periods | PASS | 1306 differ, 0 outside L9 |
+| calibration_1 · L9 return errors | Instances | INFO | 649 errors, 3.0% of honest company-periods |
+| calibration_1 · L9 return errors | Honest returns differ from invoices only in L9 company-periods | PASS | 1298 differ, 0 outside L9 |
 | calibration_1 · L9 return errors | Each error is undone exactly by the next quarter's adjustment | PASS |  |
 | calibration_1 · L9 return errors | Each error is at most AED 10,000 of tax (no voluntary disclosure needed) | PASS |  |
 | calibration_1 · L9 return errors | Each error affects one box only | PASS |  |
 | calibration_1 · L9 return errors | L9 filers are never fraud scheme members | PASS |  |
-| calibration_1 · L9 return errors | L9 records are labelled normal | PASS | 264 forgotten invoices |
-| calibration_1 · L9 return errors | Error types | INFO | typo_input:271, omitted_purchase:137, omitted_sale:127, typo_output:118 |
+| calibration_1 · L9 return errors | L9 records are labelled normal | PASS | 247 forgotten invoices |
+| calibration_1 · L9 return errors | Error types | INFO | typo_input:274, omitted_sale:129, typo_output:128, omitted_purchase:118 |
+| calibration_1 · L7 short-lived | Instances | INFO | 60 suppliers, lifetime 90-270 days |
+| calibration_1 · L7 short-lived | Registered during the window and deregistered within 90-270 days | PASS |  |
+| calibration_1 · L7 short-lived | Their sales are labelled normal, L7 (or another honest edge case such as an L1 spike order) | PASS | 667 invoices |
+| calibration_1 · L7 short-lived | They pay their VAT in full | PASS |  |
+| calibration_1 · L7 short-lived | Mostly one anchor customer | INFO | median top-customer share 95% |
 | calibration_1 · Fraud | No fraud schemes, shells or suspicious rows in calibration | PASS |  |
-| calibration_1 · Composition | Record families present | INFO | none:45560, L5:2410, L8:711, L4:482, L1:465, L9:264, L6:216, L3:156, L2:60 |
+| calibration_1 · Composition | Record families present | INFO | none:44872, L5:2370, L8:718, L7:659, L4:475, L1:456, L9:247, L6:199, L3:156, L2:60 |
 | calibration_1 · Composition | Suspicious share of used company-periods ~0% | PASS | 0.0% |
 | calibration_1 · Composition | All required edge cases and fraud families present | PASS |  |
 | calibration_1 · Composition | Calibration has no fraud | PASS |  |
 | calibration_1 · Composition | No held-out families F5/F7 outside test economies | PASS |  |
-| calibration_1 · Composition | Credit notes present (needed for L4) | PASS | 482 rows |
-| calibration_1 · Composition | Some companies share an attribute (needed for L6, F3) | PASS | 115 shared tokens |
-| calibration_1 · Composition | Some claims fall in a later quarter (needed for L5) | PASS | 2410 invoices |
-| calibration_1 · Realism (V2) | Benford first digit MAD < 0.015 (Nigrini) | PASS | 0.0028 |
-| calibration_1 · Realism (V2) | Heavy-tailed network: max buyers per supplier >= 5x median | PASS | median 4, max 186 |
-| calibration_1 · Realism (V2) | Seasonality: Q4 busier than Q3 | PASS | Q3 10998, Q4 16094 |
+| calibration_1 · Composition | Credit notes present (needed for L4) | PASS | 475 rows |
+| calibration_1 · Composition | Some companies share an attribute (needed for L6, F3) | PASS | 116 shared tokens |
+| calibration_1 · Composition | Some claims fall in a later quarter (needed for L5) | PASS | 2370 invoices |
+| calibration_1 · Realism (V2) | Benford first digit MAD < 0.015 (Nigrini) | PASS | 0.0027 |
+| calibration_1 · Realism (V2) | Heavy-tailed network: max buyers per supplier >= 5x median | PASS | median 3, max 149 |
+| calibration_1 · Realism (V2) | Seasonality: Q4 busier than Q3 | PASS | Q3 10976, Q4 15884 |
 | calibration_1 · Realism (V2) | Honest companies registering during the window near the setting (24%) | PASS | 23.5% |
-| calibration_1 · Realism (V2) | Some honest deregistrations (~2%) | PASS | 60 |
-| calibration_1 · Realism (V2) | Some honest address changes (~10%) | PASS | 9.3% |
-| calibration_1 · Realism (V2) | Companies that never trade | INFO | 42 of 3000 |
-| calibration_1 · Realism (V2) | Company-periods with no invoices at all | INFO | 18% |
-| calibration_1 · Realism (V2) | Honest invoices with net AED 9,000-9,999 (F2 baseline) | INFO | 4.0% |
-| calibration_1 · Realism (V2) | Refund-position returns (B2B-only limitation, D15) | INFO | 53% |
+| calibration_1 · Realism (V2) | Some honest deregistrations (~2%) | PASS | 120 |
+| calibration_1 · Realism (V2) | Some honest address changes (~10%) | PASS | 10.3% |
+| calibration_1 · Realism (V2) | Companies that never trade | INFO | 81 of 3000 |
+| calibration_1 · Realism (V2) | Company-periods with no invoices at all | INFO | 23% |
+| calibration_1 · Realism (V2) | Honest invoices with net AED 9,000-9,999 (F2 baseline) | INFO | 3.9% |
+| calibration_1 · Realism (V2) | Refund-position returns (B2B-only limitation, D15) | INFO | 45% |
 | calibration_2 · Structure | business/companies: columns as documented | PASS |  |
 | calibration_2 · Structure | business/company_attributes: columns as documented | PASS |  |
 | calibration_2 · Structure | business/invoices: columns as documented | PASS |  |
@@ -530,8 +551,8 @@
 | calibration_2 · Structure | labels/company_period_labels: economy_id is 'calibration_2' on every row | PASS |  |
 | calibration_2 · Structure | labels/scenarios: economy_id is 'calibration_2' on every row | PASS |  |
 | calibration_2 · Structure | labels/scenario_members: economy_id is 'calibration_2' on every row | PASS |  |
-| calibration_2 · Size | 3,000 honest companies, plus fraud shells | PASS | 3000 = 3000 + 0 shells |
-| calibration_2 · Size | About 50,000 invoices (90-100% honest share of target) | PASS | 49,444 |
+| calibration_2 · Size | 3,000 honest companies, plus fraud shells | PASS | 3000 = 3000 + 0 shells (0 hijacked businesses not counted) |
+| calibration_2 · Size | About 50,000 invoices (90-100% honest share of target) | PASS | 49,497 |
 | calibration_2 · Integrity | No duplicate keys in companies | PASS |  |
 | calibration_2 · Integrity | No duplicate keys in invoices | PASS |  |
 | calibration_2 · Integrity | No duplicate keys in lines | PASS |  |
@@ -576,14 +597,14 @@
 | calibration_2 · Returns | Net position = output + adj - (input + adj) | PASS |  |
 | calibration_2 · Returns | Filing status agrees with dates | PASS |  |
 | calibration_2 · Returns | Not-filed returns have no amounts or date | PASS |  |
-| calibration_2 · Returns | Honest companies skip only nil returns (no trade that quarter) | PASS | 375 honest not filed |
+| calibration_2 · Returns | Honest companies skip only nil returns (no trade that quarter) | PASS | 483 honest not filed |
 | calibration_2 · Behaviour | On time near 83% (FTA 2026) | PASS | 83.4% |
-| calibration_2 · Behaviour | Late filing near 15% (D12) | PASS | 14.9% |
+| calibration_2 · Behaviour | Late filing near 15% (D12) | PASS | 14.4% |
 | calibration_2 · Payments | One payment row per return | PASS |  |
 | calibration_2 · Payments | Amount due = positive net position, else 0 | PASS |  |
 | calibration_2 · Payments | Honest companies pay in full | PASS |  |
 | calibration_2 · Payments | Payment date present exactly when something was paid | PASS |  |
-| calibration_2 · Behaviour | Late payment near 2%, still paid in full (D12) | PASS | 2.0% |
+| calibration_2 · Behaviour | Late payment near 2%, still paid in full (D12) | PASS | 2.1% |
 | calibration_2 · Payments | No payment before the quarter ends | PASS |  |
 | calibration_2 · Trade logic | Honest supplier sells only its industry's categories | PASS |  |
 | calibration_2 · Trade logic | Honest buyer buys only its industry's categories | PASS |  |
@@ -594,7 +615,7 @@
 | calibration_2 · Labels | Every return row has a company-period label | PASS |  |
 | calibration_2 · Labels | No label information outside labels/ | PASS |  |
 | calibration_2 · Labels | Business folder holds no payment data (restricted/ only) | PASS |  |
-| calibration_2 · Leakage | Company ID number unrelated to registration date | PASS | rank corr -0.01 |
+| calibration_2 · Leakage | Company ID number unrelated to registration date | PASS | rank corr +0.01 |
 | calibration_2 · Leakage | Invoice IDs follow issue date only | PASS |  |
 | calibration_2 · Credit notes | Every credit note points to an invoice | PASS |  |
 | calibration_2 · Credit notes | Issued on or after its invoice, within P01-P08 | PASS |  |
@@ -608,18 +629,18 @@
 | calibration_2 · Edge cases | Every edge-case record is labelled normal | PASS |  |
 | calibration_2 · Edge cases | No edge-case scenario member is marked fraudulent | PASS |  |
 | calibration_2 · Edge cases | Edge-case scenario IDs in labels match the scenarios table | PASS |  |
-| calibration_2 · Edge cases | Instances per family | INFO | L1:78, L2:60, L3:78, L4:478, L5:2387, L6:80, L8:60, L9:649 |
-| calibration_2 · Edge cases | Company-periods touched in P05-P08 | INFO | L1:78, L2:56, L3:153, L4:474, L5:2021, L6:972, L8:400, L9:715 |
+| calibration_2 · Edge cases | Instances per family | INFO | L1:80, L2:60, L3:75, L4:470, L5:2344, L6:80, L7:60, L8:60, L9:645 |
+| calibration_2 · Edge cases | Company-periods touched in P05-P08 | INFO | L1:80, L2:48, L3:147, L4:512, L5:1900, L6:1008, L7:77, L8:426, L9:682 |
 | calibration_2 · Edge cases | L1 spikes repeat in the same quarter each year | PASS |  |
 | calibration_2 · Edge cases | L1 extra purchases come from suppliers the buyer already buys from | PASS |  |
-| calibration_2 · Edge cases | L1 spike-quarter input VAT >= 1.5x the buyer's typical quarter | PASS | median 2.8x, min 2.0x |
+| calibration_2 · Edge cases | L1 spike-quarter input VAT >= 1.5x the buyer's typical quarter | PASS | median 2.7x, min 1.9x |
 | calibration_2 · Edge cases | L2 supplier registered during the window | PASS |  |
 | calibration_2 · Edge cases | L2 order is the new supplier's first sale | PASS |  |
-| calibration_2 · Edge cases | L2 order at least 2x the category median | PASS | 97% of orders |
-| calibration_2 · Edge cases | L2 suppliers that also buy inputs (unlike a shell) | INFO | 98% |
+| calibration_2 · Edge cases | L2 order at least 2x the category median | PASS | 95% of orders |
+| calibration_2 · Edge cases | L2 suppliers that also buy inputs (unlike a shell) | INFO | 90% |
 | calibration_2 · Edge cases | L3 repeats yearly with the same supplier | PASS |  |
-| calibration_2 · Edge cases | L3 purchase at least 4x the buyer's median | PASS | 99% |
-| calibration_2 · Edge cases | L5 claimed 1 or 2 quarters later (D13) | PASS | 1: 2185, 2: 202 |
+| calibration_2 · Edge cases | L3 purchase at least 4x the buyer's median | PASS | 100% |
+| calibration_2 · Edge cases | L5 claimed 1 or 2 quarters later (D13) | PASS | 1: 2164, 2: 180 |
 | calibration_2 · Edge cases | L5 mostly one quarter (>= 80%) | PASS |  |
 | calibration_2 · Edge cases | L5 invoices issued in the last 3 weeks of a quarter | PASS |  |
 | calibration_2 · Edge cases | Only L5 invoices are claimed in a later quarter | PASS |  |
@@ -627,33 +648,38 @@
 | calibration_2 · Edge cases | L6 members registered before P01 | PASS |  |
 | calibration_2 · Edge cases | L6 invoices are trade within one group | PASS |  |
 | calibration_2 · Edge cases | Only L6 groups and F3 shells share attributes (no accidental sharing) | PASS | 0 others |
-| calibration_2 · L9 return errors | Instances | INFO | 649 errors, 3.0% of honest company-periods |
-| calibration_2 · L9 return errors | Honest returns differ from invoices only in L9 company-periods | PASS | 1298 differ, 0 outside L9 |
+| calibration_2 · L9 return errors | Instances | INFO | 645 errors, 3.0% of honest company-periods |
+| calibration_2 · L9 return errors | Honest returns differ from invoices only in L9 company-periods | PASS | 1290 differ, 0 outside L9 |
 | calibration_2 · L9 return errors | Each error is undone exactly by the next quarter's adjustment | PASS |  |
 | calibration_2 · L9 return errors | Each error is at most AED 10,000 of tax (no voluntary disclosure needed) | PASS |  |
 | calibration_2 · L9 return errors | Each error affects one box only | PASS |  |
 | calibration_2 · L9 return errors | L9 filers are never fraud scheme members | PASS |  |
-| calibration_2 · L9 return errors | L9 records are labelled normal | PASS | 277 forgotten invoices |
-| calibration_2 · L9 return errors | Error types | INFO | typo_input:267, omitted_purchase:150, omitted_sale:127, typo_output:105 |
+| calibration_2 · L9 return errors | L9 records are labelled normal | PASS | 237 forgotten invoices |
+| calibration_2 · L9 return errors | Error types | INFO | typo_input:250, typo_output:158, omitted_sale:127, omitted_purchase:110 |
+| calibration_2 · L7 short-lived | Instances | INFO | 60 suppliers, lifetime 92-270 days |
+| calibration_2 · L7 short-lived | Registered during the window and deregistered within 90-270 days | PASS |  |
+| calibration_2 · L7 short-lived | Their sales are labelled normal, L7 (or another honest edge case such as an L1 spike order) | PASS | 843 invoices |
+| calibration_2 · L7 short-lived | They pay their VAT in full | PASS |  |
+| calibration_2 · L7 short-lived | Mostly one anchor customer | INFO | median top-customer share 84% |
 | calibration_2 · Fraud | No fraud schemes, shells or suspicious rows in calibration | PASS |  |
-| calibration_2 · Composition | Record families present | INFO | none:45164, L5:2387, L8:714, L4:478, L1:472, L9:277, L6:214, L3:156, L2:60 |
+| calibration_2 · Composition | Record families present | INFO | none:44384, L5:2344, L7:834, L8:729, L1:488, L4:470, L6:271, L9:237, L3:150, L2:60 |
 | calibration_2 · Composition | Suspicious share of used company-periods ~0% | PASS | 0.0% |
 | calibration_2 · Composition | All required edge cases and fraud families present | PASS |  |
 | calibration_2 · Composition | Calibration has no fraud | PASS |  |
 | calibration_2 · Composition | No held-out families F5/F7 outside test economies | PASS |  |
-| calibration_2 · Composition | Credit notes present (needed for L4) | PASS | 478 rows |
-| calibration_2 · Composition | Some companies share an attribute (needed for L6, F3) | PASS | 117 shared tokens |
-| calibration_2 · Composition | Some claims fall in a later quarter (needed for L5) | PASS | 2387 invoices |
-| calibration_2 · Realism (V2) | Benford first digit MAD < 0.015 (Nigrini) | PASS | 0.0038 |
-| calibration_2 · Realism (V2) | Heavy-tailed network: max buyers per supplier >= 5x median | PASS | median 4, max 131 |
-| calibration_2 · Realism (V2) | Seasonality: Q4 busier than Q3 | PASS | Q3 10971, Q4 16215 |
+| calibration_2 · Composition | Credit notes present (needed for L4) | PASS | 470 rows |
+| calibration_2 · Composition | Some companies share an attribute (needed for L6, F3) | PASS | 114 shared tokens |
+| calibration_2 · Composition | Some claims fall in a later quarter (needed for L5) | PASS | 2344 invoices |
+| calibration_2 · Realism (V2) | Benford first digit MAD < 0.015 (Nigrini) | PASS | 0.0021 |
+| calibration_2 · Realism (V2) | Heavy-tailed network: max buyers per supplier >= 5x median | PASS | median 3, max 109 |
+| calibration_2 · Realism (V2) | Seasonality: Q4 busier than Q3 | PASS | Q3 10963, Q4 15868 |
 | calibration_2 · Realism (V2) | Honest companies registering during the window near the setting (24%) | PASS | 24.1% |
-| calibration_2 · Realism (V2) | Some honest deregistrations (~2%) | PASS | 60 |
-| calibration_2 · Realism (V2) | Some honest address changes (~10%) | PASS | 10.0% |
-| calibration_2 · Realism (V2) | Companies that never trade | INFO | 42 of 3000 |
-| calibration_2 · Realism (V2) | Company-periods with no invoices at all | INFO | 18% |
-| calibration_2 · Realism (V2) | Honest invoices with net AED 9,000-9,999 (F2 baseline) | INFO | 4.0% |
-| calibration_2 · Realism (V2) | Refund-position returns (B2B-only limitation, D15) | INFO | 52% |
+| calibration_2 · Realism (V2) | Some honest deregistrations (~2%) | PASS | 120 |
+| calibration_2 · Realism (V2) | Some honest address changes (~10%) | PASS | 9.5% |
+| calibration_2 · Realism (V2) | Companies that never trade | INFO | 107 of 3000 |
+| calibration_2 · Realism (V2) | Company-periods with no invoices at all | INFO | 24% |
+| calibration_2 · Realism (V2) | Honest invoices with net AED 9,000-9,999 (F2 baseline) | INFO | 3.9% |
+| calibration_2 · Realism (V2) | Refund-position returns (B2B-only limitation, D15) | INFO | 44% |
 | attack · Structure | business/companies: columns as documented | PASS |  |
 | attack · Structure | business/company_attributes: columns as documented | PASS |  |
 | attack · Structure | business/invoices: columns as documented | PASS |  |
@@ -678,8 +704,8 @@
 | attack · Structure | labels/company_period_labels: economy_id is 'attack' on every row | PASS |  |
 | attack · Structure | labels/scenarios: economy_id is 'attack' on every row | PASS |  |
 | attack · Structure | labels/scenario_members: economy_id is 'attack' on every row | PASS |  |
-| attack · Size | 3,000 honest companies, plus fraud shells | PASS | 3000 = 3000 + 0 shells |
-| attack · Size | About 50,000 invoices (90-100% honest share of target) | PASS | 49,398 |
+| attack · Size | 3,000 honest companies, plus fraud shells | PASS | 3000 = 3000 + 0 shells (0 hijacked businesses not counted) |
+| attack · Size | About 50,000 invoices (90-100% honest share of target) | PASS | 49,668 |
 | attack · Integrity | No duplicate keys in companies | PASS |  |
 | attack · Integrity | No duplicate keys in invoices | PASS |  |
 | attack · Integrity | No duplicate keys in lines | PASS |  |
@@ -725,14 +751,14 @@
 | attack · Returns | Net position = output + adj - (input + adj) | PASS |  |
 | attack · Returns | Filing status agrees with dates | PASS |  |
 | attack · Returns | Not-filed returns have no amounts or date | PASS |  |
-| attack · Returns | Honest companies skip only nil returns (no trade that quarter) | PASS | 401 honest not filed |
-| attack · Behaviour | On time near 83% (FTA 2026) | PASS | 84.1% |
-| attack · Behaviour | Late filing near 15% (D12) | PASS | 14.1% |
+| attack · Returns | Honest companies skip only nil returns (no trade that quarter) | PASS | 513 honest not filed |
+| attack · Behaviour | On time near 83% (FTA 2026) | PASS | 83.0% |
+| attack · Behaviour | Late filing near 15% (D12) | PASS | 14.7% |
 | attack · Payments | One payment row per return | PASS |  |
 | attack · Payments | Amount due = positive net position, else 0 | PASS |  |
 | attack · Payments | Honest companies pay in full | PASS |  |
 | attack · Payments | Payment date present exactly when something was paid | PASS |  |
-| attack · Behaviour | Late payment near 2%, still paid in full (D12) | PASS | 2.5% |
+| attack · Behaviour | Late payment near 2%, still paid in full (D12) | PASS | 2.2% |
 | attack · Payments | No payment before the quarter ends | PASS |  |
 | attack · Trade logic | Honest supplier sells only its industry's categories | PASS |  |
 | attack · Trade logic | Honest buyer buys only its industry's categories | PASS |  |
@@ -743,7 +769,7 @@
 | attack · Labels | Every return row has a company-period label | PASS |  |
 | attack · Labels | No label information outside labels/ | PASS |  |
 | attack · Labels | Business folder holds no payment data (restricted/ only) | PASS |  |
-| attack · Leakage | Company ID number unrelated to registration date | PASS | rank corr -0.00 |
+| attack · Leakage | Company ID number unrelated to registration date | PASS | rank corr +0.01 |
 | attack · Leakage | Invoice IDs follow issue date only | PASS |  |
 | attack · Credit notes | Every credit note points to an invoice | PASS |  |
 | attack · Credit notes | Issued on or after its invoice, within P01-P08 | PASS |  |
@@ -757,18 +783,18 @@
 | attack · Edge cases | Every edge-case record is labelled normal | PASS |  |
 | attack · Edge cases | No edge-case scenario member is marked fraudulent | PASS |  |
 | attack · Edge cases | Edge-case scenario IDs in labels match the scenarios table | PASS |  |
-| attack · Edge cases | Instances per family | INFO | L1:78, L2:60, L3:79, L4:478, L5:2391, L6:80, L8:60, L9:647 |
-| attack · Edge cases | Company-periods touched in P05-P08 | INFO | L1:78, L2:58, L3:157, L4:561, L5:2094, L6:956, L8:400, L9:711 |
+| attack · Edge cases | Instances per family | INFO | L1:78, L2:60, L3:76, L4:471, L5:2351, L6:80, L7:60, L8:60, L9:643 |
+| attack · Edge cases | Company-periods touched in P05-P08 | INFO | L1:78, L2:68, L3:148, L4:478, L5:1908, L6:936, L7:72, L8:413, L9:762 |
 | attack · Edge cases | L1 spikes repeat in the same quarter each year | PASS |  |
 | attack · Edge cases | L1 extra purchases come from suppliers the buyer already buys from | PASS |  |
-| attack · Edge cases | L1 spike-quarter input VAT >= 1.5x the buyer's typical quarter | PASS | median 2.7x, min 2.0x |
+| attack · Edge cases | L1 spike-quarter input VAT >= 1.5x the buyer's typical quarter | PASS | median 2.6x, min 1.9x |
 | attack · Edge cases | L2 supplier registered during the window | PASS |  |
 | attack · Edge cases | L2 order is the new supplier's first sale | PASS |  |
-| attack · Edge cases | L2 order at least 2x the category median | PASS | 92% of orders |
-| attack · Edge cases | L2 suppliers that also buy inputs (unlike a shell) | INFO | 97% |
+| attack · Edge cases | L2 order at least 2x the category median | PASS | 95% of orders |
+| attack · Edge cases | L2 suppliers that also buy inputs (unlike a shell) | INFO | 75% |
 | attack · Edge cases | L3 repeats yearly with the same supplier | PASS |  |
-| attack · Edge cases | L3 purchase at least 4x the buyer's median | PASS | 100% |
-| attack · Edge cases | L5 claimed 1 or 2 quarters later (D13) | PASS | 1: 2170, 2: 221 |
+| attack · Edge cases | L3 purchase at least 4x the buyer's median | PASS | 99% |
+| attack · Edge cases | L5 claimed 1 or 2 quarters later (D13) | PASS | 1: 2132, 2: 219 |
 | attack · Edge cases | L5 mostly one quarter (>= 80%) | PASS |  |
 | attack · Edge cases | L5 invoices issued in the last 3 weeks of a quarter | PASS |  |
 | attack · Edge cases | Only L5 invoices are claimed in a later quarter | PASS |  |
@@ -776,33 +802,38 @@
 | attack · Edge cases | L6 members registered before P01 | PASS |  |
 | attack · Edge cases | L6 invoices are trade within one group | PASS |  |
 | attack · Edge cases | Only L6 groups and F3 shells share attributes (no accidental sharing) | PASS | 0 others |
-| attack · L9 return errors | Instances | INFO | 647 errors, 3.0% of honest company-periods |
-| attack · L9 return errors | Honest returns differ from invoices only in L9 company-periods | PASS | 1294 differ, 0 outside L9 |
+| attack · L9 return errors | Instances | INFO | 643 errors, 3.0% of honest company-periods |
+| attack · L9 return errors | Honest returns differ from invoices only in L9 company-periods | PASS | 1286 differ, 0 outside L9 |
 | attack · L9 return errors | Each error is undone exactly by the next quarter's adjustment | PASS |  |
 | attack · L9 return errors | Each error is at most AED 10,000 of tax (no voluntary disclosure needed) | PASS |  |
 | attack · L9 return errors | Each error affects one box only | PASS |  |
 | attack · L9 return errors | L9 filers are never fraud scheme members | PASS |  |
-| attack · L9 return errors | L9 records are labelled normal | PASS | 270 forgotten invoices |
-| attack · L9 return errors | Error types | INFO | typo_input:250, omitted_purchase:145, omitted_sale:127, typo_output:125 |
+| attack · L9 return errors | L9 records are labelled normal | PASS | 246 forgotten invoices |
+| attack · L9 return errors | Error types | INFO | typo_input:258, typo_output:136, omitted_sale:132, omitted_purchase:117 |
+| attack · L7 short-lived | Instances | INFO | 60 suppliers, lifetime 90-264 days |
+| attack · L7 short-lived | Registered during the window and deregistered within 90-270 days | PASS |  |
+| attack · L7 short-lived | Their sales are labelled normal, L7 (or another honest edge case such as an L1 spike order) | PASS | 996 invoices |
+| attack · L7 short-lived | They pay their VAT in full | PASS |  |
+| attack · L7 short-lived | Mostly one anchor customer | INFO | median top-customer share 93% |
 | attack · Fraud | No fraud schemes, shells or suspicious rows in calibration | PASS |  |
-| attack · Composition | Record families present | INFO | none:45177, L5:2391, L8:667, L4:478, L1:453, L9:270, L6:222, L3:158, L2:60 |
+| attack · Composition | Record families present | INFO | none:44468, L5:2351, L7:995, L8:715, L4:471, L1:463, L9:246, L6:218, L3:152, L2:60 |
 | attack · Composition | Suspicious share of used company-periods ~0% | PASS | 0.0% |
 | attack · Composition | All required edge cases and fraud families present | PASS |  |
 | attack · Composition | Calibration has no fraud | PASS |  |
 | attack · Composition | No held-out families F5/F7 outside test economies | PASS |  |
-| attack · Composition | Credit notes present (needed for L4) | PASS | 478 rows |
-| attack · Composition | Some companies share an attribute (needed for L6, F3) | PASS | 111 shared tokens |
-| attack · Composition | Some claims fall in a later quarter (needed for L5) | PASS | 2391 invoices |
+| attack · Composition | Credit notes present (needed for L4) | PASS | 471 rows |
+| attack · Composition | Some companies share an attribute (needed for L6, F3) | PASS | 109 shared tokens |
+| attack · Composition | Some claims fall in a later quarter (needed for L5) | PASS | 2351 invoices |
 | attack · Realism (V2) | Benford first digit MAD < 0.015 (Nigrini) | PASS | 0.0028 |
-| attack · Realism (V2) | Heavy-tailed network: max buyers per supplier >= 5x median | PASS | median 4, max 161 |
-| attack · Realism (V2) | Seasonality: Q4 busier than Q3 | PASS | Q3 10733, Q4 16123 |
+| attack · Realism (V2) | Heavy-tailed network: max buyers per supplier >= 5x median | PASS | median 3, max 154 |
+| attack · Realism (V2) | Seasonality: Q4 busier than Q3 | PASS | Q3 10992, Q4 15969 |
 | attack · Realism (V2) | Honest companies registering during the window near the setting (24%) | PASS | 24.9% |
-| attack · Realism (V2) | Some honest deregistrations (~2%) | PASS | 60 |
-| attack · Realism (V2) | Some honest address changes (~10%) | PASS | 9.8% |
-| attack · Realism (V2) | Companies that never trade | INFO | 34 of 3000 |
-| attack · Realism (V2) | Company-periods with no invoices at all | INFO | 19% |
+| attack · Realism (V2) | Some honest deregistrations (~2%) | PASS | 120 |
+| attack · Realism (V2) | Some honest address changes (~10%) | PASS | 9.1% |
+| attack · Realism (V2) | Companies that never trade | INFO | 96 of 3000 |
+| attack · Realism (V2) | Company-periods with no invoices at all | INFO | 24% |
 | attack · Realism (V2) | Honest invoices with net AED 9,000-9,999 (F2 baseline) | INFO | 4.0% |
-| attack · Realism (V2) | Refund-position returns (B2B-only limitation, D15) | INFO | 52% |
+| attack · Realism (V2) | Refund-position returns (B2B-only limitation, D15) | INFO | 45% |
 | all · Separation | Economies differ from each other | PASS |  |
 
-**802 checks: 742 pass, 0 fail.**
+**833 checks: 761 pass, 0 fail.**

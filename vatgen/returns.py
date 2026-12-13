@@ -2,7 +2,7 @@
 
 Honest companies declare exactly what their invoices show. Scenario modules
 change behaviour through state.return_overrides and state.payment_overrides:
-  return_overrides[(company, q)]:  declared_output_fraction (0..1),
+  return_overrides[(company, q)]:  declared_output_fraction (0..1), omitted_output_fils (0.6.0),
                                    filing_status ("late" or "not_filed")
   payment_overrides[(company, q)]: paid_fraction (0..1)
 
@@ -174,6 +174,7 @@ def build_returns(state) -> tuple[list[dict], list[dict]]:
             else:
                 filing_date = max(q1 + timedelta(days=1), due - timedelta(days=int(rng.integers(0, 21))))
             declared_out = round(output[(k, q)] * ov.get("declared_output_fraction", 1.0))
+            declared_out -= ov.get("omitted_output_fils", 0)      # 0.6.0: hijacked registration
             declared_in = inputs[(k, q)]
             if (k, q) in errors:
                 box, d = errors[(k, q)]

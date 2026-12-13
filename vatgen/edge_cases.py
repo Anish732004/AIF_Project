@@ -390,9 +390,44 @@ def add_l8_related_two_way_trade(state) -> None:
         made += 1
 
 
+def add_l7_short_lived_suppliers(state) -> None:
+    """0.6.0 L7: honest short-lived suppliers (chosen in market.py, anchor customer in
+    trade.py). They register, trade one to three quarters, file and pay in full, and
+    deregister. Counterpart of fraud that registers, trades briefly and vanishes."""
+    cfg = state.cfg
+    for c in state.companies:
+        if not c.get("l7") or c["key"] in state.reserved:
+            continue
+        quarters = sorted({inv["supplier_quarter"] for inv in state.invoices if inv["supplier"] == c["key"]})
+        if not quarters:
+            # Too short-lived to draw any trade by chance: a few orders from its anchor customer.
+            anchor = [r for r in state.relationships if r["supplier"] == c["key"] and r.get("anchor")]
+            if not anchor:
+                continue
+            b, cat = anchor[0]["buyer"], anchor[0]["category"]
+            s0, s1 = active_window(state, c["key"])
+            b0, b1 = active_window(state, b)
+            lo, hi = max(s0 + timedelta(days=14), b0), min(s1, b1)
+            if lo >= hi:
+                continue
+            for _ in range(int(state.rng.integers(2, 6))):
+                state.add_invoice(c["key"], b, random_date(state.rng, lo, hi), make_lines(state, b, cat))
+            quarters = sorted({inv["supplier_quarter"] for inv in state.invoices if inv["supplier"] == c["key"]})
+        sid = _scenario(state, "L7", [(c["key"], "short_lived_supplier")],
+                        {"registered": c["registration_date"].isoformat(),
+                         "deregistered": c["deregistration_date"].isoformat(), "quarters_trading": quarters})
+        state.reserved.add(c["key"])
+        for inv in state.invoices:
+            if inv["supplier"] == c["key"] and inv["key"] not in state.invoice_labels:
+                state.invoice_labels[inv["key"]] = _label("L7", sid)
+        for q in quarters:
+            state.edge_marks.append({"company": c["key"], "quarter": q, "family": "L7"})
+
+
 def apply_edge_cases(state) -> None:
     # Order matters: invoices added by L1-L3, L6 and L8 are labelled, so L4 and L5
     # only pick from plain honest invoices.
+    add_l7_short_lived_suppliers(state)
     add_l6_group_companies(state)
     add_l8_related_two_way_trade(state)
     add_l1_seasonal_spikes(state)

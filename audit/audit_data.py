@@ -9,6 +9,7 @@ description v0.2.
 """
 from __future__ import annotations
 
+import json
 import sys
 from datetime import date, timedelta
 from pathlib import Path
@@ -26,7 +27,10 @@ START_YEAR, DUE_DAYS, VAT_PCT = 2027, 28, 5
 # The audit still re-derives every rule itself; only the size targets and the new-company
 # share come from the manifest.
 N_COMPANIES, TARGET_INVOICES = 300, 5000      # defaults if a manifest has no config
-SHELL_ROLES = {"shell_supplier", "missing_trader"}
+SHELL_ROLES = {"shell_supplier", "missing_trader", "hijacked_supplier"}
+# 0.6.0: a "hijacked" supplier is a real honest business whose registration a scheme uses.
+# It counts among the honest companies and keeps its own honest trade.
+HIJACKED_ROLE = "hijacked_supplier"
 EXPECTED_TABLES = {
     "business/companies": ["economy_id", "company_id", "emirate", "industry", "size_band",
                            "registration_date", "status", "deregistration_date"],
@@ -121,8 +125,10 @@ def audit_economy(root: Path, eid: str, role: str, A: Audit, tokens_seen: dict):
     # ---- Size and keys
     mem0 = t["labels/scenario_members"]
     shells = set(mem0[mem0.role.isin(SHELL_ROLES)].company_id)
-    a("Size", f"{n_companies:,} honest companies, plus fraud shells", len(comp) - len(shells) == n_companies,
-      f"{len(comp)} = {len(comp) - len(shells)} + {len(shells)} shells")
+    hijacked = set(mem0[mem0.role == HIJACKED_ROLE].company_id)
+    made = shells - hijacked
+    a("Size", f"{n_companies:,} honest companies, plus fraud shells", len(comp) - len(made) == n_companies,
+      f"{len(comp)} = {len(comp) - len(made)} + {len(made)} shells ({len(hijacked)} hijacked businesses not counted)")
     a("Size", f"About {target_invoices:,} invoices (90-100% honest share of target)",
       0.85 * target_invoices <= len(inv) <= 1.05 * target_invoices, f"{len(inv):,}")
     for name, df, key in [("companies", comp, ["company_id"]), ("invoices", inv, ["invoice_id"]),
@@ -281,6 +287,7 @@ def audit_economy(root: Path, eid: str, role: str, A: Audit, tokens_seen: dict):
 
     audit_credit_notes_and_edge_cases(t, eid, A, honest)
     audit_l9_return_errors(t, A)
+    audit_l7_short_lived(t, A)
     audit_fraud(t, eid, role, A, shells)
 
     # ---- Composition (what exists vs what is planned)
@@ -291,7 +298,7 @@ def audit_economy(root: Path, eid: str, role: str, A: Audit, tokens_seen: dict):
     want = 0.0 if role in HONEST_ROLES else 0.05
     a("Composition", f"Suspicious share of used company-periods ~{want:.0%}",
       "PASS" if abs(share - want) <= 0.015 else "FAIL", f"{share:.1%}")
-    needed = {f"L{k}" for k in range(1, 7)} | {"L8"} | ({"F1", "F2", "F3", "F4", "F6"} if role not in HONEST_ROLES else set())
+    needed = {f"L{k}" for k in range(1, 9)} | ({"F1", "F2", "F3", "F4", "F6"} if role not in HONEST_ROLES else set())
     a("Composition", "All required edge cases and fraud families present",
       needed <= set(fams), "missing " + ", ".join(sorted(needed - set(fams))) if not needed <= set(fams) else "")
     if role in HONEST_ROLES:
@@ -387,11 +394,11 @@ def audit_credit_notes_and_edge_cases(t, eid, A, honest_cps):
     a("Edge cases", "Edge-case scenario IDs in labels match the scenarios table",
       set(edge.scenario_id) <= set(sc.scenario_id))
     counts = sc.family.value_counts().to_dict()
-    a("Edge cases", "Instances per family", "INFO", ", ".join(f"{k}:{counts.get(k, 0)}" for k in ["L1", "L2", "L3", "L4", "L5", "L6", "L8", "L9"]))
+    a("Edge cases", "Instances per family", "INFO", ", ".join(f"{k}:{counts.get(k, 0)}" for k in ["L1", "L2", "L3", "L4", "L5", "L6", "L7", "L8", "L9"]))
     fam = cpl.families.str.split(",").explode()
     used = cpl.period.map(pnum).reindex(fam.index) > HISTORY
     a("Edge cases", "Company-periods touched in P05-P08", "INFO",
-      ", ".join(f"{f}:{int(((fam == f) & used).sum())}" for f in ["L1", "L2", "L3", "L4", "L5", "L6", "L8", "L9"]))
+      ", ".join(f"{f}:{int(((fam == f) & used).sum())}" for f in ["L1", "L2", "L3", "L4", "L5", "L6", "L7", "L8", "L9"]))
     buyer_med = inv[inv.family == "none"].groupby("buyer_id").net_amount.median()
 
     # L1: input-VAT spike in the same quarter each year, from suppliers the buyer already used
@@ -464,6 +471,28 @@ def audit_credit_notes_and_edge_cases(t, eid, A, honest_cps):
     f3m = set(mem[mem.scenario_id.isin(sc[sc.family == "F3"].scenario_id)].company_id)
     outside = set(att[att.attribute_token.isin(tok_share[tok_share > 1].index)].company_id) - set(l6.company_id) - f3m
     a("Edge cases", "Only L6 groups and F3 shells share attributes (no accidental sharing)", not outside, f"{len(outside)} others")
+
+
+def audit_l7_short_lived(t, A):
+    """L7 (generator 0.6.0): honest short-lived suppliers. Re-derived from the tables."""
+    a = lambda *x: A.add(*x)
+    comp, inv, pay = t["business/companies"], t["business/invoices"], t["restricted/vat_payments"]
+    sc, mem, rec = t["labels/scenarios"], t["labels/scenario_members"], t["labels/record_labels"]
+    ids = set(mem[mem.scenario_id.isin(sc[sc.family == "L7"].scenario_id)].company_id)
+    c = comp.set_index("company_id").loc[sorted(ids)]
+    reg, der = pd.to_datetime(c.registration_date), pd.to_datetime(c.deregistration_date)
+    life = (der - reg).dt.days
+    a("L7 short-lived", "Instances", "INFO", f"{len(ids)} suppliers, lifetime {life.min()}-{life.max()} days")
+    a("L7 short-lived", "Registered during the window and deregistered within 90-270 days",
+      bool((reg.dt.date >= q_start(1)).all() and life.between(90, 270).all()))
+    s = inv[inv.supplier_id.isin(ids)]
+    a("L7 short-lived", "Their sales are labelled normal, L7 (or another honest edge case such as an L1 spike order)",
+      bool(s.invoice_id.map(rec.set_index("record_id").scenario_family).str.match(r"^L\d$").all()
+           and (s.invoice_id.map(rec.set_index("record_id").risk) == "normal").all()), f"{len(s)} invoices")
+    p = pay[pay.company_id.isin(ids)]
+    a("L7 short-lived", "They pay their VAT in full", bool((p.amount_paid.fillna(0) >= p.amount_due.fillna(0) - 0.005).all()))
+    top = s.groupby(["supplier_id", "buyer_id"]).net_amount.sum().groupby(level=0).apply(lambda x: x.max() / x.sum())
+    a("L7 short-lived", "Mostly one anchor customer", "INFO", f"median top-customer share {top.median():.0%}")
 
 
 def audit_l9_return_errors(t, A):
@@ -551,13 +580,14 @@ def audit_fraud(t, eid, role, A, shells):
       all(set(g.supplier_id) <= set(fm[(fm.scenario_id == sid) & fm.role.isin(SHELL_ROLES)].company_id)
           and set(g.buyer_id) == set(fm[(fm.scenario_id == sid) & (fm.role == "buyer")].company_id)
           for sid, g in fi.groupby("sid")))
-    other = inv[inv.supplier_id.isin(shells) & ~inv.family.str.startswith("F")]
+    hij = set(fm[fm.role == HIJACKED_ROLE].company_id)
+    other = inv[inv.supplier_id.isin(shells - hij) & ~inv.family.str.startswith("F")]
     a("Fraud", "Shells' other sales are only labelled cover sales", bool((other.invoice_id.map(r.produced_by) == "shell_cover_sale").all()))
     cov = inv[inv.invoice_id.map(r.produced_by) == "shell_cover_sale"]
     cov_f = set(fm[fm.company_id.isin(cov.supplier_id)].scenario_id.map(fsc.set_index("scenario_id").family))
     a("Fraud", "Cover sales only in F1, F2, F6; their buyers are not fraud members", cov_f <= {"F1", "F2", "F6"}
       and not set(cov.buyer_id) & set(fm.company_id), f"{len(cov)} cover invoices")
-    sp = inv[inv.buyer_id.isin(shells)]
+    sp = inv[inv.buyer_id.isin(shells - hij)]
     a("Fraud", "Shells' purchases are labelled normal shell_purchase, from non-members",
       bool((sp.invoice_id.map(r.produced_by) == "shell_purchase").all() and not set(sp.supplier_id) & set(fm.company_id)),
       f"{sp.buyer_id.nunique()} of {len(shells)} shells buy something")
@@ -573,6 +603,11 @@ def audit_fraud(t, eid, role, A, shells):
       bool(li.apply(lambda x: x.goods_category in SELLS[c.industry[x.supplier_id]] and x.goods_category in BUYS[c.industry[x.buyer_id]], axis=1).all()))
     aged = np.mean([c.registration_date[s] < q_start(1) for s in shells]) if shells else 0
     a("Fraud", "Shells registered before P01 (old dormant registrations)", "INFO", f"{aged:.0%} of {len(shells)}")
+    prof = fsc.parameters.map(lambda x: json.loads(x)).map(lambda d: d.get("shell_profiles") or ([d["shell_profile"]] if "shell_profile" in d else []))
+    a("Fraud", "Shell profiles (0.6.0)", "INFO", ", ".join(f"{k}:{v}" for k, v in pd.Series([p for l in prof for p in l]).value_counts().items()))
+    a("Fraud", "Hijacked suppliers are established honest businesses with honest sales in P01-P04",
+      all(((inv.supplier_id == h) & (inv.family == "none") & (inv.supplier_period.map(pnum) <= HISTORY)).sum() >= 3 for h in hij),
+      f"{len(hij)} hijacked")
 
     # ---- Labels: suspicious company-periods are exactly the fraudulent members' fraud quarters (D3)
     exp = set()
@@ -595,14 +630,26 @@ def audit_fraud(t, eid, role, A, shells):
     losses, ok_loss = {}, True
     for sid, g in fi.groupby("sid"):
         claimed = g.vat_amount.sum()
-        paid = sum(float(pay_i.amount_paid.get((s, p), 0) or 0) for s, p in set(zip(g.supplier_id, g.supplier_period)))
+        # A hijacked business's payment covers only its own trade (checked below), not the scheme's VAT
+        paid = sum(float(pay_i.amount_paid.get((s, p), 0) or 0) for s, p in set(zip(g.supplier_id, g.supplier_period))
+                   if s not in hij)
         losses[sid] = claimed - paid
         ok_loss &= claimed - paid > 0.01 * claimed
     a("Fraud", "Every scheme loses VAT: buyer's claimed input VAT > shells' VAT paid", ok_loss,
       f"total lost AED {sum(losses.values()):,.0f} over {len(losses)} schemes")
 
+    # ---- Hijacked registrations (0.6.0): the owner's return leaves out exactly the scheme's sales
+    fh = fi[fi.supplier_id.isin(hij)]
+    allout = inv.groupby(["supplier_id", "supplier_period"]).vat_amount.sum()
+    fout = fh.groupby(["supplier_id", "supplier_period"]).vat_amount.sum()
+    ok_h = all(rr.filing_status.get(k) != "not_filed" and abs(rr.output_vat.get(k, -1) - (allout[k] - fout[k])) < 0.005
+               and abs(float(pay_i.amount_paid.get(k, 0) or 0) - float(pay_i.amount_due.get(k, 0) or 0)) < 0.005
+               for k in fout.index)
+    a("Fraud", "Hijacked businesses declare and pay their own trade only; scheme sales never declared", ok_h,
+      f"{len(fout)} company-quarters")
+
     # ---- F1: declared correctly, never paid (D9)
-    f1 = fi[fi.family == "F1"]
+    f1 = fi[(fi.family == "F1") & ~fi.supplier_id.isin(hij)]
     sq = set(zip(f1.supplier_id, f1.supplier_period))
     out = inv.groupby(["supplier_id", "supplier_period"]).vat_amount.sum()   # all its sales, cover sales included
     ok_decl = all(rr.filing_status.get(k) != "not_filed" and abs(rr.output_vat.get(k, -1) - out[k]) < 0.005 for k in sq)

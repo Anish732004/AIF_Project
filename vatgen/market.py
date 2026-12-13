@@ -44,6 +44,29 @@ def build_companies(state) -> None:
         state.companies[int(key)]["deregistration_date"] = random_date(
             rng, used_start, quarter_end(cfg, cfg.n_quarters))
 
+    # 0.6.0: how much each firm buys through B2B invoices. A share of professional and IT
+    # service firms buy very little (their costs are mostly salaries and rent).
+    for c in state.companies:
+        f = float(rng.lognormal(0.0, cfg.input_factor_sigma))
+        if c["industry"] in ("professional_services", "it_services") and rng.random() < cfg.low_input_service_share:
+            f *= cfg.low_input_factor
+        c["input_factor"] = f
+
+    # 0.6.0 L7: honest short-lived suppliers. New firms (registered in P01-P07) that trade one
+    # to three quarters and deregister. They get an anchor customer in trade.py.
+    end = quarter_end(cfg, cfg.n_quarters)
+    bought = {cat for v in INDUSTRIES.values() for cat in v[2]}
+    young = [c["key"] for c in state.companies
+             if c["registration_date"] >= window_start and c["deregistration_date"] is None
+             and INDUSTRIES[c["industry"]][1][0] in bought      # it has business customers to sell to
+             and c["registration_date"] <= end - timedelta(days=120)]
+    k = int(round(cfg.l7_share * n))
+    for key in rng.choice(young, size=min(k, len(young)), replace=False):
+        c = state.companies[int(key)]
+        c["l7"] = True
+        c["size_band"] = "micro"
+        c["deregistration_date"] = min(end, c["registration_date"] + timedelta(days=int(rng.integers(90, 271))))
+
     for c in state.companies:
         for kind, label in (("address", "ADDR"), ("contact", "CONT"), ("bank", "BANK")):
             state.add_attribute(c["key"], kind, state.new_token(label), c["registration_date"])

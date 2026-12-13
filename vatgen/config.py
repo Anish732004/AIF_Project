@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from dataclasses import asdict, dataclass
 
-GENERATOR_VERSION = "0.5.0"
+GENERATOR_VERSION = "0.6.0"
 
 
 @dataclass(frozen=True)
@@ -59,6 +59,34 @@ class EconomyConfig:
     aged_shell_share: float = 0.30     # shells that are old dormant registrations, not new ones
     shell_cover_share: float = 0.40    # F1, F2, F6 shells that also sell to innocent businesses
     shell_purchase_share: float = 0.50 # shells that buy some inputs from ordinary suppliers
+
+    # ---- 0.6.0: realism of the honest market and of shells. All values fixed on 13 Dec 2026
+    # BEFORE any defender result on 0.6.0 data (pre-registered; see vatgen/CHANGELOG.md).
+    # Honest firms that buy little through B2B e-invoices: many professional and IT service
+    # firms spend mainly on salaries and rent, which are not VAT invoices between businesses.
+    low_input_service_share: float = 0.40     # of professional_services and it_services firms
+    low_input_factor: float = 0.05            # their B2B purchases, relative to a normal firm
+    input_factor_sigma: float = 0.6           # spread of purchase intensity across all firms
+    # Customer concentration: SMEs' top three customers make about 49% of revenue on average
+    # (Opinium poll of 504 SME decision-makers for Amicus Commercial Finance). Some honest
+    # micro and small suppliers have one anchor customer taking a large share of their sales.
+    anchor_supplier_share: float = 0.35       # of honest micro and small suppliers
+    anchor_share_lo: float = 0.40             # anchor customer's share of the supplier's sales
+    anchor_share_hi: float = 0.90
+    # L7 (parked since 0.3, built in 0.6.0): honest short-lived suppliers. New honest firms that
+    # trade for one to three quarters, mostly with one anchor customer, then deregister.
+    l7_share: float = 0.02                    # of all honest companies
+    # Shell profiles for F1-F4 (F5/F7 unchanged; F6 keeps fresh registrations by definition).
+    # HMRC distinguishes missing traders that register for the fraud from "hijacked" VAT
+    # numbers of real, registered businesses (VAT Fraud manual VATF23520, VATF53210).
+    # bare: registered for the scheme (old dormant or new), little else (as in 0.5.0)
+    # hijacked: a real established business's registration used for the scheme (F1, F2 only)
+    # front: registered months before use, trades with several ordinary customers before and
+    #        during the scheme and buys real inputs (F1-F4; no cover sales in F3, F4)
+    shell_profile_shares: tuple = (("bare", 0.40), ("hijacked", 0.25), ("front", 0.35))
+    front_season_days: tuple = (120, 540)     # registration this long before first fraud sale
+    front_customers: tuple = (2, 6)           # ordinary customers of a front company
+    front_purchase_ratio: tuple = (0.5, 0.9)  # inputs bought, as a share of its sales
 
     @property
     def has_fraud(self) -> bool:

@@ -1,21 +1,21 @@
 {
  "economy_id": "development",
  "extractor_version": "0.1.0",
- "documents_l0": 48733,
+ "documents_l0": 49833,
  "rejected_by_l0": 0,
- "invoices": 48284,
- "credit_notes": 449,
- "invoice_lines": 86498,
- "vat_breakdowns": 48284,
- "source_manifest_sha256": "c2d7b4679036e65038eafee5e0982b223c7c1cec384411eeb3c824688e4dd567",
- "l0_results_sha256": "6f52833c7b8ee3002af6d0e566fce25522acec400ad94b9725e0f8f914432d20",
+ "invoices": 49393,
+ "credit_notes": 440,
+ "invoice_lines": 88410,
+ "vat_breakdowns": 49393,
+ "source_manifest_sha256": "b720f96728867b3c13608883d6833dce815dea59e3084d14a9c25613b32b5732",
+ "l0_results_sha256": "46c8cdc5384b23720293b9d6e84c0c24d01f3c8859bb2bca121f1716d5cdaed5",
  "tables": {
-  "companies": "9abced5703ef5d2aff9decf6453392b8814b75389b0037a4213a538651f481fe",
-  "company_attributes": "26bdbe4146e7c957a36789cbf815c6482f292c29ac5ccbdd3785eee9ef40ed15",
-  "credit_notes": "c7ec49f46cba25614b5ef1d67c0a1247f50eefc682bd80119b0e7783b2cebfbc",
-  "invoice_lines": "10950f2360dd30f9989d8fcb55e802fc8d3e39340023b4e999d34bc5e35cb053",
-  "invoices": "13a78306cb916368af61587e27deffa48c616a9e36362f0d487b2a89c63c6e85",
-  "vat_breakdowns": "efcc4e6719ebb2a5e127adba282b9c27901fe8dd641bd0b486c66e32564661a5",
-  "vat_returns": "800d2ebe9c67d35d74eebc95c73430b4b9a2dbb89c45a1beaf1deb250e8800db"
+  "companies": "ebaff03b10b8cd6592d94b12ecabd44e3ec5ff47dfbc7cb92ff511431adcada0",
+  "company_attributes": "04db2f2a8edd2363681f19215ffc0ae4f5d6bbea2d91383c047725cad3eaa3d7",
+  "credit_notes": "d299473afa4fdbf51903224112081504a5e69fbd87380e00dee52aeeda4b947d",
+  "invoice_lines": "240759bd3d8382d844b167079716da40cf6788b004cb62227a6e4969f4a412fd",
+  "invoices": "8f5805b0c2efb433eba7735d7ee07da798fe3b10f088a1884ed6457e19305a4f",
+  "vat_breakdowns": "5083927608e88c18c056a9f601305b0fac557f0df5e80bd56321679df96640a3",
+  "vat_returns": "5e64f4c4d96530f095805a6763102ac2d53ceea2838d82e7523f7f6803c2e689"
  }
 }

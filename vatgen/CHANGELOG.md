@@ -1,5 +1,54 @@
 # Generator changelog
 
+## 0.6.0 (13 Dec 2026, Nandana): realistic honest firms and realistic shells
+
+Why: on 0.5.0 data the v0 defender was near-perfect (V3 not met). Honest and fraudulent sellers
+differed too sharply: almost no honest seller was new, bought little, or sold mainly to one
+customer, and every shell was a bare company with one customer. Both sides were unrealistic.
+
+**Pre-registration.** Every new setting below was fixed in `vatgen/config.py` on 13 Dec 2026
+**before** any defender result on 0.6.0 data, from sources or stated judgement. They are not to
+be adjusted to reach a detection score. F5 and F7 (`vatgen/heldout.py`) are unchanged.
+
+### Honest market
+| Change | Setting | Basis |
+|---|---|---|
+| Firms buy at different intensities | purchase intensity lognormal, sigma 0.6 | Firms differ; no firm buys exactly "average" |
+| Low-input service firms | 40% of professional and IT service firms buy at 5% of normal intensity | Their costs are mainly salaries and rent, which are not B2B VAT invoices (judgement) |
+| Anchor customers | 35% of honest micro and small suppliers get one customer taking 40-90% of their sales | SMEs' top three customers make about 49% of revenue (Opinium poll of 504 SME decision-makers for Amicus Commercial Finance); concentration risk is common in construction and hospitality (ScotPac SME Growth Index) |
+| **New edge case L7**: honest short-lived suppliers (parked since 0.3) | 2% of companies: new firms that trade 1-3 quarters (90-270 days), mostly with one anchor customer, file and pay in full, then deregister | Counterpart of fraud that registers, trades briefly and vanishes (F6) |
+
+### Shell profiles (F1-F4; F6 keeps fresh registrations by definition)
+| Profile | Share | What it is | Families |
+|---|---|---|---|
+| bare | 40% | Registered for the scheme (new, or old and dormant), little else: as in 0.5.0 | F1-F4 |
+| hijacked | 25% | A real established small business whose registration the scheme uses. Its own trade carries on; **its returns leave out the scheme's sales** (the owner doesn't know), so the scheme's VAT is never declared or paid | F1, F2 |
+| front | 35% | Registered 4-18 months before use, trades with 2-6 ordinary customers from soon after registering until the scheme ends, and buys real inputs worth 50-90% of its sales, starting up to 4 months before its first sale | F1-F4 (no cover sales in F3, F4) |
+
+Basis: HMRC's VAT Fraud manual separates missing traders that register for the fraud from
+"hijacked" VAT numbers of real businesses that usually don't know until HMRC contacts them
+(VATF23520, VATF53210). The 40/25/35 split is judgement.
+
+New member role `hijacked_supplier`. A hijacked business counts among the honest companies.
+
+### Effect on seller facts (training economy; `python3.11 -m vatgen.realism_report data/pilot`)
+| | 0.5.0 honest | 0.5.0 fraud | 0.6.0 honest | 0.6.0 fraud |
+|---|---|---|---|---|
+| Median purchases before the sale | 12 | 0 | 7 | 1 |
+| Median days since first sale | 326 | 38 | 323 | 70 |
+| Invoices from a seller with no purchases before the sale | 5.7% | 57.2% | 12.4% | 35.8% |
+| Invoices where the buyer takes 70%+ of the seller's sales | 5.5% | 91.7% | 21.0% | 66.7% |
+
+Honest invoices still come mostly from large sellers with many customers, which is realistic.
+Open realism gap: micro and small suppliers' top three customers take about 95% of their B2B
+sales, above the ~49% SME benchmark (which counts consumers too; our market is B2B only).
+
+### Checks
+Generator checks pass in all 7 economies. Audit (`audit/audit_data.py`; changes for Anish to
+review): roles and size count handle hijacked businesses; new checks that hijacked businesses
+declare and pay only their own trade and that L7 suppliers register, trade 90-270 days, pay in
+full and are labelled normal. 833 checks, 0 FAIL. Shortcut and time-leak tests PASS.
+
 ## 0.5.0 (12 Dec 2026, Nandana)
 
 Pilot data regenerated for all five economies (same seeds), because the new honest edge case L8

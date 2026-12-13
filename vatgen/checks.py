@@ -97,7 +97,8 @@ def run_checks(t: dict[str, pd.DataFrame], cfg) -> list[tuple[str, str, str]]:
     # Edge-case minimums (0.4.0): the generator must reach most of each configured count
     sc_fam = t["labels/scenarios"].family.value_counts()
     want = {"L1": cfg.l1_buyers, "L2": cfg.l2_suppliers, "L3": cfg.l3_buyers, "L6": cfg.l6_groups,
-            "L8": cfg.l8_groups, "L9": cfg.l9_share * n_rows}
+            "L8": cfg.l8_groups, "L9": cfg.l9_share * n_rows,
+            "L7": round(cfg.l7_share * cfg.n_companies)}
     for f, w in want.items():
         got = int(sc_fam.get(f, 0))
         check(f"Edge case {f}: at least {cfg.edge_case_min_fill:.0%} of target instances",

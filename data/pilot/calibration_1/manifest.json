@@ -1,5 +1,5 @@
 {
-  "generator_version": "0.5.0",
+  "generator_version": "0.6.0",
   "config": {
     "economy_id": "calibration_1",
     "role": "calibration",
@@ -33,7 +33,40 @@
     "edge_case_min_fill": 0.9,
     "aged_shell_share": 0.3,
     "shell_cover_share": 0.4,
-    "shell_purchase_share": 0.5
+    "shell_purchase_share": 0.5,
+    "low_input_service_share": 0.4,
+    "low_input_factor": 0.05,
+    "input_factor_sigma": 0.6,
+    "anchor_supplier_share": 0.35,
+    "anchor_share_lo": 0.4,
+    "anchor_share_hi": 0.9,
+    "l7_share": 0.02,
+    "shell_profile_shares": [
+      [
+        "bare",
+        0.4
+      ],
+      [
+        "hijacked",
+        0.25
+      ],
+      [
+        "front",
+        0.35
+      ]
+    ],
+    "front_season_days": [
+      120,
+      540
+    ],
+    "front_customers": [
+      2,
+      6
+    ],
+    "front_purchase_ratio": [
+      0.5,
+      0.9
+    ]
   },
   "python": "3.11.18",
   "numpy": "2.3.5",
@@ -41,51 +74,51 @@
   "tables": {
     "business/companies": {
       "rows": 3000,
-      "content_sha256": "774bf3fb21488a0650da88889e0e2c92785e3f0f2328c3ab07ed1044310bffeb"
+      "content_sha256": "b19c2d2746445d87aa29138604cc5ac211edd58fcb4fe20b9349583639f09edc"
     },
     "business/company_attributes": {
-      "rows": 9280,
-      "content_sha256": "39111de972368e2aa570979849d25cadddf9e80408fb9f0f99bf5733624ec097"
+      "rows": 9309,
+      "content_sha256": "5f968db0faafd1c5fe3c19a60e52a6665df89f8d698d6d280f2c530beaa1928d"
     },
     "business/invoices": {
-      "rows": 49842,
-      "content_sha256": "53e2ebb739b22b396ab19f04d7c905ee884609a0bc1832c6e9520be3706e5121"
+      "rows": 49737,
+      "content_sha256": "d2cb3dcf39694c09983ea56f64dc7aaa7de3891aaceb812bebd8ee4cd94dfdb2"
     },
     "business/invoice_lines": {
-      "rows": 89596,
-      "content_sha256": "f5b134bb22eefba4d6577c46e4eef21f65f529d7a44d83d573b3ef0b46016cf2"
+      "rows": 89144,
+      "content_sha256": "8afee1e02611eadda6264436a320914505a27d63dd49c21672a33a4977c52f51"
     },
     "business/vat_breakdowns": {
-      "rows": 49842,
-      "content_sha256": "0d4354077d8d49d0a54a8ceb7a740d9957d776ffb19a2a2f86419e58e247472b"
+      "rows": 49737,
+      "content_sha256": "bcf5381d9a5f297dfc805e3ff336739b49bcc65e1e7a64c28963577de3b940a4"
     },
     "business/credit_notes": {
-      "rows": 482,
-      "content_sha256": "bdbb8d99db56a94156729dfccd62310f189840774630895fe740a007eb893427"
+      "rows": 475,
+      "content_sha256": "6e2d52162c708249d0b68b2fe70a47b39493b0189b8807b923fd509014ee512d"
     },
     "business/vat_returns": {
-      "rows": 21778,
-      "content_sha256": "f1a5d174ff7945d2ccfb3cd34c232a1a59aab6c984da60f65356072fe9fe4b1e"
+      "rows": 21640,
+      "content_sha256": "260b431e56cfc76a1c6caec06aa08e3b0c5e384fce405db9c162644cf0ccf145"
     },
     "restricted/vat_payments": {
-      "rows": 21778,
-      "content_sha256": "2bbec441c9f65fdb138be74627b0056f78ca471108c4c9cb2022944cdda439df"
+      "rows": 21640,
+      "content_sha256": "8cb6a1c3f9721aada3635b7e79e42b33de2d5ddebfa3831e8e9b7621a2647c25"
     },
     "labels/record_labels": {
-      "rows": 50324,
-      "content_sha256": "04ba6bb551dc7b67698c7e05331992be01fe73192e2a48416cea075a7f28ef4c"
+      "rows": 50212,
+      "content_sha256": "62e380cf7e4a4ca033d479b396c62a356b3ecd4668ec6a49511c985e522a4677"
     },
     "labels/company_period_labels": {
-      "rows": 21778,
-      "content_sha256": "769dbfb98f1b81e79e3ce89c940f93fb24b04a1faf0ce6d3170dceb8a8d68e37"
+      "rows": 21640,
+      "content_sha256": "061be2f341a1a7b21dd19d51846a0012a5f6d389450ff75e094b8a8c02aead44"
     },
     "labels/scenarios": {
-      "rows": 3902,
-      "content_sha256": "254b6a349ed46d1a195bb44aadfff4777138685978867abb9c580a13fa6c9fbb"
+      "rows": 3910,
+      "content_sha256": "c6f34c5d193090f553452b18637f6f6bd5327042a1d8c5b1a6589120e90c92df"
     },
     "labels/scenario_members": {
-      "rows": 7168,
-      "content_sha256": "84c30ab6b9763c001cc3994f0d72ac10e29d8c3e96ea869c0da7a717ef76af02"
+      "rows": 7132,
+      "content_sha256": "e83e6e790c4d5bb92c6dc8f19884d22738f5028175f4ca6233d9e930c59b9b0a"
     }
   }
 }

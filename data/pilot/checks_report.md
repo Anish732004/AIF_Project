@@ -1,4 +1,4 @@
-# Pilot data checks (generator 0.5.0)
+# Pilot data checks (generator 0.6.0)
 
 ## training (role: training, seed 1101)
 
@@ -15,33 +15,34 @@
 | Gross = net + VAT | PASS |  |
 | Invoices fall within both parties' registration | PASS |  |
 | Honest returns match their invoices (L9 error quarters excepted) | PASS |  |
-| Only L9 company-periods differ from their invoices | PASS | 1372 differing, 0 outside L9 |
+| Only L9 company-periods differ from their invoices | PASS | 1366 differing, 0 outside L9 |
 | L9 errors are fully corrected in the next return | PASS |  |
 | L9 errors are at most AED 10,000 of tax | PASS | largest AED 9,000.00 |
-| L9 honest return errors | INFO | 686 errors = 3.1% of honest company-periods (setting 3%) |
+| L9 honest return errors | INFO | 683 errors = 3.1% of honest company-periods (setting 3%) |
 | Edge case L1: at least 90% of target instances | PASS | 79 of 80 |
 | Edge case L2: at least 90% of target instances | PASS | 60 of 60 |
-| Edge case L3: at least 90% of target instances | PASS | 75 of 80 |
+| Edge case L3: at least 90% of target instances | PASS | 78 of 80 |
 | Edge case L6: at least 90% of target instances | PASS | 80 of 80 |
 | Edge case L8: at least 90% of target instances | PASS | 60 of 60 |
-| Edge case L9: at least 90% of target instances | PASS | 686 of 667 |
-| L8 records are labelled normal and no L8 member is fraudulent | PASS | 689 invoices |
+| Edge case L9: at least 90% of target instances | PASS | 683 of 664 |
+| Edge case L7: at least 90% of target instances | PASS | 60 of 60 |
+| L8 records are labelled normal and no L8 member is fraudulent | PASS | 691 invoices |
 | L8 groups trade both ways (pairs) or round their triangle | PASS |  |
-| L8 company-periods are never suspicious | PASS | 817 company-periods |
+| L8 company-periods are never suspicious | PASS | 814 company-periods |
 | Every invoice and credit note has a record label | PASS |  |
 | Every return has a company-period label | PASS |  |
 | No label columns outside labels/ | PASS |  |
-| Invoices generated | INFO | 48,440 (target 50,000) |
-| Suspicious company-periods in used quarters | INFO | 627 of 12485 (5.0%; target 5%) |
-| Invoices per company-period | INFO | 2.12 on average |
-| Benford first digit, invoice net (MAD) | PASS | 0.0029 = close conformity (Nigrini thresholds) |
+| Invoices generated | INFO | 49,609 (target 50,000) |
+| Suspicious company-periods in used quarters | INFO | 619 of 12305 (5.0%; target 5%) |
+| Invoices per company-period | INFO | 2.18 on average |
+| Benford first digit, invoice net (MAD) | PASS | 0.0045 = close conformity (Nigrini thresholds) |
 | Heavy tail: invoices from top 10% of suppliers | INFO | 51% |
-| Heavy tail: buyers per supplier | INFO | median 3, max 147 |
-| Invoices per quarter | INFO | P01:4213, P02:4657, P03:4480, P04:6738, P05:6291, P06:7071, P07:6317, P08:8673 |
-| Returns filed late | INFO | 14.5% (setting 15%) |
-| Payments made late | INFO | 2.0% (setting 2%) |
-| Size bands | INFO | micro:1554, small:1103, medium:450, large:150 |
-| Deregistered companies | INFO | 90 |
+| Heavy tail: buyers per supplier | INFO | median 3, max 124 |
+| Invoices per quarter | INFO | P01:4367, P02:4947, P03:4732, P04:6907, P05:6441, P06:7430, P07:6289, P08:8496 |
+| Returns filed late | INFO | 15.3% (setting 15%) |
+| Payments made late | INFO | 1.6% (setting 2%) |
+| Size bands | INFO | micro:1543, small:1094, medium:443, large:148 |
+| Deregistered companies | INFO | 148 |
 | No held-out families (F5, F7) in a non-test economy | PASS |  |
 | Same seed gives identical data | PASS |  |
 
@@ -60,82 +61,38 @@
 | Gross = net + VAT | PASS |  |
 | Invoices fall within both parties' registration | PASS |  |
 | Honest returns match their invoices (L9 error quarters excepted) | PASS |  |
-| Only L9 company-periods differ from their invoices | PASS | 1372 differing, 0 outside L9 |
+| Only L9 company-periods differ from their invoices | PASS | 1358 differing, 0 outside L9 |
 | L9 errors are fully corrected in the next return | PASS |  |
-| L9 errors are at most AED 10,000 of tax | PASS | largest AED 9,000.00 |
-| L9 honest return errors | INFO | 686 errors = 3.1% of honest company-periods (setting 3%) |
-| Edge case L1: at least 90% of target instances | PASS | 80 of 80 |
+| L9 errors are at most AED 10,000 of tax | PASS | largest AED 9,372.59 |
+| L9 honest return errors | INFO | 679 errors = 3.1% of honest company-periods (setting 3%) |
+| Edge case L1: at least 90% of target instances | PASS | 79 of 80 |
 | Edge case L2: at least 90% of target instances | PASS | 60 of 60 |
-| Edge case L3: at least 90% of target instances | PASS | 79 of 80 |
+| Edge case L3: at least 90% of target instances | PASS | 77 of 80 |
 | Edge case L6: at least 90% of target instances | PASS | 80 of 80 |
 | Edge case L8: at least 90% of target instances | PASS | 60 of 60 |
-| Edge case L9: at least 90% of target instances | PASS | 686 of 667 |
-| L8 records are labelled normal and no L8 member is fraudulent | PASS | 737 invoices |
+| Edge case L9: at least 90% of target instances | PASS | 679 of 661 |
+| Edge case L7: at least 90% of target instances | PASS | 60 of 60 |
+| L8 records are labelled normal and no L8 member is fraudulent | PASS | 735 invoices |
 | L8 groups trade both ways (pairs) or round their triangle | PASS |  |
-| L8 company-periods are never suspicious | PASS | 879 company-periods |
+| L8 company-periods are never suspicious | PASS | 829 company-periods |
 | Every invoice and credit note has a record label | PASS |  |
 | Every return has a company-period label | PASS |  |
 | No label columns outside labels/ | PASS |  |
-| Invoices generated | INFO | 48,284 (target 50,000) |
-| Suspicious company-periods in used quarters | INFO | 627 of 12486 (5.0%; target 5%) |
-| Invoices per company-period | INFO | 2.11 on average |
-| Benford first digit, invoice net (MAD) | PASS | 0.0035 = close conformity (Nigrini thresholds) |
+| Invoices generated | INFO | 49,393 (target 50,000) |
+| Suspicious company-periods in used quarters | INFO | 618 of 12278 (5.0%; target 5%) |
+| Invoices per company-period | INFO | 2.18 on average |
+| Benford first digit, invoice net (MAD) | PASS | 0.0031 = close conformity (Nigrini thresholds) |
 | Heavy tail: invoices from top 10% of suppliers | INFO | 50% |
-| Heavy tail: buyers per supplier | INFO | median 3, max 126 |
-| Invoices per quarter | INFO | P01:4294, P02:4939, P03:4589, P04:6587, P05:5964, P06:6814, P07:6243, P08:8854 |
-| Returns filed late | INFO | 15.0% (setting 15%) |
-| Payments made late | INFO | 2.4% (setting 2%) |
-| Size bands | INFO | micro:1545, small:1123, medium:450, large:150 |
-| Deregistered companies | INFO | 81 |
+| Heavy tail: buyers per supplier | INFO | median 3, max 135 |
+| Invoices per quarter | INFO | P01:4206, P02:4900, P03:4838, P04:7032, P05:6360, P06:7087, P07:6338, P08:8632 |
+| Returns filed late | INFO | 14.9% (setting 15%) |
+| Payments made late | INFO | 2.2% (setting 2%) |
+| Size bands | INFO | micro:1556, small:1088, medium:442, large:146 |
+| Deregistered companies | INFO | 145 |
 | No held-out families (F5, F7) in a non-test economy | PASS |  |
 | Same seed gives identical data | PASS |  |
 
 ## calibration_1 (role: calibration, seed 3303)
-
-| Check | Result | Detail |
-|---|---|---|
-| All IDs use the SYN- prefix | PASS |  |
-| Invoice parties exist | PASS |  |
-| No company invoices itself | PASS |  |
-| Every line and VAT breakdown belongs to an invoice | PASS |  |
-| Returns and payments refer to existing companies | PASS |  |
-| Invoice net = sum of its lines | PASS |  |
-| Line net = quantity x unit price | PASS |  |
-| VAT = 5% of net, rounded to the fils | PASS |  |
-| Gross = net + VAT | PASS |  |
-| Invoices fall within both parties' registration | PASS |  |
-| Honest returns match their invoices (L9 error quarters excepted) | PASS |  |
-| Only L9 company-periods differ from their invoices | PASS | 1306 differing, 0 outside L9 |
-| L9 errors are fully corrected in the next return | PASS |  |
-| L9 errors are at most AED 10,000 of tax | PASS | largest AED 9,000.00 |
-| L9 honest return errors | INFO | 653 errors = 3.0% of honest company-periods (setting 3%) |
-| Edge case L1: at least 90% of target instances | PASS | 79 of 80 |
-| Edge case L2: at least 90% of target instances | PASS | 60 of 60 |
-| Edge case L3: at least 90% of target instances | PASS | 78 of 80 |
-| Edge case L6: at least 90% of target instances | PASS | 80 of 80 |
-| Edge case L8: at least 90% of target instances | PASS | 60 of 60 |
-| Edge case L9: at least 90% of target instances | PASS | 653 of 653 |
-| L8 records are labelled normal and no L8 member is fraudulent | PASS | 711 invoices |
-| L8 groups trade both ways (pairs) or round their triangle | PASS |  |
-| L8 company-periods are never suspicious | PASS | 827 company-periods |
-| Every invoice and credit note has a record label | PASS |  |
-| Every return has a company-period label | PASS |  |
-| No label columns outside labels/ | PASS |  |
-| Invoices generated | INFO | 49,842 (target 50,000) |
-| Suspicious company-periods in used quarters | INFO | 0 of 11593 (0.0%; target 0%) |
-| Invoices per company-period | INFO | 2.29 on average |
-| Benford first digit, invoice net (MAD) | PASS | 0.0028 = close conformity (Nigrini thresholds) |
-| Heavy tail: invoices from top 10% of suppliers | INFO | 52% |
-| Heavy tail: buyers per supplier | INFO | median 4, max 186 |
-| Invoices per quarter | INFO | P01:4641, P02:5167, P03:4845, P04:7182, P05:6216, P06:6726, P07:6153, P08:8912 |
-| Returns filed late | INFO | 15.6% (setting 15%) |
-| Payments made late | INFO | 1.9% (setting 2%) |
-| Size bands | INFO | micro:1349, small:1051, medium:450, large:150 |
-| Deregistered companies | INFO | 60 |
-| No held-out families (F5, F7) in a non-test economy | PASS |  |
-| Same seed gives identical data | PASS |  |
-
-## calibration_2 (role: calibration, seed 4404)
 
 | Check | Result | Detail |
 |---|---|---|
@@ -160,23 +117,70 @@
 | Edge case L6: at least 90% of target instances | PASS | 80 of 80 |
 | Edge case L8: at least 90% of target instances | PASS | 60 of 60 |
 | Edge case L9: at least 90% of target instances | PASS | 649 of 649 |
-| L8 records are labelled normal and no L8 member is fraudulent | PASS | 714 invoices |
+| Edge case L7: at least 90% of target instances | PASS | 60 of 60 |
+| L8 records are labelled normal and no L8 member is fraudulent | PASS | 718 invoices |
+| L8 groups trade both ways (pairs) or round their triangle | PASS |  |
+| L8 company-periods are never suspicious | PASS | 842 company-periods |
+| Every invoice and credit note has a record label | PASS |  |
+| Every return has a company-period label | PASS |  |
+| No label columns outside labels/ | PASS |  |
+| Invoices generated | INFO | 49,737 (target 50,000) |
+| Suspicious company-periods in used quarters | INFO | 0 of 11468 (0.0%; target 0%) |
+| Invoices per company-period | INFO | 2.30 on average |
+| Benford first digit, invoice net (MAD) | PASS | 0.0027 = close conformity (Nigrini thresholds) |
+| Heavy tail: invoices from top 10% of suppliers | INFO | 51% |
+| Heavy tail: buyers per supplier | INFO | median 3, max 149 |
+| Invoices per quarter | INFO | P01:4676, P02:5314, P03:4877, P04:7339, P05:6250, P06:6637, P07:6099, P08:8545 |
+| Returns filed late | INFO | 15.1% (setting 15%) |
+| Payments made late | INFO | 2.0% (setting 2%) |
+| Size bands | INFO | micro:1379, small:1034, medium:440, large:147 |
+| Deregistered companies | INFO | 120 |
+| No held-out families (F5, F7) in a non-test economy | PASS |  |
+| Same seed gives identical data | PASS |  |
+
+## calibration_2 (role: calibration, seed 4404)
+
+| Check | Result | Detail |
+|---|---|---|
+| All IDs use the SYN- prefix | PASS |  |
+| Invoice parties exist | PASS |  |
+| No company invoices itself | PASS |  |
+| Every line and VAT breakdown belongs to an invoice | PASS |  |
+| Returns and payments refer to existing companies | PASS |  |
+| Invoice net = sum of its lines | PASS |  |
+| Line net = quantity x unit price | PASS |  |
+| VAT = 5% of net, rounded to the fils | PASS |  |
+| Gross = net + VAT | PASS |  |
+| Invoices fall within both parties' registration | PASS |  |
+| Honest returns match their invoices (L9 error quarters excepted) | PASS |  |
+| Only L9 company-periods differ from their invoices | PASS | 1290 differing, 0 outside L9 |
+| L9 errors are fully corrected in the next return | PASS |  |
+| L9 errors are at most AED 10,000 of tax | PASS | largest AED 9,000.00 |
+| L9 honest return errors | INFO | 645 errors = 3.0% of honest company-periods (setting 3%) |
+| Edge case L1: at least 90% of target instances | PASS | 80 of 80 |
+| Edge case L2: at least 90% of target instances | PASS | 60 of 60 |
+| Edge case L3: at least 90% of target instances | PASS | 75 of 80 |
+| Edge case L6: at least 90% of target instances | PASS | 80 of 80 |
+| Edge case L8: at least 90% of target instances | PASS | 60 of 60 |
+| Edge case L9: at least 90% of target instances | PASS | 645 of 645 |
+| Edge case L7: at least 90% of target instances | PASS | 60 of 60 |
+| L8 records are labelled normal and no L8 member is fraudulent | PASS | 729 invoices |
 | L8 groups trade both ways (pairs) or round their triangle | PASS |  |
 | L8 company-periods are never suspicious | PASS | 823 company-periods |
 | Every invoice and credit note has a record label | PASS |  |
 | Every return has a company-period label | PASS |  |
 | No label columns outside labels/ | PASS |  |
-| Invoices generated | INFO | 49,444 (target 50,000) |
-| Suspicious company-periods in used quarters | INFO | 0 of 11560 (0.0%; target 0%) |
-| Invoices per company-period | INFO | 2.29 on average |
-| Benford first digit, invoice net (MAD) | PASS | 0.0038 = close conformity (Nigrini thresholds) |
-| Heavy tail: invoices from top 10% of suppliers | INFO | 50% |
-| Heavy tail: buyers per supplier | INFO | median 4, max 131 |
-| Invoices per quarter | INFO | P01:4530, P02:5204, P03:4891, P04:7197, P05:5874, P06:6650, P07:6080, P08:9018 |
-| Returns filed late | INFO | 15.2% (setting 15%) |
-| Payments made late | INFO | 2.0% (setting 2%) |
-| Size bands | INFO | micro:1349, small:1051, medium:450, large:150 |
-| Deregistered companies | INFO | 60 |
+| Invoices generated | INFO | 49,497 (target 50,000) |
+| Suspicious company-periods in used quarters | INFO | 0 of 11442 (0.0%; target 0%) |
+| Invoices per company-period | INFO | 2.30 on average |
+| Benford first digit, invoice net (MAD) | PASS | 0.0021 = close conformity (Nigrini thresholds) |
+| Heavy tail: invoices from top 10% of suppliers | INFO | 49% |
+| Heavy tail: buyers per supplier | INFO | median 3, max 109 |
+| Invoices per quarter | INFO | P01:4471, P02:5209, P03:4828, P04:7201, P05:6189, P06:6797, P07:6135, P08:8667 |
+| Returns filed late | INFO | 14.7% (setting 15%) |
+| Payments made late | INFO | 2.1% (setting 2%) |
+| Size bands | INFO | micro:1383, small:1029, medium:441, large:147 |
+| Deregistered companies | INFO | 120 |
 | No held-out families (F5, F7) in a non-test economy | PASS |  |
 | Same seed gives identical data | PASS |  |
 
@@ -195,32 +199,33 @@
 | Gross = net + VAT | PASS |  |
 | Invoices fall within both parties' registration | PASS |  |
 | Honest returns match their invoices (L9 error quarters excepted) | PASS |  |
-| Only L9 company-periods differ from their invoices | PASS | 1294 differing, 0 outside L9 |
+| Only L9 company-periods differ from their invoices | PASS | 1286 differing, 0 outside L9 |
 | L9 errors are fully corrected in the next return | PASS |  |
-| L9 errors are at most AED 10,000 of tax | PASS | largest AED 9,145.65 |
-| L9 honest return errors | INFO | 647 errors = 3.0% of honest company-periods (setting 3%) |
+| L9 errors are at most AED 10,000 of tax | PASS | largest AED 9,000.00 |
+| L9 honest return errors | INFO | 643 errors = 3.0% of honest company-periods (setting 3%) |
 | Edge case L1: at least 90% of target instances | PASS | 78 of 80 |
 | Edge case L2: at least 90% of target instances | PASS | 60 of 60 |
-| Edge case L3: at least 90% of target instances | PASS | 79 of 80 |
+| Edge case L3: at least 90% of target instances | PASS | 76 of 80 |
 | Edge case L6: at least 90% of target instances | PASS | 80 of 80 |
 | Edge case L8: at least 90% of target instances | PASS | 60 of 60 |
-| Edge case L9: at least 90% of target instances | PASS | 647 of 647 |
-| L8 records are labelled normal and no L8 member is fraudulent | PASS | 667 invoices |
+| Edge case L9: at least 90% of target instances | PASS | 643 of 643 |
+| Edge case L7: at least 90% of target instances | PASS | 60 of 60 |
+| L8 records are labelled normal and no L8 member is fraudulent | PASS | 715 invoices |
 | L8 groups trade both ways (pairs) or round their triangle | PASS |  |
-| L8 company-periods are never suspicious | PASS | 804 company-periods |
+| L8 company-periods are never suspicious | PASS | 822 company-periods |
 | Every invoice and credit note has a record label | PASS |  |
 | Every return has a company-period label | PASS |  |
 | No label columns outside labels/ | PASS |  |
-| Invoices generated | INFO | 49,398 (target 50,000) |
-| Suspicious company-periods in used quarters | INFO | 0 of 11560 (0.0%; target 0%) |
-| Invoices per company-period | INFO | 2.29 on average |
+| Invoices generated | INFO | 49,668 (target 50,000) |
+| Suspicious company-periods in used quarters | INFO | 0 of 11435 (0.0%; target 0%) |
+| Invoices per company-period | INFO | 2.32 on average |
 | Benford first digit, invoice net (MAD) | PASS | 0.0028 = close conformity (Nigrini thresholds) |
 | Heavy tail: invoices from top 10% of suppliers | INFO | 51% |
-| Heavy tail: buyers per supplier | INFO | median 4, max 161 |
-| Invoices per quarter | INFO | P01:4557, P02:5222, P03:4667, P04:7253, P05:6086, P06:6677, P07:6066, P08:8870 |
-| Returns filed late | INFO | 14.4% (setting 15%) |
-| Payments made late | INFO | 2.5% (setting 2%) |
-| Size bands | INFO | micro:1349, small:1051, medium:450, large:150 |
-| Deregistered companies | INFO | 60 |
+| Heavy tail: buyers per supplier | INFO | median 3, max 154 |
+| Invoices per quarter | INFO | P01:4659, P02:5297, P03:4798, P04:7113, P05:6133, P06:6618, P07:6194, P08:8856 |
+| Returns filed late | INFO | 15.0% (setting 15%) |
+| Payments made late | INFO | 2.2% (setting 2%) |
+| Size bands | INFO | micro:1384, small:1024, medium:444, large:148 |
+| Deregistered companies | INFO | 120 |
 | No held-out families (F5, F7) in a non-test economy | PASS |  |
 | Same seed gives identical data | PASS |  |

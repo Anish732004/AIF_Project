@@ -35,9 +35,45 @@ def build_relationships(state) -> list[dict]:
         share = np.array([companies[s]["size"] ** 0.3 for s, _ in chosen])
         share *= rng.lognormal(0.0, 0.5, size=len(chosen))
         share = share / share.sum() * b["size"] ** 0.7      # bigger buyers buy more
+        share *= b.get("input_factor", 1.0)                 # 0.6.0: some firms buy little by invoice
         rels += [{"buyer": b["key"], "supplier": s, "category": cat, "weight": float(w)}
                  for (s, cat), w in zip(chosen, share)]
-    return rels
+    return add_anchor_customers(state, rels, sellers)
+
+
+def add_anchor_customers(state, rels, sellers) -> list[dict]:
+    """0.6.0: customer concentration. A share of honest micro and small suppliers (and every
+    L7 short-lived supplier) get one anchor customer that takes 40-90% of their sales, so
+    'sells mostly to one buyer' is common among honest small firms, as in real SME surveys."""
+    cfg, rng, companies = state.cfg, state.rng, state.companies
+    if not hasattr(cfg, "anchor_supplier_share"):
+        return rels
+    sold = {}
+    for r in rels:
+        sold[r["supplier"]] = sold.get(r["supplier"], 0.0) + r["weight"]
+    med = float(np.median([r["weight"] for r in rels])) if rels else 1.0
+    buyers_of = {}
+    for c in companies:
+        for cat in INDUSTRIES[c["industry"]][2]:
+            buyers_of.setdefault(cat, []).append(c["key"])
+    out = list(rels)
+    for c in companies:
+        small = c.get("size_band") in ("micro", "small")
+        if not (c.get("l7") or (small and rng.random() < cfg.anchor_supplier_share)):
+            continue
+        cat = INDUSTRIES[c["industry"]][1][0]
+        s0, s1 = active_window(state, c["key"])
+        pool = [b for b in buyers_of.get(cat, []) if b != c["key"]
+                and active_window(state, b)[0] <= s1 and active_window(state, b)[1] >= s0]
+        if not pool:
+            continue
+        w = np.array([companies[b]["size"] ** 0.8 for b in pool]); w /= w.sum()
+        b = int(rng.choice(pool, p=w))
+        a = float(rng.uniform(cfg.anchor_share_lo, cfg.anchor_share_hi))
+        base = sold.get(c["key"], 0.0)
+        weight = a / (1 - a) * base if base > 0 else med * float(rng.uniform(0.5, 2.0))
+        out.append({"buyer": b, "supplier": c["key"], "category": cat, "weight": weight, "anchor": True})
+    return out
 
 
 def make_lines(state, buyer: int, category: str, scale: float = 1.0) -> list[tuple[str, int, int]]:
