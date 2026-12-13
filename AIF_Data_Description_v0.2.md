@@ -32,7 +32,7 @@
 
 ## 2. Principles
 
-- All data is synthetic. Every identifier starts with `SYN-`. No real or real-looking tax numbers, names, addresses or bank details.
+- All data is synthetic. Every identifier starts with `SYN-`. No real or real-looking tax numbers, names, addresses or bank details. *Amended 13 Dec (D24):* rendered XML carries synthetic TRNs (`199` + company serial + `00003`) and 10-digit endpoints so documents pass the official rules; the extractor decodes them back to `SYN-` IDs, so the tables hold `SYN-` IDs only.
 - Every record can be reproduced from the generator version and random seed. The checks regenerate each economy and confirm the result is identical.
 - Labels are stored apart from the business data, in their own folder.
 - Every record carries a date, so that nothing from the future is used when it is scored.

@@ -1,12 +1,14 @@
-# Field map: tables ↔ PINT AE 1.0.4 XML (v0.2, for sign-off)
+# Field map: tables ↔ PINT AE 1.0.4 XML (v0.3, for sign-off)
 
 **Status:** draft by Nandana, 12 Dec 2026, checked against the official PINT AE 1.0.4 package
 (examples, code lists and the 302 Schematron rules). Sign-off needed from Neha (XML side),
 Anish (extractor) and Nandana (generator).
 **Contract:** the renderer (`xml/render.py`) writes exactly these elements; the extractor reads
 exactly these; nothing else carries data. Any change after sign-off goes through all three owners.
-**Proof:** every generated document passes L0 (`xml/l0.py`) apart from the three identity rules
-waived by design (D23).
+**Proof:** every generated document passes L0 (`xml/l0.py`) with nothing waived (D24), and the
+extractor (`xml/extract.py`) gives back the generator's tables value for value (`xml/test_extract.py`).
+**v0.3 (13 Dec, Anish):** synthetic TRNs (D24) replace D23; party IDs are decoded from the TRN;
+claim side tables are written beside the XML by `xml/l0.py`.
 
 Namespaces: `cbc` = CommonBasicComponents-2, `cac` = CommonAggregateComponents-2. Paths are
 relative to the document root (`Invoice` or `CreditNote`). Amounts: AED, exactly 2 decimals,
@@ -19,8 +21,8 @@ written from integer fils (no floating point).
 | Column | XML element | Term |
 |---|---|---|
 | `invoice_id` | `cbc:ID` | IBT-001 |
-| `supplier_id` | `cac:AccountingSupplierParty/cac:Party/cac:PartyLegalEntity/cbc:CompanyID` (also `cbc:EndpointID`, scheme 0235) | IBT-030 (IBT-034) |
-| `buyer_id` | `cac:AccountingCustomerParty/cac:Party/cac:PartyLegalEntity/cbc:CompanyID` (also `cbc:EndpointID`) | IBT-047 (IBT-049) |
+| `supplier_id` | Decoded from the seller TRN `cac:AccountingSupplierParty/cac:Party/cac:PartyTaxScheme/cbc:CompanyID` (`199`+serial+`00003` → `SYN-C-<serial>`); `cbc:EndpointID` and `PartyLegalEntity/cbc:CompanyID` must agree | IBT-031 (IBT-034, IBT-030) |
+| `buyer_id` | Decoded from the buyer TRN `cac:AccountingCustomerParty/cac:Party/cac:PartyTaxScheme/cbc:CompanyID`; endpoint and legal ID must agree | IBT-048 (IBT-049, IBT-047) |
 | `issue_date` | `cbc:IssueDate` | IBT-002 |
 | `currency` | `cbc:DocumentCurrencyCode` | IBT-005 |
 | `net_amount` | `cac:LegalMonetaryTotal/cbc:TaxExclusiveAmount` | IBT-109 |
@@ -65,8 +67,8 @@ written from integer fils (no floating point).
 |---|---|
 | `supplier_period` | Derived from `cbc:IssueDate` (P01 = Jan–Mar 2027) |
 | `supplier_adjust_period` | Derived from the credit note's `cbc:IssueDate` |
-| `buyer_claim_period` | **Not in the XML** (the buyer's return decides it). Proposed: generator writes side table `business/invoice_claims` (`invoice_id`, `buyer_claim_period`); extractor joins it |
-| `buyer_adjust_period` | **Not in the XML**. Proposed: side table `business/credit_note_claims` (`credit_note_id`, `buyer_adjust_period`) |
+| `buyer_claim_period` | **Not in the XML** (the buyer's return decides it). Side table `data/xml/<economy>/invoice_claims.parquet` (`invoice_id`, `buyer_claim_period`), written by `xml/l0.py` from the generator's tables; extractor joins it. The environment writes the same table for attacker documents |
+| `buyer_adjust_period` | **Not in the XML**. Side table `data/xml/<economy>/credit_note_claims.parquet` (`credit_note_id`, `buyer_adjust_period`), as above |
 | `economy_id` | The folder the file is in |
 | `xml_path`, `xml_checksum` | `l0_results.parquet` (file path; SHA-256 of the file bytes) |
 
@@ -85,6 +87,8 @@ written from integer fils (no floating point).
 | `cac:BillingReference/…/cbc:IssueDate` | IBT-026 | original invoice's issue date | |
 | Party `cac:PostalAddress` | IBT-035, 037, 039, 040 | street = address token valid on the issue date; city = emirate name; emirate code (DXB, AUH, SHJ, AJM, RAK, FUJ, UAQ); country AE | emirate code list |
 | Party `cbc:RegistrationName` | IBT-027 / IBT-044 | `SYN Company <company_id>` | |
+| Party `cbc:EndpointID` | IBT-034 / IBT-049 | TRN's first 10 digits (the TIN), scheme 0235 (read only to check it agrees) | ibr-135-ae, ibr-149-ae |
+| Party `PartyLegalEntity/cbc:CompanyID` | IBT-030 / IBT-047 | the `SYN-` company ID, scheme agency TL (read only to check it agrees) | ibr-150-ae |
 | Item `cbc:Description` | IBT-154 | category in words | ibr-125-ae |
 | Item `cac:CommodityClassification/cbc:CommodityCode` | BTAE-13 | `G` goods / `S` services | |
 | Goods: `cbc:ItemClassificationCode listID="HS"` | IBT-158 | HS heading per category (raw_materials 7208, building_materials 6810, manufactured_goods 8479, general_goods 9403, food_products 2106) | ibr-184-ae, ibr-188-ae |
@@ -94,7 +98,7 @@ written from integer fils (no floating point).
 | `cac:ItemPriceExtension/cac:TaxTotal/cbc:TaxAmount` | BTAE-08 | line VAT: 5% of the line, rounded half up; any fils difference to the invoice VAT goes on the last line, so lines add up exactly | ibr-104-ae |
 | `cac:ItemPriceExtension/cbc:Amount` | BTAE-10 | line net + line VAT | ibr-194-ae |
 | Credit-note line | — | one `cac:CreditNoteLine`: quantity 1, price = credit amount, category of the original invoice's first line | |
-| Seller and buyer TRN (`cac:PartyTaxScheme`) | IBT-031, IBT-048 | **absent** (D23) → waived rules ibr-134-ae, ibr-135-ae, ibr-149-ae | |
+| Seller and buyer TRN (`cac:PartyTaxScheme/cbc:CompanyID`, scheme VAT) | IBT-031, IBT-048 | synthetic `199` + 7-digit serial + `00003` (D24); **extracted** as the party key (section 1) | ibr-132-ae, ibr-134-ae |
 
 ## 4. Not in XML at all
 
@@ -103,7 +107,8 @@ document), VAT payments (`restricted/`), labels (`labels/`), and the two claim s
 
 ## 5. For sign-off
 
-1. **Claim quarters** as side tables (section 2), joined by the extractor.
+1. **Claim quarters** as side tables (section 2), joined by the extractor. Built (v0.3).
+5. **Synthetic TRNs (D24)** and decoding party IDs from them (sections 1 and 3). Amends ethics rule 9; Neha to sign off as ethics owner.
 2. **Credit-note reason:** our key in `cbc:Note`; official code in BTAE-03. `VD` is not used:
    the rules forbid an invoice reference with VD (ibr-055-ae), and our discounts credit one invoice.
 3. **HS and SAC codes** per category (section 3): Neha to confirm they are reasonable.

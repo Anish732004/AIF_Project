@@ -87,7 +87,7 @@ def probe_variants(xml_bytes):
             for c in p.findall("cac:PartyLegalEntity/cbc:CompanyID", NS):
                 c.text = f"SYN-TL-{i:04d}"
 
-    def our_choice(d):          # what our data will do: no TRN, SYN- tokens for the other identifiers
+    def our_choice(d):          # D23 (superseded by D24): no TRN, SYN- tokens for the other identifiers
         drop_trn(d)
         for i, p in enumerate(parties(d)):
             for e in p.findall("cbc:EndpointID", NS):
@@ -98,7 +98,7 @@ def probe_variants(xml_bytes):
     return [("A. Seller and buyer TRN removed", variant(drop_trn)),
             ("B. TRN replaced by a SYN- token", variant(syn_trn)),
             ("C. TRN, Peppol endpoint (TIN) and trade licence all replaced by SYN- tokens", variant(syn_all)),
-            ("D. Our choice: no TRN; Peppol endpoint and trade licence as SYN- tokens", variant(our_choice))]
+            ("D. Former choice D23 (superseded by D24): no TRN; Peppol endpoint and trade licence as SYN- tokens", variant(our_choice))]
 
 
 def main():

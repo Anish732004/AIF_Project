@@ -56,7 +56,7 @@ This file tells the project's story so far: what we set out to do, what we built
 | Held-out families F5, F7 and the test economy | Nandana (blind) | Not started | — |
 | Pilot data: 4 economies, about 19,000 invoices | Anish, Nandana | **Done, all checks pass** | `data/pilot/` |
 | V2 realism check | Nandana | **Done** (Benford, heavy tails, seasonality, filing rates) | `data/pilot/audit_report.md` |
-| V1 format check: PINT-AE XML and official validation | Neha (pre-check), Nandana (V1 report); renderer Neha (work plan) | **Artefacts pinned and validator proven (12 Dec):** PINT AE 1.0.4 and UBL 2.1, checksummed; all 30 official examples pass. Renderer, extractor and field map not built yet | `xml/` (see its README) |
+| V1 format check: PINT-AE XML and official validation | Neha (pre-check), Nandana (V1 report); renderer Neha (work plan) | **Artefacts pinned and validator proven (12 Dec):** PINT AE 1.0.4 and UBL 2.1, checksummed; all 30 official examples pass. **13 Dec:** renderer and L0 (Nandana) and extractor (Anish) built. Synthetic TRNs (D24): all 247,746 documents in the five economies pass every official rule, nothing waived; extracted tables identical to the generator's (`xml/test_extract.py`). Field map v0.2 → v0.3 awaiting sign-off | `xml/` (see its README) |
 | Independent data audit, shortcut test, scheme examples | Anish | **Done** | `audit/` |
 | Defenders D-MEM v0 and D-FULL v0: trained, calibrated, scored, frozen | Anish | **Done** | `defender/`, `defender/v0/` |
 | VAT rules register | Neha | v0 placeholder rules written by Anish; **need Neha's review** | `defender/rules.py` |
@@ -126,7 +126,7 @@ This file tells the project's story so far: what we set out to do, what we built
 | **Scheme-level recall** | Main catch measure: a scheme counts as caught if **any** of its members is flagged in a quarter where that member is suspicious |
 | **Option B** | Invoice scores go to the buyer's quarter only; return rules go to the filer (D4) |
 | **fils** | 1/100 AED. All amounts are computed in integer fils; VAT = 5% rounded half-up to the fils |
-| **SYN- namespace** | Every ID and token starts with `SYN-`; nothing real or real-looking |
+| **SYN- namespace** | Every ID and token in the tables starts with `SYN-`; nothing real or real-looking. Only exception: synthetic TRNs inside the XML (D24) |
 
 ---
 
@@ -398,7 +398,8 @@ Status: **Adopted** = in use for the pilot. **Pending** = in use as a setting bu
 |---|---|---|---|---|
 | D20 | A fifth, honest-only **attack economy** (seed 5507) is the environment's background market | Training, calibration and development each have a conflicting job; development's planted fraud would mix with the attacker's records. Made without prior team agreement | Nandana (data), Anurag (environment) | **Pending**: keep, or fall back to calibration_2 |
 | D21 | The controlled buyer is drawn from a pool of established companies: registered before P01, never deregistered, ≥6 purchases in P01–P04, files every return in the episode, not in an edge case, and not flagged by **either** v0 defender on the background alone (18 buyers) | A new buyer would be flagged for being new; the shared pool keeps D-MEM and D-FULL runs comparable | Anurag | **Pending** |
-| D23 | **No TRNs in our data.** Official rules require a seller TRN (ibr-134-ae) in a fixed real format (ibr-132-ae). With no TRN and `SYN-` Peppol endpoints, exactly three identity rules fail: ibr-134-ae, ibr-135-ae, ibr-149-ae. L0 runs every official rule and records these three as waived by design; predefined `99000000xx` endpoints are not used (reserved for deemed supply, exports and non-UAE buyers) | Keeps the no-real-looking-numbers rule while staying as close to official validation as possible | Neha | **Decided (team); waiver list to confirm** |
+| D23 | ~~No TRNs in our data.~~ **Superseded by D24 (13 Dec).** Official rules require a seller TRN (ibr-134-ae) in a fixed real format (ibr-132-ae). With no TRN and `SYN-` Peppol endpoints, exactly three identity rules fail: ibr-134-ae, ibr-135-ae, ibr-149-ae. L0 runs every official rule and records these three as waived by design; predefined `99000000xx` endpoints are not used (reserved for deemed supply, exports and non-UAE buyers) | Keeps the no-real-looking-numbers rule while staying as close to official validation as possible | Neha | **Superseded** |
+| D24 | **Synthetic TRNs in the XML (Pre-check scheme).** Every party's TRN is `199` + 7-digit company serial + `00003` (15 digits, starts 1, ends 03; SYN-C-0114 → 199000011400003); its Peppol endpoint (scheme 0235) is the TRN's first 10 digits; the legal registration ID stays the `SYN-` company ID. L0 waives nothing. TRNs exist only inside the XML: the extractor decodes them back to `SYN-` company IDs, so every table still holds `SYN-` IDs only. Amends ethics rule 9 (Section 17). Not verified: that no real TRN starts 199 | Documents pass the full official rule set, so L0 is the real validation with no exceptions; the extractor uses the TRN as the official party key | Neha (ethics owner) | **Decided 13 Dec; Neha's ethics sign-off to record** |
 | D22 | Reward r = ΔV/1000 − 5·D − 1·I − 0.01 per step; at most 25 actions per quarter; hard-label feedback by default (score feedback is a setting); query budget 5,000 | Placeholders chosen to make the environment run | Anurag | **Pending** |
 
 ### 11.4 Considered and decided against (or deferred)
@@ -666,7 +667,7 @@ AIF/
 │   ├── README.md
 │   └── v0/                           frozen D-MEM and D-FULL, results.md, summary.json
 ├── environment/                      ← VatAttack-v0 (Gymnasium): env.py, actions.py, market.py, test_env.py, README.md
-├── xml/                              ← PINT AE: fetch_artefacts.py, check_artefacts.py, artefacts/ (MANIFEST committed; files fetched, not committed), README.md
+├── xml/                              ← PINT AE: fetch_artefacts.py, check_artefacts.py, artefacts/ (MANIFEST committed; files fetched, not committed), render.py + l0.py (Nandana), extract.py (Anish), field_map.md, README.md
 ├── work_plan/                        ← plan.html + build.py → AIF_Work_Plan_Group1.pdf
 └── data/pilot/<economy>/{business,restricted,labels}/*.parquet + manifest.json
 ```
@@ -683,6 +684,10 @@ python3 interim_report/build.py                               # rebuild the inte
 python3 work_plan/build.py                                    # rebuild the work plan PDF
 python3.11 xml/fetch_artefacts.py                             # download + verify PINT AE 1.0.4 and UBL 2.1 artefacts
 python3.11 xml/check_artefacts.py                             # validator on the official examples (expect exit 0)
+python3.11 xml/l0.py --data data/pilot --out data/xml --workers 12   # render + L0, all five economies (~1.5 min; expect ALL VALID)
+python3.11 xml/test_l0.py                                     # L0 catches 8 kinds of damage
+python3.11 xml/extract.py --xml data/xml --data data/pilot --out data/extracted   # XML -> business tables (~10 s)
+python3.11 xml/test_extract.py                                # round trip: extracted tables = generator's (expect ALL PASS)
 ```
 
 Environment: Python 3.11; numpy, pandas, pyarrow, scikit-learn 1.8, xgboost 3.2, joblib, gymnasium 1.4, lxml, saxonche 13.1 (Schematron). Not installed: stable-baselines3, sb3-contrib, faker, pytest, tabulate.
@@ -699,7 +704,7 @@ Environment: Python 3.11; numpy, pandas, pyarrow, scikit-learn 1.8, xgboost 3.2,
 6. **Blind design:** the defender builder never reads F5/F7 specs, code or records; the F5/F7 designer never reads the defender's clue list (Section 12 of this file, `defender/features.py`).
 7. **Calibration economies never contain fraud; the final test economy is never used by any attacker** and is opened once, at the end.
 8. **Every defender, including hardened ones, is recalibrated to the same 1% FPR** on the calibration economies before it is compared or frozen.
-9. **Synthetic only:** every ID and token `SYN-`; no real or real-looking tax numbers, names, addresses or bank details; no connection to real systems.
+9. **Synthetic only:** every ID and token in the tables is `SYN-`; no real or real-looking names, addresses or bank details; no connection to real systems. **Amended 13 Dec (D24):** the one exception is the synthetic TRN (`199nnnnnnn00003`) and 10-digit endpoint inside rendered XML, derived from the `SYN-` company serial, never taken from a register, and decoded back to `SYN-` IDs by the extractor. No other real-format number is allowed.
 10. **Typology level only:** describe fraud families as patterns, never as step-by-step evasion recipes (proposal §4.13). Publish weakness categories, not attacker policies.
 11. **Report honestly:** small numbers as "k of n", buyer and supplier recall alongside scheme-level recall, and every limitation in Section 12.5 and 13.
-12. **Decision IDs are stable.** New decisions continue from D24; don't renumber.
+12. **Decision IDs are stable.** New decisions continue from D25; don't renumber.

@@ -197,10 +197,10 @@ h2.newpage { break-before: page; }
 <p><b>Rules for the pipeline</b></p>
 <ul>
 <li><b>One writer per table.</b> Only the extractor writes the invoice and credit-note tables. Nobody writes or edits them any other way, including by hand.</li>
-<li><b>Generated data must be 100% valid</b> (apart from the three waived identity rules below). Any other L0 failure in generated data is a bug, fixed before Gate 3. Only attackers can produce invalid documents.</li>
+<li><b>Generated data must be 100% valid</b> against every official rule (nothing waived, see below). Any L0 failure in generated data is a bug, fixed before Gate 3. Only attackers can produce invalid documents.</li>
 <li><b>The defender never reads XML directly.</b> It reads the extracted tables, so the training data and the attack data are identical in form by construction.</li>
 <li><b>XML files are not committed to git</b> (they are large and can be regenerated from the seed). Their checksums are stored in the invoice table.</li>
-<li><b>Tax registration numbers (decided 12 Dec): none in our data.</b> Official PINT-AE rules require a seller TRN on every tax invoice, so documents without one break exactly three identity rules: ibr-134-ae, ibr-135-ae and ibr-149-ae. Measured on the official examples (<code>xml/README.md</code>). L0 runs every official rule and records these three as waived by design. All other rules must pass. Neha confirms this at the field map.</li>
+<li><b>Tax registration numbers (D24, 13 Dec, replaces the 12 Dec no-TRN decision):</b> every party carries a synthetic TRN <code>199</code> + 7-digit company serial + <code>00003</code>, and a Peppol endpoint equal to its first 10 digits. All official rules pass with nothing waived (checked on all 247,746 documents of the five economies). TRNs exist only inside the XML; the extractor decodes them back to <code>SYN-</code> IDs, so the tables hold <code>SYN-</code> IDs only. This amends data ethics rule 9; Neha records the sign-off.</li>
 </ul>
 </div>
 

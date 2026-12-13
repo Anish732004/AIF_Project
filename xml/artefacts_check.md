@@ -69,7 +69,7 @@ Schema: pass. Fatal rule failures: 2.
 |---|---|
 | ibr-132-ae | [ibr-132-ae]-VAT identifier [IBT-031, IBT-048, IBT-063, BTAE-14] should be TRN [VAT registration number] and must be 15 digits, starting with 1, ending with 03. |
 
-### D. Our choice: no TRN; Peppol endpoint and trade licence as SYN- tokens
+### D. Former choice D23 (superseded by D24): no TRN; Peppol endpoint and trade licence as SYN- tokens
 
 Schema: pass. Fatal rule failures: 3.
 

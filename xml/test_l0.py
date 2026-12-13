@@ -39,6 +39,8 @@ CASES = {
     "currency not AED": setv("cbc:DocumentCurrencyCode", "USD"),
     "line VAT missing": drop("cac:InvoiceLine/cac:ItemPriceExtension"),
     "element out of order (schema)": lambda d: d.insert(0, d.find("cbc:IssueDate", NS)),
+    "seller TRN missing (D24)": drop("cac:AccountingSupplierParty/cac:Party/cac:PartyTaxScheme"),
+    "seller TRN wrong format (D24)": setv("cac:AccountingSupplierParty/cac:Party/cac:PartyTaxScheme/cbc:CompanyID", "199000011400004"),
 }
 
 

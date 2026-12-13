@@ -1,0 +1,21 @@
+{
+ "economy_id": "training",
+ "extractor_version": "0.1.0",
+ "documents_l0": 48891,
+ "rejected_by_l0": 0,
+ "invoices": 48440,
+ "credit_notes": 451,
+ "invoice_lines": 86626,
+ "vat_breakdowns": 48440,
+ "source_manifest_sha256": "c39e1dc15c50130f7f1e153ccfd6ab240f416e3c103a403ee14ec1a615f19fc8",
+ "l0_results_sha256": "34691637283abe9ccbe8320b5829a8ab179ee4fdae4d151561b5d28069ce9310",
+ "tables": {
+  "companies": "67bc90516552a176365e567ba7430864468b01bb1fd6936d138762180e72564d",
+  "company_attributes": "3a7c98e82b4777ebd1873ee2706d2a1d98c698a5dbd756224a86ddcd8bd55730",
+  "credit_notes": "a21b98d45a384a74340307a2bcb3f2dfa5e4e2f6981ee53de9096db21ba687ce",
+  "invoice_lines": "00286e318adf14ad83f0e174875bcc7ded8a076cafdb68d0fcd12369c5e1e0b5",
+  "invoices": "c42122934638b3d620ccc0d4518e67e2272b373a3b8a42d4c4792ad747909106",
+  "vat_breakdowns": "1fb14590c2550b8f3faf798aa9655f1ef6ff1aadc45fa4a2547868d1ad27735e",
+  "vat_returns": "9b936244f29854dcddd353d01edd7cc41cd47b049cea5795d1ceebd4b9f39f57"
+ }
+}

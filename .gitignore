@@ -14,3 +14,5 @@ data/heldout/*/*
 # Python bytecode
 __pycache__/
 data/xml_heldout/
+# macOS folder metadata
+.DS_Store

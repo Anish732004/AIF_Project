@@ -42,25 +42,31 @@ Use `trn-invoice/` for invoices and `trn-creditnote/` for credit notes.
 - **All 30 official examples pass both rule sets.** 29 also pass the UBL schema.
 - **Known defect in an official example:** *Volume-discount-credit-note* has `cac:OrderLineReference` out of sequence in a credit-note line (line 185). This breaks the UBL 2.1 schema; it is a defect in the published example, not in our validator.
 
-## Tax registration numbers (TRN): team decision and its cost
+## Tax registration numbers (TRN): decision D24 (13 Dec), replacing D23
 
-**Decision (12 Dec): no TRNs in our data.** Our data rules allow no real-looking tax numbers. The official rules, however, expect them:
-- **ibr-134-ae:** every tax invoice and tax credit note must carry the seller's VAT identifier (IBT-031).
-- **ibr-132-ae:** where a VAT identifier is present, it must be 15 digits, start with 1 and end with 03.
+**Decision (13 Dec): synthetic TRNs inside the XML (the Pre-check scheme).** Each party carries
+TRN `199` + 7-digit company serial + `00003` (SYN-C-0114 → `199000011400003`) and a Peppol
+endpoint equal to the TRN's first 10 digits (scheme 0235). The legal registration ID stays the
+`SYN-` company ID. Result on all five economies (247,746 documents): **every official rule
+passes, nothing waived.**
 
-The probe in `check_artefacts.py` measures exactly what leaving them out costs, on the official standard tax invoice and credit note:
+This amends the data ethics rule (context.md, Section 17, rule 9): TRNs exist only inside the
+rendered XML, are derived from the `SYN-` serial and never taken from a register, and the
+extractor decodes them back to `SYN-` IDs, so the tables still hold `SYN-` IDs only. Not
+verified: that no real TRN starts with 199. Neha (ethics owner) to record sign-off.
+
+What the earlier choice (D23, 12 Dec: no TRNs) cost, measured by `check_artefacts.py` on the
+official standard tax invoice and credit note:
 
 | Variant | Official rules broken |
 |---|---|
 | A. TRNs removed, other identifiers as in the example | `ibr-134-ae` |
 | B. TRN replaced by a `SYN-` token | `ibr-132-ae` |
-| **D. Our data: no TRN; Peppol endpoint (TIN) and trade licence as `SYN-` tokens** | `ibr-134-ae`, `ibr-135-ae`, `ibr-149-ae` (same on credit notes) |
+| D. D23: no TRN; Peppol endpoint and trade licence as `SYN-` tokens | `ibr-134-ae`, `ibr-135-ae`, `ibr-149-ae` |
+| **D24: synthetic TRN `199…00003`, endpoint = its first 10 digits, trade licence `SYN-`** | **none** (L0 on all generated documents) |
 
-`ibr-135-ae` and `ibr-149-ae` fire because a UAE buyer with neither a TRN nor a TIN-format endpoint (10 digits starting with 1) has no recognised identifier.
-
-**Proposed L0 policy (Neha to confirm):** run the full official rule set and record exactly these three rules as *waived by design*. The waiver applies only because our identifiers are synthetic. Every other rule must pass for generated data, and every waived rule is reported. Two things do not work as alternatives:
-- **The predefined endpoints `99000000xx`.** The specification reserves them for deemed supplies, exports and buyers outside the e-invoicing rules, so using them would misrepresent ordinary B2B invoices.
-- **A TIN-format endpoint, which would remove two of the three waivers.** This would bring back a real-looking 10-digit number, which the data rules forbid.
+The predefined endpoints `99000000xx` are still not used: the specification reserves them for
+deemed supplies, exports and buyers outside the e-invoicing rules.
 
 ## Renderer and L0 check (13 Dec 2026, Nandana)
 
@@ -68,12 +74,16 @@ The probe in `check_artefacts.py` measures exactly what leaving them out costs, 
 |---|---|
 | `field_map.md` | Which XML element carries each table column; fields written only because the rules require them. **v0.2, awaiting sign-off** |
 | `render.py` | Typed document → PINT AE 1.0.4 XML, deterministic (same document, same bytes) |
-| `l0.py` | Renders every invoice and credit note of each economy, runs the official validation (UBL 2.1 schema + 302 Schematron rules) with the three D23 waivers, writes `data/xml/<economy>/l0_results.parquet` (validity, rules, XML path, SHA-256) and `data/xml/l0_report.md`. XML files are not committed |
-| `test_l0.py` | A rendered invoice passes; six kinds of damage are caught |
+| `l0.py` | Renders every invoice and credit note of each economy, runs the official validation (UBL 2.1 schema + 302 Schematron rules) with nothing waived (D24), writes `data/xml/<economy>/l0_results.parquet` (validity, rules, XML path, SHA-256) and `data/xml/l0_report.md`. XML files are not committed |
+| `test_l0.py` | A rendered invoice passes; eight kinds of damage are caught (including a missing or malformed TRN) |
+| `extract.py` | **Extractor (Anish).** Reads only documents that passed L0, checks each file's SHA-256 against L0's, reads the field-map elements, decodes party IDs from the TRN (endpoint and legal ID must agree), checks the credit-note reason against its official code, joins the claim side tables, copies the register and returns, and writes `data/extracted/<economy>/business/*.parquet` in the generator's exact schema, plus `manifest.json` and `data/extracted/extract_report.md` |
+| `test_extract.py` | TRN encode/decode are inverses; four kinds of inconsistent document are refused; every extracted table equals the generator's, value for value |
 
 ```bash
 python3.11 xml/l0.py --data data/pilot --out data/xml      # ~2 min per economy on 2 cores
 python3.11 xml/test_l0.py
+python3.11 xml/extract.py --xml data/xml --data data/pilot --out data/extracted   # ~10 s, all economies
+python3.11 xml/test_extract.py
 ```
 
 **Result on generator 0.4.0 data:** 244,239 documents (240,901 invoices, 2,338 credit notes) across the five economies, **all valid**.

@@ -1,0 +1,21 @@
+{
+ "economy_id": "calibration_1",
+ "extractor_version": "0.1.0",
+ "documents_l0": 50324,
+ "rejected_by_l0": 0,
+ "invoices": 49842,
+ "credit_notes": 482,
+ "invoice_lines": 89596,
+ "vat_breakdowns": 49842,
+ "source_manifest_sha256": "695089457e1cc586426285ee80795c4ea609351ee21ff82ebaa77fcbbec5d903",
+ "l0_results_sha256": "96590a968b121ae0d31b510269d4a13a4ff5adba79b03533a64ee4ab564e12e4",
+ "tables": {
+  "companies": "ff5aeca99263d1e62d65b6275167dac58e0729776d75b22a17d3493e8eb0792f",
+  "company_attributes": "8ff0b06f7460aa9018fdc226bd9f9d4d6beec48f2857a84864cfd5193aa9eaab",
+  "credit_notes": "9d352ae8600b0c5f99fd1ea69097d241fb292144887604b130dc6ac945743613",
+  "invoice_lines": "e300c9ce8363f8267d6ee1fc3e58ebaa4bbd0a380e6ceece60fb6cf5874920af",
+  "invoices": "3f99d0b6a0b238fe3c7d3b1089f4b5ecfc6f4554232ee39085041a5cb9871943",
+  "vat_breakdowns": "e86ef72dd79d4bef621039789f7a2474bd681e96b989bc1b41eab0bb203c384e",
+  "vat_returns": "45558cf10c887e619276a3799fa6f2e38b344d2aa86b4e6f7bc6b171954a9ea0"
+ }
+}

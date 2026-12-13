@@ -1,6 +1,6 @@
 # L0 pre-check (PINT AE 1.0.4, official rules)
 
-Waived by design (D23, no TRNs): ibr-134-ae, ibr-135-ae, ibr-149-ae. Every other rule is fatal.
+Waived: none (D24, synthetic TRNs). Every rule is fatal.
 
 | Economy | Invoices | Credit notes | Valid | Invalid | Rules failed (not waived) | Schema errors |
 |---|---|---|---|---|---|---|

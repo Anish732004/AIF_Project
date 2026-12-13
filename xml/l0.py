@@ -6,14 +6,17 @@ L0 pre-check on each one (owner: Nandana).
 L0 = the official validation, exactly as xml/check_artefacts.py proves it on the 30
 official examples: the UBL 2.1 schema, then both PINT AE Schematron rule sets (302
 rules, all fatal). A document passes L0 when the schema passes and the only fatal rules
-that fire are the three waived by design for our synthetic identities (D23):
-ibr-134-ae, ibr-135-ae, ibr-149-ae. Any other failure makes the document invalid.
+that fire are in WAIVED. Since D24 (synthetic TRNs, Pre-check scheme) WAIVED is empty:
+every official rule is fatal. Any failure makes the document invalid.
 
 Writes
   <out>/<economy>/invoices/<id>.xml, <out>/<economy>/credit_notes/<id>.xml   (not in git)
   <out>/<economy>/l0_results.parquet   one row per document: document_id, kind, valid,
                                        fatal (non-waived rule ids), waived, schema_errors,
                                        xml_path (relative to <out>/..), xml_checksum (sha256)
+  <out>/<economy>/invoice_claims.parquet, credit_note_claims.parquet
+                                       side tables: the buyer's claim / adjust quarter, which
+                                       no e-invoice carries (field map section 2)
   <out>/l0_report.md                   summary per economy
 Exit code 0 only if every generated document is valid.
 """
@@ -29,10 +32,10 @@ from pathlib import Path
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from render import (credit_note_docs, invoice_docs, load_tables,  # noqa: E402
-                    render_credit_note, render_invoice)
+from render import (claim_tables, credit_note_docs, invoice_docs,  # noqa: E402
+                    load_tables, render_credit_note, render_invoice)
 
-WAIVED = {"ibr-134-ae", "ibr-135-ae", "ibr-149-ae"}
+WAIVED: set[str] = set()    # D24: nothing waived (D23 waived ibr-134/135/149-ae)
 KINDS = {"invoice": ("invoices", invoice_docs, render_invoice),
          "creditnote": ("credit_notes", credit_note_docs, render_credit_note)}
 
@@ -94,6 +97,8 @@ def run_economy(data: Path, out: Path, eco: str, workers: int, chunk: int = 500)
     res = pd.DataFrame(rows)
     res.insert(0, "economy_id", eco)
     res.to_parquet(out / eco / "l0_results.parquet", index=False)
+    for name, df in claim_tables(t).items():
+        df.to_parquet(out / eco / f"{name}.parquet", index=False)
     return res
 
 
@@ -107,7 +112,7 @@ def main(argv=None) -> int:
     data, out = Path(a.data), Path(a.out)
     ecos = a.economies.split(",") if a.economies else sorted(p.name for p in data.iterdir() if (p / "business").is_dir())
     lines = ["# L0 pre-check (PINT AE 1.0.4, official rules)", "",
-             f"Waived by design (D23, no TRNs): {', '.join(sorted(WAIVED))}. Every other rule is fatal.", "",
+             f"Waived: {', '.join(sorted(WAIVED)) or 'none (D24, synthetic TRNs)'}. Every rule is fatal.", "",
              "| Economy | Invoices | Credit notes | Valid | Invalid | Rules failed (not waived) | Schema errors |",
              "|---|---|---|---|---|---|---|"]
     ok = True

@@ -8,9 +8,12 @@ gives the same bytes (and so the same checksum).
 
     (library; run through xml/l0.py)
 
-Synthetic identity (decision D23): no TRN (PartyTaxScheme omitted); the Peppol endpoint
-(IBT-034/049) and the legal registration identifier (IBT-030/047) carry the SYN- company
-ID. Exactly three official rules then fail by design: ibr-134-ae, ibr-135-ae, ibr-149-ae.
+Synthetic identity (decision D24, replaces D23; Pre-check scheme): every party carries a
+synthetic TRN "199" + 7-digit company serial + "00003" (IBT-031/048, 15 digits, starts 1,
+ends 03 as ibr-132-ae requires) and a Peppol endpoint equal to the TRN's first 10 digits
+(IBT-034/049, scheme 0235, the TIN). The legal registration identifier (IBT-030/047)
+stays the SYN- company ID. No official rule is waived. The extractor (xml/extract.py)
+recovers the company ID from the TRN with `company_from_trn`.
 """
 from __future__ import annotations
 
@@ -82,6 +85,23 @@ def line_vat(nets: list[int], total_vat: int) -> list[int]:
     return v
 
 
+TRN_PREFIX, TRN_SUFFIX = "199", "00003"   # synthetic TRN range (Pre-check scheme, D24)
+COMPANY_PREFIX = "SYN-C-"
+
+
+def trn(company_id: str) -> str:
+    """SYN-C-0114 -> 199000011400003 (synthetic TRN, D24)."""
+    assert company_id.startswith(COMPANY_PREFIX), company_id
+    serial = int(company_id[len(COMPANY_PREFIX):])
+    assert 0 < serial < 10**7, company_id
+    return f"{TRN_PREFIX}{serial:07d}{TRN_SUFFIX}"
+
+
+def endpoint(company_id: str) -> str:
+    """Peppol endpoint (IBT-034/049) = the TRN's first 10 digits, i.e. the TIN."""
+    return trn(company_id)[:10]
+
+
 def doc_uuid(economy: str, doc_id: str) -> str:
     return str(uuid.uuid5(uuid.NAMESPACE_URL, f"syn://{economy}/{doc_id}"))
 
@@ -104,12 +124,15 @@ def cac(parent, tag):
 
 def _party(parent, role_tag, p):
     party = cac(cac(parent, role_tag), "Party")
-    cbc(party, "EndpointID", p["company_id"], schemeID="0235")
+    cbc(party, "EndpointID", endpoint(p["company_id"]), schemeID="0235")
     addr = cac(party, "PostalAddress")
     cbc(addr, "StreetName", p["address_token"])
     cbc(addr, "CityName", p["emirate"])
     cbc(addr, "CountrySubentity", EMIRATE_CODE[p["emirate"]])
     cbc(cac(addr, "Country"), "IdentificationCode", "AE")
+    pts = cac(party, "PartyTaxScheme")                       # IBT-031 / IBT-048: synthetic TRN (D24)
+    cbc(pts, "CompanyID", trn(p["company_id"]))
+    cbc(cac(pts, "TaxScheme"), "ID", "VAT")
     legal = cac(party, "PartyLegalEntity")
     cbc(legal, "RegistrationName", f"SYN Company {p['company_id']}")
     cbc(legal, "CompanyID", p["company_id"], schemeAgencyID="TL",
@@ -268,3 +291,11 @@ def credit_note_docs(t: dict[str, pd.DataFrame], economy: str):
                "supplier": reg.party(o.supplier_id, d), "buyer": reg.party(o.buyer_id, d),
                "goods_category": first_cat[r.invoice_id],
                "net_fils": to_fils(r.net_adjustment), "vat_fils": to_fils(r.vat_adjustment)}
+
+
+def claim_tables(t: dict[str, pd.DataFrame]) -> dict[str, pd.DataFrame]:
+    """The two quarters no e-invoice carries (field map section 2): when the buyer claims the
+    invoice's VAT and when the buyer reverses a credit note. They come from the buyer's VAT
+    return, so they travel beside the XML as side tables, which the extractor joins."""
+    return {"invoice_claims": t["invoices"][["economy_id", "invoice_id", "buyer_claim_period"]].copy(),
+            "credit_note_claims": t["credit_notes"][["economy_id", "credit_note_id", "buyer_adjust_period"]].copy()}
