@@ -488,10 +488,11 @@ def _used_company_periods(state):
     return n
 
 
-def apply_fraud(state, extra: dict | None = None) -> None:
+def apply_fraud(state, extra: dict | None = None, weights: dict | None = None) -> None:
     """Add schemes family by family until about cfg.suspicious_share of used
-    company-periods are suspicious. `extra` adds more builders (family -> function);
-    every family then gets an equal share of the same budget."""
+    company-periods are suspicious. `extra` adds more builders (family -> function).
+    Every family gets an equal share of the same budget, unless `weights` (family ->
+    relative weight, default 1) is given (0.6.1: test economies only)."""
     cfg = state.cfg
     if not cfg.has_fraud or cfg.suspicious_share <= 0:
         return
@@ -503,11 +504,15 @@ def apply_fraud(state, extra: dict | None = None) -> None:
         target = cfg.suspicious_share * _used_company_periods(state)
         if book.total() >= target:
             break
-        quota = target / len(families)
         live = [f for f in families if fails[f] < 25]   # 0.5.0: a family that keeps failing is dropped
         if not live:
             break
-        fam = min(live, key=lambda f: len(book.cps[f]) / quota)
+        if weights:
+            w_all = sum(weights.get(f, 1.0) for f in families)
+            fam = min(live, key=lambda f: len(book.cps[f]) / (target * weights.get(f, 1.0) / w_all))
+        else:
+            quota = target / len(families)
+            fam = min(live, key=lambda f: len(book.cps[f]) / quota)
         before = book.total()
         builders[fam](state, book)
         fails[fam] = fails[fam] + 1 if book.total() == before else 0

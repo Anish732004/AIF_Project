@@ -1,6 +1,6 @@
 # Held-out families F5 and F7, and honest edge case L8: specification
 
-**Generator 0.5.0, 12 Dec 2026. Author: Nandana (blind design, decision D8, proposal Section 3.5).**
+**Generator 0.5.0, 12 Dec 2026; F7 revised 14 Dec 2026 (held-out version 0.6.1). Author: Nandana (blind design, decision D8, proposal Section 3.5).**
 **Defender builders must not read this file or `vatgen/heldout.py`.** They see only the one-line
 typologies in proposal Table 3 and the L8 entry in `CHANGELOG.md`.
 
@@ -18,18 +18,21 @@ features or results. Code: F5 and F7 in `vatgen/heldout.py`; L8 in `vatgen/edge_
 - Test economies have the same size and settings as training (3,000 honest companies, about 50,000
   invoices, all edge cases). They are written to `data/heldout/`, which is git-ignored apart from the
   manifests (whose content hashes seal the data) and the checks report.
-- **Budget:** the suspicious share stays at 5% of used company-periods (P05–P08). The seven families
-  share it **equally** (about 1/7 each, about 90 company-periods per family), added in turn as in
-  training. So F5 and F7 together are about 2/7 of the suspicious company-periods, and each training
-  family gets 5/7 of what it gets in training (training: about 125 each). Equal shares mean that no
-  family dominates per-family recall and the held-out result is not driven by sheer volume.
+- **Budget (0.6.1):** the suspicious share stays at 5% of used company-periods (P05–P08). Families
+  are added in turn as in training, each towards its quota. F7 has weight 2.5 and every other family
+  weight 1, so F7 gets 2.5/8.5 = **about 29%** (about 180 company-periods, about 30 loops) and F1–F4,
+  F5 and F6 about **12% each** (about 70–75 company-periods; training families get about 125 in
+  training). In 0.5.0–0.6.0 all seven shared equally, which gave only 12–16 loops: too few for a
+  per-family result. F7 schemes are larger (3–5 members over 1–3 quarters), so equal company-period
+  shares meant few loops. The weights apply only in test economies.
 
-| | test | final_test |
+| Current data (0.6.0 market, held-out 0.6.1) | test | final_test |
 |---|---|---|
-| Suspicious used company-periods | 618 of 12,356 (5.0%) | 621 of 12,374 (5.0%) |
-| F5 schemes (genuine / collusive), credit notes | 27 (15 / 12), 54 | 28, 49 |
-| F7 loops, loop invoices | 16, 200 | 15, 178 |
-| VAT lost: F5 / F7 | AED 56,134 / 52,360 | AED 38,777 / 32,037 |
+| Suspicious used company-periods | 615 of 12,249 (5.0%) | 617 of 12,186 (5.1%) |
+| F5 schemes (genuine / collusive), credit notes | 21 (12 / 9), 38 | 23 (11 / 12), 36 |
+| F7 loops (3 / 4 / 5 members), loop invoices | 31 (20 / 7 / 4), 356 | 32 (18 / 11 / 3), 369 |
+| F7 shells: bare / front | 43 / 32 | 36 / 37 |
+| VAT lost: F5 / F7 | AED 31,938 / 124,953 | AED 21,592 / 79,243 |
 
 ## 2. F5 Credit-note manipulation after filing
 
@@ -88,14 +91,25 @@ turnover and VAT credits with no economic purpose. Every invoice is a valid tax 
 - Loop length 3 (60%), 4 (30%) or 5 (10%).
 - Position 0, the **beneficiary**: an established business (registered before P01, with purchase
   history). In loops of 4–5, a second established business joins in 40% of loops.
-- The others are **shells** made for the scheme (as in the training families: most registered 2–17
-  weeks before first use, about 30% older dormant registrations). The shell just before the
-  beneficiary is the **defaulter**.
+- The others are **shells**, with the 0.6.0 shell profiles that fit a loop (0.6.1; drawn from
+  `config.shell_profile_shares` restricted to these two, so about 53% bare and 47% front):
+  - *bare*: registered for the scheme, 2–17 weeks before first use, or an older dormant registration
+    (about 30%); a few cover sales in 40% of cases and small input purchases in about half.
+  - *front*: registered 120–540 days before its first loop sale, trades with 2–6 ordinary customers
+    from about a month after registering until the loop ends, and buys real inputs worth 50–90% of
+    its sales (the 0.6.0 machinery: `_scheme_shell`, `_front_trade`, `add_shell_purchases`).
+  - *hijacked* (a real business's registration) is **not used** in F7. In F1/F2 a hijacked number only
+    issues sales the owner never sees. A loop member must also **receive** invoices; under
+    e-invoicing they are delivered to the registered business's own system, so the real owner would
+    see the loop in its books. And if the owner simply left those purchases unclaimed, the loop's VAT
+    loss would shrink to the small margin, so the point of loss would no longer be clear.
+  The shell just before the beneficiary is the **defaulter** (bare or front).
 - Each link sells a category its seller's industry sells and its buyer's industry buys, so no
   industry-goods mismatch is generated (consistent with the training families).
-- In 25% of loops with 2+ shells the shells share a contact token (one organiser). About 40% of
-  shells also make a few cover sales to innocent businesses and about half buy some inputs, exactly
-  as in the training families (labelled normal).
+- In 25% of loops with 2+ shells the shells share a contact token (one organiser). Cover sales and
+  input purchases follow the profile, exactly as in the training families (labelled normal).
+- The scheme parameters record `shell_profiles` and `member_profiles` (in loop order) and
+  `heldout_version` 0.6.1.
 - All loop members are `fraudulent = true` (a ring is organised; D14 style).
 
 **Amounts and timing.** Runs for 1–3 consecutive quarters in P05–P08; 1–3 turns per quarter. A turn
@@ -141,12 +155,15 @@ adjusts the value in narrow cases).
 Generator (`vatgen/checks.py`, `heldout.heldout_checks`): no F5/F7 in non-test economies and at least
 2 schemes of each in test; F5 buyers never reverse and suppliers always adjust; returns show exactly
 that; credit notes are issued after the claim return was due; every F5 scheme and every F7 loop loses
-VAT; every F7 loop is one closed directed cycle of 3+ scheme members; held-out fraud only in P05–P08;
+VAT; every F7 loop is one closed directed cycle of 3+ scheme members; F7 shells are bare or front only,
+fronts registered 120+ days before their first loop sale and selling to ordinary customers (0.6.1);
+held-out fraud only in P05–P08;
 L8 records normal, members not fraudulent, never suspicious, trade both ways or round the triangle, at
 least 90% of the configured count. Plus every existing check.
 
 ## 6. Open points for Nandana
 
+- The F7 budget weight (2.5) and the choice to leave hijacked registrations out of F7 (0.6.1).
 - The label-quarter rule above (credit-note quarter; plus the claim quarter if collusive) is my
   choice; confirm it or replace it with the team's lost rule.
 - The held-out code sits in the same repository, and the manifests give the seeds, so anyone could

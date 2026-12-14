@@ -8,7 +8,8 @@ F5  Credit-note manipulation after filing: a purchase supports the buyer's
     reduces it by credit note and lowers its own output VAT, but the buyer
     never reverses the input VAT. VAT lost: the credit note's VAT.
 F7  Circular invoice chains: invoices go round a closed loop of 3-5
-    companies. One shell in the loop (the defaulter) under-declares or stops
+    companies (shells: 0.6.0 profiles bare or front, from 0.6.1). One shell in
+    the loop (the defaulter) under-declares or stops
     filing, so the VAT on its loop sales, which the next member reclaims, is
     never declared. VAT lost: that undeclared output VAT.
 """
@@ -22,12 +23,20 @@ import pandas as pd
 
 from .calendar import due_date, quarter_end, quarter_of, quarter_start, random_date
 from .edge_cases import REASONS_FULL, REASONS_PARTIAL, _purchases, _trade_graph
-from .fraud import _cover_sales, _new_shell, _pick_buyer
+from .fraud import _cover, _pick_buyer, _scheme_shell
 from .industries import INDUSTRIES
 from .market import active_window
 from .trade import make_lines
 
 HELDOUT = ("F5", "F7")
+HELDOUT_VERSION = "0.6.1"     # F7 shell profiles and budget weight (the package version string stays 0.6.0)
+# 0.6.1: share of the 5% suspicious budget, relative to 1 for every other family.
+# With six other families, F7 gets 2.5 / 8.5 = about 29% and each other family about 12%.
+BUDGET_WEIGHTS = {"F7": 2.5}
+# 0.6.1: F7 shells use the 0.6.0 profiles that fit a loop. "hijacked" is left out: a loop
+# member must also RECEIVE invoices, and under e-invoicing those reach the real owner's
+# system, so the owner would see the loop in its books (see HELDOUT_SPEC.md).
+F7_PROFILES = ("bare", "front")
 
 
 # ---------------------------------------------------------------- helpers
@@ -232,11 +241,11 @@ def f7(state, book):
 
     mode = "under_declare" if rng.random() < 0.6 else "not_filed"
     frac = float(rng.choice([0.0, rng.uniform(0.1, 0.4)])) if mode == "under_declare" else None
-    shells = []
+    shells, profile = [], {}
     for p in range(k):
         if members[p] is None:
             cat = INDUSTRIES[cyc[p]][1][0]
-            members[p] = _new_shell(state, cat, first_use, bool(rng.random() < cfg.aged_shell_share))
+            members[p], profile[members[p]], _ = _scheme_shell(state, cat, first_use, F7_PROFILES)
             shells.append(members[p])
     shared = None
     if len(shells) >= 2 and rng.random() < 0.25:     # one organiser: shells share a contact
@@ -246,8 +255,10 @@ def f7(state, book):
                 a["attribute_token"] = shared
     defaulter = members[k - 1]
     roles = {members[0]: "loop_beneficiary", defaulter: "loop_defaulter"}
-    sid = _scenario(state, "F7", {"loop_length": k, "quarters": qs, "turns": len(turns),
-                                  "established_members": len(est_pos), "loss": mode,
+    sid = _scenario(state, "F7", {"heldout_version": HELDOUT_VERSION, "loop_length": k, "quarters": qs,
+                                  "turns": len(turns), "established_members": len(est_pos), "loss": mode,
+                                  "shell_profiles": [profile[x] for x in shells],
+                                  "member_profiles": [profile.get(m, "established") for m in members],
                                   "declared_fraction": None if frac is None else round(frac, 2),
                                   "shells_share_contact": shared is not None},
                     [(m, roles.get(m, "loop_member"), True) for m in members])
@@ -270,9 +281,13 @@ def f7(state, book):
 
     active = sorted({quarter_of(cfg, t[k - 1]) for t in turns})
     for sh in shells:
+        # Cover trade by profile (0.6.0 machinery): a front trades with several ordinary
+        # customers from soon after it registers; a bare shell sometimes makes a few cover
+        # sales. Front input purchases follow in fraud.add_shell_purchases. The mode only sets
+        # vat_consistency: the defaulter's own returns are wrong in its active quarters.
         sh_q = sorted({quarter_of(cfg, t[members.index(sh)]) for t in turns})
-        _cover_sales(state, sh, INDUSTRIES[state.companies[sh]["industry"]][1][0], sh_q,
-                     "under_declare" if sh == defaulter else "not_pay")   # mode only sets vat_consistency
+        _cover(state, sh, profile[sh], INDUSTRIES[state.companies[sh]["industry"]][1][0], sh_q,
+               "under_declare" if sh == defaulter else "not_pay")
     for q in active:
         state.return_overrides[(defaulter, q)] = ({"filing_status": "not_filed"} if mode == "not_filed"
                                                   else {"declared_output_fraction": frac})
@@ -286,6 +301,11 @@ def f7(state, book):
 # ---------------------------------------------------------------- entry points
 def heldout_builders(cfg) -> dict:
     return {"F5": f5, "F7": f7} if cfg.has_heldout else {}
+
+
+def heldout_weights(cfg) -> dict:
+    """Budget weights for apply_fraud; empty (equal shares, as before) outside test economies."""
+    return dict(BUDGET_WEIGHTS) if cfg.has_heldout else {}
 
 
 def heldout_checks(t: dict[str, pd.DataFrame], cfg) -> list[tuple[str, str, str]]:
@@ -371,6 +391,33 @@ def heldout_checks(t: dict[str, pd.DataFrame], cfg) -> list[tuple[str, str, str]
     check("F7: every loop loses VAT at its defaulter",
           set(lost7) == set(sc[sc.family == "F7"].scenario_id) and all(v > 0 for v in lost7.values()),
           f"AED {sum(lost7.values()) / 100:,.2f}")
+    # 0.6.1: F7 shell profiles (bare or front; never hijacked); fronts are seasoned and trade.
+    # scenario_members lists each loop in loop order; parameters.member_profiles gives each
+    # position's profile ("established", "bare" or "front").
+    par7 = sc[sc.family == "F7"].set_index("scenario_id").parameters.map(json.loads)
+    reg = t["business/companies"].set_index("company_id").registration_date
+    first_sale = inv7.groupby("supplier_id").issue_date.min()
+    sellers_to = inv.groupby("supplier_id").buyer_id.nunique()
+    counts = {"bare": 0, "front": 0, "other": 0}
+    seasoned, trades = True, True
+    for sid, x in par7.items():
+        sm = mem[mem.scenario_id == sid].company_id.tolist()
+        mp = x.get("member_profiles", [])
+        if len(mp) != len(sm):
+            seasoned = False
+            continue
+        for c, prof in zip(sm, mp):
+            if prof == "established":
+                continue
+            counts[prof if prof in counts else "other"] += 1
+            if prof == "front":
+                seasoned &= (pd.Timestamp(first_sale[c]) - pd.Timestamp(reg[c])).days >= 120
+                trades &= int(sellers_to.get(c, 0)) >= 3      # its loop buyer + ordinary customers
+    check("F7: shells use only the bare or front profile (no hijacked registrations)",
+          counts["other"] == 0 and counts["bare"] + counts["front"] > 0,
+          f"bare:{counts['bare']}, front:{counts['front']}")
+    check("F7: front shells registered 120+ days before their first loop sale and sell to ordinary customers",
+          seasoned and trades)
     check("Held-out fraud only in used quarters (P05-P08)",
           bool(pd.concat([inv7.supplier_period, cn5.supplier_adjust_period]).map(lambda p: int(p[1:]) > cfg.history_quarters).all()))
     return res

@@ -1,5 +1,21 @@
 # Generator changelog
 
+## 0.6.1 (14 Dec 2026, Nandana): held-out F7 consistency fix (test economies only)
+
+Decided **before any result on the test economies**, as a consistency fix with 0.6.0 (whose shell
+profiles had been applied to F1–F4 but not to the held-out F7).
+
+- **F7 Circular invoice chains:** loop shells now use the 0.6.0 shell profiles that fit a loop, and
+  F7 has a larger share of the 5% suspicious budget in the test economies (about 30 loops per test
+  economy instead of 12–16). Details only in `vatgen/HELDOUT_SPEC.md` (Nandana only).
+- F5 unchanged. `fraud.apply_fraud` accepts optional per-family budget weights; none are given
+  outside the test economies.
+- Only `test` and `final_test` were regenerated. The five pilot economies regenerate byte-identical
+  to their committed manifests (checked). `GENERATOR_VERSION` stays "0.6.0", because it is written
+  into every record label and a bump would change the pilot data; the F7 scenario parameters carry
+  `heldout_version` 0.6.1 instead.
+- All generator checks pass on both test economies (new: F7 shell-profile checks).
+
 ## 0.6.0 (13 Dec 2026, Nandana): realistic honest firms and realistic shells
 
 Why: on 0.5.0 data the v0 defender was near-perfect (V3 not met). Honest and fraudulent sellers

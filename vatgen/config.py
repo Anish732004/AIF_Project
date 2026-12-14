@@ -118,7 +118,8 @@ PILOT_ECONOMIES = [
                   suspicious_share=0.0, scenario_invoice_reserve=0.04),
     # Held-out test economies (0.5.0): same size and mix as training, plus F5 and F7.
     # Written to data/heldout/, which the defender team must not read (only manifests are committed).
-    # The 5% suspicious budget is shared equally by the seven families (see vatgen/HELDOUT_SPEC.md).
+    # The 5% suspicious budget is shared by the seven families with held-out weights (0.6.1; see
+    # vatgen/heldout.py, read by Nandana only).
     EconomyConfig("test", "test", seed=6606),
     EconomyConfig("final_test", "test", seed=7707),
 ]

@@ -15,7 +15,7 @@ from .checks import run_checks
 from .config import GENERATOR_VERSION, PILOT_ECONOMIES
 from .edge_cases import apply_edge_cases
 from .fraud import apply_fraud
-from .heldout import heldout_builders, heldout_checks
+from .heldout import heldout_builders, heldout_checks, heldout_weights
 from .finalize import build_tables, table_hash, write_economy
 from .labels import build_labels
 from .market import build_companies
@@ -29,7 +29,8 @@ def generate(cfg) -> dict:
     build_companies(state)
     generate_normal_trade(state)
     apply_edge_cases(state)
-    apply_fraud(state, heldout_builders(cfg))   # F1-F4, F6 (+ F5, F7 in test only); none in calibration
+    # F1-F4, F6 (+ F5, F7 and their budget weights in test only); none in calibration
+    apply_fraud(state, heldout_builders(cfg), heldout_weights(cfg))
     returns, payments = build_returns(state)
     record_labels, cp_labels = build_labels(state, returns)
     return build_tables(state, returns, payments, record_labels, cp_labels)
