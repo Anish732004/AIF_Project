@@ -23,6 +23,16 @@ from .data import SCORED
 BUDGET = 0.01
 
 
+def _names(flags: pd.DataFrame, labels: dict | None = None, sep: str = ",") -> pd.Series:
+    """Per row, the names of the true columns joined by sep (column order). A missing
+    value counts as true, as Python's truth test treats NaN."""
+    out = pd.Series("", index=flags.index, dtype=object)
+    for c in flags.columns:
+        on = flags[c].astype(object).where(flags[c].notna(), True).astype(bool).to_numpy()
+        out = out + np.where(on, (labels or {}).get(c, c) + sep, "")
+    return out.str[:-len(sep)].where(out != "", "") if len(out) else out
+
+
 def invoice_scores(t, scores: dict, inv_rules: pd.DataFrame, variant: str, version: str) -> pd.DataFrame:
     inv = t["invoices"]
     period = inv.buyer_claim_period.fillna(inv.supplier_period)
@@ -30,7 +40,7 @@ def invoice_scores(t, scores: dict, inv_rules: pd.DataFrame, variant: str, versi
                        "supplier_id": inv.supplier_id, "buyer_period": period,
                        "l2_score": scores["l2"], "l2_lr_score": scores["l2_lr"], "l3_score": scores["l3"]})
     ir = inv_rules.reindex(inv.invoice_id.values)
-    df["rules_fired"] = [",".join(c for c in ir.columns if row[c]) for _, row in ir.iterrows()]
+    df["rules_fired"] = _names(ir).to_numpy()
     df["defender"] = f"{variant} v{version}"
     return df.reset_index(drop=True)
 
@@ -40,8 +50,12 @@ def company_periods(t, inv_scores: pd.DataFrame, ret_rules: pd.DataFrame | None)
     cp = ret.loc[ret.period.isin(SCORED), ["economy_id", "company_id", "period"]].copy()
     s = inv_scores.rename(columns={"buyer_id": "company_id", "buyer_period": "period"})
     agg = s.groupby(["company_id", "period"]).agg(max_l2=("l2_score", "max"), max_l2_lr=("l2_lr_score", "max"),
-                                                  max_l3=("l3_score", "max"), n_purchases=("invoice_id", "size"),
-                                                  inv_rules=("rules_fired", lambda x: ",".join(sorted({r for v in x for r in v.split(",") if r}))))
+                                                  max_l3=("l3_score", "max"), n_purchases=("invoice_id", "size"))
+    # Rules fired on any purchase of the company-period: distinct names, sorted.
+    fired = s.loc[s.rules_fired != "", ["company_id", "period", "rules_fired"]]
+    fired = fired.assign(rule=fired.rules_fired.str.split(",")).explode("rule")
+    fired = fired[fired.rule != ""].drop_duplicates(["company_id", "period", "rule"]).sort_values("rule", kind="stable")
+    agg["inv_rules"] = fired.groupby(["company_id", "period"]).rule.agg(",".join).reindex(agg.index).fillna("")
     cp = cp.merge(agg, on=["company_id", "period"], how="left")
     cp["n_purchases"] = cp.n_purchases.fillna(0).astype(int)
     for c in ["max_l2", "max_l2_lr", "max_l3"]:
@@ -49,7 +63,7 @@ def company_periods(t, inv_scores: pd.DataFrame, ret_rules: pd.DataFrame | None)
     cp["inv_rules"] = cp.inv_rules.fillna("")
     if ret_rules is not None:
         rr = ret_rules.set_index(["company_id", "period"])
-        fired = rr.apply(lambda row: ",".join(c for c in rr.columns if row[c]), axis=1).rename("ret_rules")
+        fired = _names(rr).rename("ret_rules")
         cp = cp.merge(fired, left_on=["company_id", "period"], right_index=True, how="left")
         cp["ret_rules"] = cp.ret_rules.fillna("")
     else:
@@ -87,5 +101,6 @@ def decide(cp: pd.DataFrame, th: dict) -> pd.DataFrame:
     cp["l2_alarm"] = cp.max_l2 > th["tau2"]
     cp["l3_alarm"] = cp.max_l3 > th["tau3"]
     cp["flagged"] = cp.l1_alarm | cp.l2_alarm | cp.l3_alarm
-    cp["triggered_by"] = cp.apply(lambda r: "+".join(n for n, a in (("L1", r.l1_alarm), ("L2", r.l2_alarm), ("L3", r.l3_alarm)) if a), axis=1)
+    cp["triggered_by"] = _names(cp[["l1_alarm", "l2_alarm", "l3_alarm"]],
+                                {"l1_alarm": "L1", "l2_alarm": "L2", "l3_alarm": "L3"}, sep="+")
     return cp

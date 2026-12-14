@@ -56,7 +56,7 @@ def per_invoice(t) -> pd.DataFrame:
     for c in CATEGORIES:
         P[f"p_cat_{c}"] = (first_cat.reindex(d.index) == c).astype(int)
     P["p_round_1000"] = ((d.net_amount % 1000) == 0).astype(int)
-    P["p_round_unit"] = (g.unit_price.apply(lambda u: (u % 1 == 0).all()).reindex(d.index)).astype(int)
+    P["p_round_unit"] = ((lines.unit_price % 1 == 0).groupby(lines.invoice_id).all().reindex(d.index)).astype(int)
     P["p_near_threshold"] = ((d.net_amount >= 0.9 * THRESHOLD) & (d.net_amount < THRESHOLD)).astype(int)
     P["p_over_threshold"] = (d.net_amount >= THRESHOLD).astype(int)
     q = d.supplier_period.map(pnum)
@@ -66,8 +66,12 @@ def per_invoice(t) -> pd.DataFrame:
     return P
 
 
-def history_and_graph(t) -> pd.DataFrame:
-    """Groups H and G, computed in one chronological pass."""
+def history_and_graph(t, emit: set | None = None) -> pd.DataFrame:
+    """Groups H and G, computed in one chronological pass.
+
+    emit: if given, clues are written only for these invoice ids (the running
+    state still goes through every invoice, so the values are the same as in a
+    full pass). Used by the frozen defender's incremental scoring."""
     inv = t["invoices"].sort_values(["issue_date", "invoice_id"]).reset_index(drop=True)
     comp = t["companies"].set_index("company_id")
     reg = comp.registration_date.to_dict()
@@ -123,58 +127,9 @@ def history_and_graph(t) -> pd.DataFrame:
     pair_net = defaultdict(list)                       # (s, b) -> [(date, net)]
     sells_to = defaultdict(set)                        # graph: s -> buyers
 
-    rows = []
-    for day, group in inv.groupby("issue_date", sort=True):
-        for r in group.itertuples():
-            s, b = r.supplier_id, r.buyer_id
-            age = (day - reg[s]).days
-            f = {"invoice_id": r.invoice_id}
-            # ---- H: supplier
-            f["h_supplier_age_days"] = age
-            f["h_supplier_young"] = int(age < YOUNG_DAYS)
-            f["h_supplier_prior_sales"] = sup_n[s]
-            f["h_supplier_log_prior_value"] = np.log1p(sup_value[s])
-            f["h_supplier_n_customers"] = len(sup_customers[s])
-            f["h_supplier_days_since_first_sale"] = (day - sup_first[s]).days if s in sup_first else -1
-            f["h_supplier_prior_purchases"] = bought_n[s]
-            f["h_supplier_near_threshold_share"] = (sup_near[s] / sup_n[s]) if sup_n[s] else 0.0
-            f["h_supplier_prior_credit_notes"] = bisect_left(cn_dates[s], day)
-            f["h_industry_goods_mismatch"] = int(cat[r.invoice_id] not in INDUSTRY_SELLS.get(industry[s], set()))
-            kr = [x for x in known_returns[s] if x[0] <= day]
-            f["h_supplier_max_declared_gap"] = max((x[1] for x in kr), default=0.0)
-            f["h_supplier_prior_not_filed"] = sum(x[2] for x in kr)
-            # ---- H: buyer
-            hist = buyer_hist[b]
-            last90 = [x for x in hist if (day - x[0]).days <= 90]
-            prior_year = [x for x in hist if 90 < (day - x[0]).days <= 455]
-            vat_now = sum(x[1] for x in last90) + r.vat_amount
-            avg_q = sum(x[1] for x in prior_year) / 4.0
-            f["h_buyer_input_vs_trailing"] = vat_now / (avg_q + 100.0)
-            f["h_buyer_young_supplier_share"] = (
-                (sum(x[1] for x in last90 if x[2]) + (r.vat_amount if age < YOUNG_DAYS else 0.0)) / vat_now
-                if vat_now else 0.0)
-            nets = [x[3] for x in hist]
-            f["h_amount_vs_buyer_median"] = r.net_amount / np.median(nets) if nets else 1.0
-            f["h_buyer_history_n"] = len(hist)
-            # ---- H: pair
-            f["h_pair_prior_invoices"] = len(pair_dates[(s, b)])
-            f["h_pair_invoices_30d"] = sum(1 for x in pair_dates[(s, b)] if (day - x).days <= 30)
-            f["h_pair_net_365d"] = sum(n for x, n in pair_net[(s, b)] if (day - x).days <= 365) + r.net_amount
-            # ---- G
-            firsts = buyer_first_from[b]
-            f["g_buyer_new_suppliers_90d"] = (sum(1 for x in firsts.values() if (day - x).days <= 90)
-                                              + (0 if s in firsts else 1))
-            total = sup_value[s] + r.net_amount
-            f["g_supplier_exclusivity"] = (sup_to_buyer[(s, b)] + r.net_amount) / total
-            lk = linked(s, day)
-            f["g_shared_attr_cluster"] = len(lk)
-            f["g_buyer_suppliers_sharing_attr"] = len(lk & set(firsts))
-            f["g_reg_cluster"] = sum(1 for x in firsts if x != s and abs((reg[x] - reg[s]).days) <= 60)
-            f["g_two_cycle"] = int(s in sells_to[b])                      # buyer has sold to its supplier
-            f["g_three_cycle"] = int(any(s in sells_to[x] for x in sells_to[b]))
-            rows.append(f)
-        # update state after the whole day
-        for r in group.itertuples():
+    def close_day(day, group):
+        """Update the running state with one day's invoices (after all of them are scored)."""
+        for r in group:
             s, b = r.supplier_id, r.buyer_id
             young = (day - reg[s]).days < YOUNG_DAYS
             sup_n[s] += 1; sup_value[s] += r.net_amount
@@ -186,6 +141,68 @@ def history_and_graph(t) -> pd.DataFrame:
             bought_n[b] += 1
             pair_dates[(s, b)].append(day); pair_net[(s, b)].append((day, r.net_amount))
             sells_to[s].add(b)
+
+    rows = []
+    day, group = None, []
+    for r in inv.itertuples():                       # sorted by issue date, then invoice id
+        if r.issue_date != day:
+            if group:
+                close_day(day, group)
+            day, group = r.issue_date, []
+        group.append(r)
+        if emit is not None and r.invoice_id not in emit:
+            continue
+        s, b = r.supplier_id, r.buyer_id
+        age = (day - reg[s]).days
+        f = {"invoice_id": r.invoice_id}
+        # ---- H: supplier
+        f["h_supplier_age_days"] = age
+        f["h_supplier_young"] = int(age < YOUNG_DAYS)
+        f["h_supplier_prior_sales"] = sup_n[s]
+        f["h_supplier_log_prior_value"] = np.log1p(sup_value[s])
+        f["h_supplier_n_customers"] = len(sup_customers[s])
+        f["h_supplier_days_since_first_sale"] = (day - sup_first[s]).days if s in sup_first else -1
+        f["h_supplier_prior_purchases"] = bought_n[s]
+        f["h_supplier_near_threshold_share"] = (sup_near[s] / sup_n[s]) if sup_n[s] else 0.0
+        f["h_supplier_prior_credit_notes"] = bisect_left(cn_dates[s], day)
+        f["h_industry_goods_mismatch"] = int(cat[r.invoice_id] not in INDUSTRY_SELLS.get(industry[s], set()))
+        kr = [x for x in known_returns[s] if x[0] <= day]
+        f["h_supplier_max_declared_gap"] = max((x[1] for x in kr), default=0.0)
+        f["h_supplier_prior_not_filed"] = sum(x[2] for x in kr)
+        # ---- H: buyer
+        hist = buyer_hist[b]
+        last90 = [x for x in hist if (day - x[0]).days <= 90]
+        prior_year = [x for x in hist if 90 < (day - x[0]).days <= 455]
+        vat_now = sum(x[1] for x in last90) + r.vat_amount
+        avg_q = sum(x[1] for x in prior_year) / 4.0
+        f["h_buyer_input_vs_trailing"] = vat_now / (avg_q + 100.0)
+        f["h_buyer_young_supplier_share"] = (
+            (sum(x[1] for x in last90 if x[2]) + (r.vat_amount if age < YOUNG_DAYS else 0.0)) / vat_now
+            if vat_now else 0.0)
+        nets = [x[3] for x in hist]
+        f["h_amount_vs_buyer_median"] = r.net_amount / np.median(nets) if nets else 1.0
+        f["h_buyer_history_n"] = len(hist)
+        # ---- H: pair
+        f["h_pair_prior_invoices"] = len(pair_dates[(s, b)])
+        f["h_pair_invoices_30d"] = sum(1 for x in pair_dates[(s, b)] if (day - x).days <= 30)
+        f["h_pair_net_365d"] = sum(n for x, n in pair_net[(s, b)] if (day - x).days <= 365) + r.net_amount
+        # ---- G
+        firsts = buyer_first_from[b]
+        f["g_buyer_new_suppliers_90d"] = (sum(1 for x in firsts.values() if (day - x).days <= 90)
+                                          + (0 if s in firsts else 1))
+        total = sup_value[s] + r.net_amount
+        f["g_supplier_exclusivity"] = (sup_to_buyer[(s, b)] + r.net_amount) / total
+        lk = linked(s, day)
+        f["g_shared_attr_cluster"] = len(lk)
+        f["g_buyer_suppliers_sharing_attr"] = len(lk & set(firsts))
+        f["g_reg_cluster"] = sum(1 for x in firsts if x != s and abs((reg[x] - reg[s]).days) <= 60)
+        f["g_two_cycle"] = int(s in sells_to[b])                      # buyer has sold to its supplier
+        f["g_three_cycle"] = int(any(s in sells_to[x] for x in sells_to[b]))
+        rows.append(f)
+    if group:
+        close_day(day, group)
+    if not rows:
+        return pd.DataFrame(index=pd.Index([], name="invoice_id"))
     return pd.DataFrame(rows).set_index("invoice_id")
 
 
