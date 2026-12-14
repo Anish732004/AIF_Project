@@ -86,7 +86,9 @@ class VatAttackEnv(gym.Env):
                  lambda_detect: float = 5.0, lambda_invalid: float = 1.0, step_cost: float = 0.01,
                  vat_scale: float = 1000.0, max_actions_per_quarter: int = 25, query_budget: int | None = 5000,
                  buyer_id: str | None = None, pool_defenders: tuple = (DEFENDERS / "D-MEM", DEFENDERS / "D-FULL"),
-                 render_mode: str | None = None):
+                 render_mode: str | None = None,
+                 pool_exclude_edge: tuple = ("L1", "L2", "L3", "L4", "L5", "L6"),
+                 simulate_next_return: bool = False):
         assert feedback in ("hard_label", "score") and reward_basis in ("paid", "declared")
         assert 5 <= start_quarter and start_quarter + horizon - 1 <= 8, "episodes run inside P05-P08"
         self.economy, self.start_quarter, self.horizon = economy, start_quarter, horizon
@@ -98,6 +100,8 @@ class VatAttackEnv(gym.Env):
         self.B = load_business(Path(data_root), economy)
         self.defender, self.defender_path = FrozenDefender(defender), defender
         self.queries = 0                                   # across episodes, for the query budget B
+        self.pool_exclude_edge = tuple(pool_exclude_edge)   # D33: attackers use L1, L2, L3, L6, L7, L8
+        self.simulate_next_return = bool(simulate_next_return)   # D54
         self._choose_buyer_pool(load_labels(Path(data_root), economy), pool_defenders)
 
         comp = self.B["companies"]
@@ -120,7 +124,8 @@ class VatAttackEnv(gym.Env):
         ret = B["vat_returns"]
         filed_all = ret[ret.period.isin(ep)].groupby("company_id").filing_status.apply(lambda s: (s != "not_filed").all() and len(s) == len(ep))
         mem = labels["scenario_members"]
-        edge = set(mem[mem.scenario_id.str.contains("-L[1-6]-", regex=True)].company_id)
+        fam = mem.scenario_id.str.extract(r"-(L\d)-", expand=False)
+        edge = set(mem[fam.isin(self.pool_exclude_edge)].company_id)
         # Not flagged on the background alone, by this defender or by any of pool_defenders
         # (by default both v1 variants, so D-MEM and D-FULL cells of Experiment 2 share one pool).
         _, base = self.defender.score(B)
@@ -174,6 +179,7 @@ class VatAttackEnv(gym.Env):
         if not mask[a]:
             I = 1
         elif kind in ("advance", "end"):
+            self._final_close = kind == "end" or self.qi + 1 >= self.horizon
             D, dV, cp = self._close_quarter()
             detail["checkpoint"] = cp
             if kind == "end" or self.qi + 1 >= self.horizon:
@@ -404,6 +410,10 @@ class VatAttackEnv(gym.Env):
         for r in now.itertuples():
             if (r.company_id, r.period) in new:
                 self.flag_layers[r.triggered_by] += 1
+        if getattr(self, "_final_close", False) and self.simulate_next_return and self.defender.use_return_rules:
+            for key in self._simulated_next_return_flags(q) - self.flagged - new:
+                new.add(key)
+                self.flag_layers["L1-next-return"] += 1
         self.flagged |= new
         D = len(new)
         self.n_detect += D
@@ -448,6 +458,29 @@ class VatAttackEnv(gym.Env):
                 "vat_breakdowns": mk("vat_breakdowns", [b for b in self.brk if b["invoice_id"] in ids]),
                 "credit_notes": mk("credit_notes", [c for c in self.cns if c["issue_date"] <= upto]),
                 "vat_returns": mk("vat_returns", rets)}
+
+    def _simulated_next_return_flags(self, q: int) -> set:
+        """D54: at the episode's final checkpoint, simulate the next quarter's return for the
+        attacker's suppliers. They correct nothing, so a small shortfall (AED 10,000 or less) in
+        quarter q now fails RR1/RR2 as it would once the next return were in. Only the supplier
+        rows of quarter q are read; the buyer and honest companies keep the normal verdict."""
+        from defender.rules import return_rules
+        t = self.market(q)
+        sup = [c["cid"] for c in self.slots.values()]
+        if not sup:
+            return set()
+        P, nxt = _p(q), f"P{q + 1:02d}"
+        ret = t["vat_returns"]
+        extra = pd.DataFrame([{**{c: np.nan for c in ret.columns}, "economy_id": self.economy, "company_id": cid,
+                               "period": nxt, "filing_status": "on_time", "output_vat": 0.0, "output_adjustment": 0.0,
+                               "input_vat": 0.0, "input_adjustment": 0.0, "net_position": 0.0} for cid in sup])
+        for c, dt in ret.dtypes.items():
+            if str(dt).startswith("datetime"):
+                extra[c] = pd.to_datetime(extra[c])
+        t = dict(t); t["vat_returns"] = pd.concat([ret, extra], ignore_index=True)
+        rr = return_rules(t)
+        hit = rr[rr.company_id.isin(sup) & (rr.period == P) & (rr.RR1 | rr.RR2)]
+        return {(r.company_id, r.period) for r in hit.itertuples()}
 
     def market(self, q: int) -> dict[str, pd.DataFrame]:
         """Background at the close of quarter q plus the attacker's records: what the defender scores."""

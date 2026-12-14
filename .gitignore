@@ -16,3 +16,6 @@ __pycache__/
 data/xml_heldout/
 # macOS folder metadata
 .DS_Store
+
+# Attacker run outputs (pilot and experiments): kept off the public repo; share as a zip
+results/

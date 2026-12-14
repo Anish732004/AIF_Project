@@ -46,6 +46,15 @@ The attack economy has 93 such buyers. The buyer keeps its honest trade.
 
 **The suppliers.** The attacker may activate up to 5 suppliers (IDs from SYN-C-3001).
 
+## Options added for the attackers (14 Dec, D33, D54)
+
+Both default to the old behaviour, so the checks below are unchanged. The attackers (`attackers/menu.py`) turn them on.
+
+| Option | Default | Attackers use | What it does |
+|---|---|---|---|
+| `pool_exclude_edge` | `("L1", …, "L6")` | `("L1", "L2", "L3", "L6", "L7", "L8")` | Edge cases whose members cannot be the controlled buyer. On the 3,000-company data, L4 credit notes and L5 late claims touch most buyers, so the old filter left 93 of 791; the attackers' pool is 471 (D33) |
+| `simulate_next_return` | `False` | `True` | At the episode's final checkpoint, simulates the next return for the attacker's suppliers, which correct nothing. A shortfall of AED 10,000 or less in the last quarter then fails RR1/RR2, as it would once the next return were in (D54). The buyer and honest companies keep the normal verdict. Alarms raised this way are counted under layer `L1-next-return` |
+
 ## Actions
 
 There are 635 actions, with a validity mask in `info["action_mask"]` and from `env.action_masks()`.

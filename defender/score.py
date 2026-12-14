@@ -165,6 +165,8 @@ class FrozenDefender:
         touched = [x for x in touched if len(x)]
         tt = pd.concat(touched, ignore_index=True).dropna(subset=["c"]) if touched else pd.DataFrame(columns=["c", "day"])
         first = tt.groupby("c").day.min() if len(tt) else pd.Series(dtype="datetime64[ns]")
+        if not len(first):                         # nothing touched (pandas 3 cannot map a string column on an empty Series)
+            return changed_ids & set(inv.invoice_id)
         s_day = inv.supplier_id.map(first)
         b_day = inv.buyer_id.map(first)
         hit = (s_day <= inv.issue_date).fillna(False) | (b_day <= inv.issue_date).fillna(False)
