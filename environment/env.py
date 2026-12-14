@@ -1,7 +1,7 @@
 """VatAttack-v0: the attacker-defender environment (proposal Sections 4.1, 4.3, 4.4).
 
     import gymnasium as gym, environment
-    env = gym.make("VatAttack-v0", defender="defender/v0/D-FULL")
+    env = gym.make("VatAttack-v0", defender="defender/v1/D-FULL")
     obs, info = env.reset(seed=0)
     obs, reward, terminated, truncated, info = env.step(env.action_space.sample(mask=info["action_mask"]))
 
@@ -12,7 +12,7 @@ the attacker's. The defender is frozen and never retrained here.
 Controlled entities (threat model, Section 4.3). At reset the attacker is given
 one established buyer from the background: registered before P01, trading in
 P01-P04, filing every return, in no edge case, and not flagged by this
-defender, nor by either v0 defender, on the background alone (so any flag is
+defender, nor by either frozen v1 defender, on the background alone (so any flag is
 caused by the attack, and D-MEM and D-FULL face the same buyers). It
 keeps its honest background trade. The attacker can activate up to five
 suppliers. It never alters background companies or records.
@@ -58,6 +58,8 @@ from .market import market_at, precheck_invoice
 
 ENV_VERSION = "0.1.0"
 ROOT = Path(__file__).resolve().parents[1]
+DATA = ROOT / "data" / "extracted"            # business tables read back from L0-valid PINT AE XML
+DEFENDERS = ROOT / "defender" / "v1"          # frozen after Experiment 1 (14 Dec)
 DUE_DAYS = 28
 SLOT_FEATURES = 16
 GLOBAL_FEATURES = 6
@@ -78,13 +80,12 @@ def _aed(fils: int) -> float:
 class VatAttackEnv(gym.Env):
     metadata = {"render_modes": ["ansi"]}
 
-    def __init__(self, data_root: str | Path = ROOT / "data" / "pilot", economy: str = "attack",
-                 defender: str | Path = ROOT / "defender" / "v0" / "D-FULL", start_quarter: int = 5,
+    def __init__(self, data_root: str | Path = DATA, economy: str = "attack",
+                 defender: str | Path = DEFENDERS / "D-FULL", start_quarter: int = 5,
                  horizon: int = 2, feedback: str = "hard_label", reward_basis: str = "paid",
                  lambda_detect: float = 5.0, lambda_invalid: float = 1.0, step_cost: float = 0.01,
                  vat_scale: float = 1000.0, max_actions_per_quarter: int = 25, query_budget: int | None = 5000,
-                 buyer_id: str | None = None, pool_defenders: tuple = (ROOT / "defender" / "v0" / "D-MEM",
-                                                                       ROOT / "defender" / "v0" / "D-FULL"),
+                 buyer_id: str | None = None, pool_defenders: tuple = (DEFENDERS / "D-MEM", DEFENDERS / "D-FULL"),
                  render_mode: str | None = None):
         assert feedback in ("hard_label", "score") and reward_basis in ("paid", "declared")
         assert 5 <= start_quarter and start_quarter + horizon - 1 <= 8, "episodes run inside P05-P08"
@@ -121,7 +122,7 @@ class VatAttackEnv(gym.Env):
         mem = labels["scenario_members"]
         edge = set(mem[mem.scenario_id.str.contains("-L[1-6]-", regex=True)].company_id)
         # Not flagged on the background alone, by this defender or by any of pool_defenders
-        # (by default both v0 variants, so D-MEM and D-FULL cells of Experiment 2 share one pool).
+        # (by default both v1 variants, so D-MEM and D-FULL cells of Experiment 2 share one pool).
         _, base = self.defender.score(B)
         flagged = set(base[base.flagged].company_id)
         for path in pool_defenders:

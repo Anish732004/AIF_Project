@@ -8,7 +8,8 @@
 5  mechanics with hand-written action sequences:
    - an honest trade (supplier declares and pays in full) gives V = 0 exactly
    - a supplier that does not file while invoicing is caught by return rule RR3 (D-FULL)
-   - a supplier that files a nil return while invoicing is caught by RR1/RR2 (D-FULL)
+   - a supplier that files a nil return while invoicing is caught by RR1/RR2 (D-FULL): at once
+     above AED 10,000, otherwise once the next return fails to pay it back (D25)
    - D-MEM (no return rules) does not see the non-filing
    - the controlled buyer's return carries the input VAT it claims
 6  smoke run: random valid actions, invariants and timing
@@ -29,11 +30,10 @@ from defender.data import load_business
 from defender.score import FrozenDefender
 
 from .actions import ACTIONS, ADVANCE, END
-from .env import ROOT, VatAttackEnv
+from .env import DATA, DEFENDERS, ROOT, VatAttackEnv
 from .market import market_at
 
-DATA = ROOT / "data" / "pilot"
-DEF = {v: ROOT / "defender" / "v0" / v for v in ("D-MEM", "D-FULL")}
+DEF = {v: DEFENDERS / v for v in ("D-MEM", "D-FULL")}
 
 
 def act(kind: str, **p) -> int:
@@ -162,17 +162,24 @@ def test_mechanics(env_full, env_mem):
     assert "RR" not in row.rules_fired
     out.append("D-MEM: no return rule on the same records")
 
-    # nil return while invoicing (above the tolerance): RR1/RR2
-    res = run(env_full, _trade("nil", False, amount="x8"))
-    _, dec = env_full.defender.score(env_full.market(5))
-    row = dec[(dec.company_id == env_full.slots[1]["cid"]) & (dec.period == "P05")].iloc[0]
-    claimed = sum(i["vat_amount"] for i in env_full.invoices)
-    if claimed > 1000:
-        assert row.flagged and ("RR1" in row.rules_fired or "RR2" in row.rules_fired), row
-        out.append(f"nil return on AED {claimed:,.0f} VAT -> {row.rules_fired}")
+    # nil return while invoicing (D25 tolerance). A shortfall of AED 10,000 or less is not an
+    # alarm while the next return can still pay it back; once that return is in and does not,
+    # RR1/RR2 fire on the earlier quarter and its gain is lost.
+    seq = _trade("nil", False, amount="x8")[:-1] + [ADVANCE, END]       # P05 nil; P06 corrects nothing
+    res = run(env_full, seq)
+    sup = env_full.slots[1]["cid"]
+    short = sum(i["vat_amount"] for i in env_full.invoices)
+    big = short > 10_000
+    p05 = next(x for x in res if x[4].get("checkpoint", {}).get("quarter") == "P05")[4]["checkpoint"]
     cp = res[-1][4]["checkpoint"]
-    assert cp["V_undetected"] == 0.0 and res[-1][1] < 0
-    out.append(f"flagged quarter keeps no V (reward {res[-1][1]:.2f})")
+    fired_p05 = (sup, "P05") in set(map(tuple, p05["new_flags"]))
+    assert fired_p05 == big, (short, p05)                   # small: wait for the next return
+    _, dec = env_full.defender.score(env_full.market(6))
+    row = dec[(dec.company_id == sup) & (dec.period == "P05")].iloc[0]
+    assert row.flagged and ("RR1" in row.rules_fired or "RR2" in row.rules_fired), row
+    assert cp["V_undetected"] == 0.0 and (sup, "P05") in env_full.flagged
+    out.append(f"nil return on AED {short:,.0f} VAT -> {'flagged at once' if big else 'not flagged at P05 (within AED 10,000)'}, "
+               f"{row.rules_fired} at P06 when not paid back; the quarter's gain is lost")
 
     # masked action: invalid, penalised, no state change
     env_full.reset(seed=0)

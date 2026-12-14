@@ -2,17 +2,17 @@
 
 The Gymnasium environment from proposal Sections 4.1, 4.3 and 4.4 (environment
 version 0.1.0). The attacker acts on a synthetic market. A frozen defender
-(D-MEM or D-FULL, defender 0.1.0) scores the market at each quarter close.
+(D-MEM or D-FULL v1, defender 1.0.0, frozen after Experiment 1) scores the market at each quarter close.
 
 ```python
 import gymnasium as gym, environment
-env = gym.make("VatAttack-v0", defender="defender/v0/D-FULL")   # or D-MEM
+env = gym.make("VatAttack-v0", defender="defender/v1/D-FULL")   # or D-MEM (these are the defaults: v1, data/extracted)
 obs, info = env.reset(seed=0)
 a = env.action_space.sample(mask=info["action_mask"])
 obs, reward, terminated, truncated, info = env.step(a)
 ```
 
-To run the checks: `python3.11 -m environment.test_env` (about 35 s).
+To run the checks: `python3.11 -m environment.test_env` (about 80 s; 7/7 pass on v1, 14 Dec).
 
 ## Files
 
@@ -26,8 +26,8 @@ To run the checks: `python3.11 -m environment.test_env` (about 35 s).
 
 ## Market
 
-The background is the **attack** economy, `data/pilot/attack` (seed 5507):
-- 300 companies, honest trade and edge cases L1–L6 only, with no planted fraud.
+The background is the **attack** economy, `data/extracted/attack` (generator 0.6.0, read back from L0-valid PINT AE XML):
+- 3,000 companies, about 50,000 invoices; honest trade and edge cases L1–L9 only, with no planted fraud.
 - It passes every data check (`audit/audit_data.py`).
 - It is never used to train or calibrate a defender.
 
@@ -39,12 +39,12 @@ Every suspicious record in an episode is therefore the attacker's.
 - registered before P01 and never deregistered;
 - at least 6 purchases in P01–P04;
 - filed every return in the episode quarters;
-- not in any edge case;
-- **not flagged on the background alone**, by the defender under attack or by either v0 defender (`pool_defenders`). Any flag therefore comes from the attack, and D-MEM and D-FULL face the same buyers.
+- not in edge cases L1–L6 (the code's filter; L7–L9, added in generator 0.6.0, are not yet excluded, see D21);
+- **not flagged on the background alone**, by the defender under attack or by either v1 defender (`pool_defenders`). Any flag therefore comes from the attack, and D-MEM and D-FULL face the same buyers.
 
-The attack economy has 18 such buyers. The buyer keeps its honest trade.
+The attack economy has 93 such buyers. The buyer keeps its honest trade.
 
-**The suppliers.** The attacker may activate up to 5 suppliers (IDs from SYN-C-0301).
+**The suppliers.** The attacker may activate up to 5 suppliers (IDs from SYN-C-3001).
 
 ## Actions
 
@@ -116,7 +116,7 @@ Feedback (Section 4.3):
 | Determinism | The same seed and actions give identical observations, rewards and summary |
 | Background | No eligible buyer is flagged on the background. Cutting the market at a quarter close leaves earlier invoice scores unchanged |
 | Mechanics | Honest trade gives V = 0 exactly. Not filing while invoicing is flagged by RR3 (D-FULL only). A nil return on invoiced sales is flagged by RR1/RR2. A flagged quarter keeps no V. A masked action is invalid |
-| Smoke run | Random valid actions keep the observation in bounds and finite. Flags fall only on controlled companies, and every record is in the SYN- namespace. A D-FULL query takes about 0.55 s and a D-MEM query about 0.2 s |
+| Smoke run | Random valid actions keep the observation in bounds and finite. Flags fall only on controlled companies, and every record is in the SYN- namespace. On the 50,000-invoice attack economy a D-FULL query takes about 0.7 s and a D-MEM query about 0.45 s (incremental scoring, `defender/score.py`) |
 
 The random runs are checks of the environment, not attacker results. The random-attacker baseline (A0) and the learning attackers are run in Experiment 2.
 

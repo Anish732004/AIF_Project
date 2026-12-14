@@ -102,7 +102,7 @@ the cache off.
 | Rules IR1–IR2, RR1–RR3 | from the proposal list | Neha |
 | Return-rule tolerance (D25) | FTA AED 10,000 threshold; smaller shortfalls must be paid back in the next return; understatements only. Tests: `python3.11 -m defender.test_rules` | Neha to sign off |
 | "Detected" for the attacker = any company-period flagged | from D4 | Anurag |
-| Environment pointed at v1 (`environment/env.py` defaults still name `defender/v0` and `data/pilot`) | v1, `data/extracted` | Anurag |
+| Environment on v1 and `data/extracted` (switched 14 Dec, 7/7 checks) | settings unchanged | Anurag to confirm |
 
 ## Known limitations (v1)
 

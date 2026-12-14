@@ -98,6 +98,7 @@ h2.newpage { break-before: page; }
 <ul>
 <li>Experiment 2 moves from "before 15 December" to <b>18–21 December</b>.</li>
 <li>Experiment 3 round 1 moves from 23 December to <b>28 December</b>.</li>
+<li>Experiment 1's comparisons run <b>before</b> the v1 freeze, as the proposal orders it (build, compare, freeze). Only held-out recall and the overlap ablation come after the freeze (corrected 14 Dec).</li>
 </ul>
 <p>The 15 December presentation shows the v0 results, the environment, progress on the XML pipeline and pilot attacker runs. The final report date, <b>11 January</b>, does not change.</p>
 </div>
@@ -118,17 +119,17 @@ h2.newpage { break-before: page; }
   <div class="frow"><div class="fdate">12–13 Dec</div><div class="fbox"><b>Field map:</b> which XML element fills each table column <span class="who">· Neha, Nandana, Anish</span></div><div class="fside">Data fixes in the generator: sourced new-company share, honest return errors, edge-case minimums <i>(Nandana)</i></div></div>
   <div class="frow"><div></div><div class="fgate">GATE 1 · Field map agreed · Sun 13, 20:00 · Neha</div><div></div></div>
   <div class="frow"><div></div><div class="farrow">▼</div><div></div></div>
-  <div class="frow"><div class="fdate">14–16 Dec</div><div class="fbox"><b>Build the document pipeline</b> (renderer, L0 check, extractor) and prove it on the pilot data <span class="who">· Neha, Anish, Nandana</span></div><div class="fside">Rule review with sources <i>(Neha)</i>; F5/F7 designed, blind <i>(Nandana)</i>; Experiment 1 scripts <i>(Anish)</i>; RL attacker <i>(Anurag)</i></div></div>
+  <div class="frow"><div class="fdate">14–16 Dec</div><div class="fbox"><b>Build the document pipeline</b> (renderer, L0 check, extractor) and prove it on the pilot data <span class="who">· Neha, Anish, Nandana</span></div><div class="fside">Rule review with sources <i>(Neha)</i>; F5/F7 designed, blind <i>(Nandana)</i>; Experiment 1 protocol pre-registered and harness built <i>(Anish)</i>; RL attacker <i>(Anurag)</i></div></div>
   <div class="frow"><div class="fdate">Tue 15 Dec</div><div class="fevent">★ Presentation (slide deck submitted 16 Dec)</div><div></div></div>
   <div class="frow"><div></div><div class="fgate">GATE 2 · Pipeline proven on the pilot · Wed 16 · Neha + Anish</div><div></div></div>
   <div class="frow"><div></div><div class="farrow">▼</div><div></div></div>
   <div class="frow"><div class="fdate">Thu 17 Dec</div><div class="fbox"><b>Generate all economies through the pipeline</b> (≈50,000 invoices), run every check, freeze <span class="who">· Nandana</span></div><div class="fside">Environment switched to the real pipeline <i>(Anurag)</i></div></div>
   <div class="frow"><div></div><div class="fgate">GATE 3 · Data frozen · Thu 17, 22:00 · Nandana</div><div></div></div>
   <div class="frow"><div></div><div class="farrow">▼</div><div></div></div>
-  <div class="frow"><div class="fdate">Fri 18 Dec</div><div class="fbox"><b>Retrain, recalibrate (1%) and freeze defenders v1</b> <span class="who">· Anish</span></div><div class="fside">Test and final-test economies with F5/F7 <i>(Nandana)</i> → <b>Gate 5, Sat 19</b>; V4 expert review held <i>(Neha)</i></div></div>
+  <div class="frow"><div class="fdate">Fri 18 Dec</div><div class="fbox"><b>Experiment 1 comparisons, then retrain, recalibrate (1%) and freeze defenders v1</b> with the design they select <span class="who">· Anish</span></div><div class="fside">Test and final-test economies with F5/F7 <i>(Nandana)</i> → <b>Gate 5, Sat 19</b>; V4 expert review held <i>(Neha)</i></div></div>
   <div class="frow"><div></div><div class="fgate">GATE 4 · Defenders v1 frozen · Fri 18, 13:00 · Anish</div><div></div></div>
   <div class="frow"><div></div><div class="farrow">▼</div><div></div></div>
-  <div class="frow"><div class="fdate">18–21 Dec</div><div class="fbox"><b>Experiment 2:</b> 90 attack runs on all four laptops <span class="who">· Anurag (everyone's laptop)</span></div><div class="fside">Experiment 1 measurements on v1, held-out recall after Gate 5 <i>(Anish)</i></div></div>
+  <div class="frow"><div class="fdate">18–21 Dec</div><div class="fbox"><b>Experiment 2:</b> 90 attack runs on all four laptops <span class="who">· Anurag (everyone's laptop)</span></div><div class="fside">Experiment 1 after the freeze: held-out recall, with and without the overlapping clues, after Gate 5 <i>(Anish)</i></div></div>
   <div class="frow"><div></div><div class="fgate">GATE 6 · Experiment 2 complete · Mon 21 · Anurag</div><div></div></div>
   <div class="frow"><div></div><div class="farrow">▼</div><div></div></div>
   <div class="frow"><div class="fdate">Tue 22 Dec</div><div class="fbox"><b>Hardened defender copies</b> retrained on attacker-found cases, recalibrated, frozen <span class="who">· Anish</span></div><div></div></div>
@@ -215,8 +216,8 @@ h2.newpage { break-before: page; }
 <tr><td>4</td><td>Which placeholders are fixed in this round</td><td>Nandana</td><td>New-company share (from a public UAE source), small honest errors in some returns, and edge-case minimums enforced by the generator. Other placeholders stay and are reported as limitations</td></tr>
 <tr><td>5</td><td>Labelling rule (D3); F5/F7 process (D8)</td><td>Nandana</td><td>Keep as now</td></tr>
 <tr><td>6</td><td>Rules, tolerance, D-MEM's rule set, cross-match window (D5, D6)</td><td>Neha</td><td>Keep, unless the review changes them by Mon 14, 18:00</td></tr>
-<tr><td>7</td><td>Split of the 1% alarm budget between L2 and L3 (D7)</td><td>Neha, Anurag, Anish</td><td>Keep equal for v1 and report L3's contribution. Changing it to improve the results would be tuning</td></tr>
-<tr><td>8</td><td>What v1 is</td><td>Anish</td><td>The same design as v0, plus the reviewed rules, retrained on the new data. The Experiment 1 comparisons are measurements and do not change v1</td></tr>
+<tr><td>7</td><td>Split of the 1% alarm budget between L2 and L3 (D7)</td><td>Neha, Anurag, Anish</td><td>Equal in the v0 design. Experiment 1 compares 75:25 and 25:75 under its pre-registered winner rule (D29); the split changes only if a challenger wins. Report L3's contribution either way. Changing it outside that rule would be tuning</td></tr>
+<tr><td>8</td><td>What v1 is</td><td>Anish</td><td>The design Experiment 1 selects, with the reviewed rules, trained on the frozen data. Experiment 1 runs <b>before</b> the freeze (proposal: build, compare and freeze the defenders). Its pre-registered comparisons (L2 model, L3 model, score combination, budget split; protocol and winner rule D27) can change v1. Layer ablations, P / P+H / P+H+G, the rotation check and SHAP are reported only. Held-out recall and the overlap ablation need the frozen v1, so they come after it</td></tr>
 <tr><td>9</td><td>Environment settings: detection, attribution (D4), buyer pool (D21), reward and weights (D22), reward on VAT paid (R4)</td><td>Anurag</td><td>Keep the v0 settings</td></tr>
 <tr><td>10</td><td>Attack economy (D20)</td><td>Nandana, Anurag</td><td>Keep, regenerated through the pipeline with the new generator</td></tr>
 <tr><td>11</td><td>What the 15 Dec presentation shows</td><td>Team</td><td>v0 results, the environment, pipeline progress, and random and scripted attacker runs on v0 labelled "pilot"; the revised dates in Section 1</td></tr>
@@ -242,10 +243,10 @@ h2.newpage { break-before: page; }
 <tr class="gate"><td colspan="5">GATE 2 · Pipeline proven on the pilot · Wed 16 · Neha + Anish</td></tr>
 <tr><td>Thu 17</td><td>Rule register: a source and a test for each rule. Help Nandana with V1 reporting</td><td>Regenerate all economies through the pipeline; audit, shortcut test, V2, V1 (100% valid). Update the data description</td><td>Time-leak test on the new data (part of Gate 3). Get retraining ready for the new economy layout</td><td>Environment on the real pipeline; environment checks pass; dry runs of every attacker</td></tr>
 <tr class="gate"><td colspan="5">GATE 3 · Data frozen · Thu 17, 22:00 · Nandana</td></tr>
-<tr><td>Fri 18</td><td>V4 expert review held</td><td>Generate the test and final-test economies through the pipeline (blind). Seal the final test</td><td>Retrain on 4 training economies, calibrate to 1% on 4 calibration economies, score 2 development economies, freeze v1. Environment checks on v1</td><td>Launch Experiment 2 on all four laptops by 15:00</td></tr>
+<tr><td>Fri 18</td><td>V4 expert review held</td><td>Generate the test and final-test economies through the pipeline (blind). Seal the final test</td><td>Run the Experiment 1 comparisons on the frozen data (pre-registered protocol), then train, calibrate to 1% and score with the selected design, freeze v1. Environment checks on v1. (Built early on 14 Dec on generator 0.6.0 data; rerun only if Gate 3 changes the data)</td><td>Launch Experiment 2 on all four laptops by 15:00</td></tr>
 <tr class="gate"><td colspan="5">GATE 4 · Defenders v1 frozen · Fri 18, 13:00 · Anish</td></tr>
 <tr class="gate"><td colspan="5">GATE 5 · Held-out economies ready (test and sealed final test) · Sat 19 · Nandana</td></tr>
-<tr><td>Sat 19 – Mon 21</td><td>V4 write-up. Rule register finished</td><td>V1 report. Design the V5 sensitivity analysis</td><td>Experiment 1 measurements on v1: LR vs XGBoost, Isolation Forest vs LOF, layer ablations, P / P+H / P+H+G, rotation check, confidence intervals, SHAP. From Sun 20: held-out recall, with and without the two overlapping features</td><td>Monitor the runs. Statistics on Experiment 2. Export the cases the attackers found</td></tr>
+<tr><td>Sat 19 – Mon 21</td><td>V4 write-up. Rule register finished</td><td>V1 report. Design the V5 sensitivity analysis</td><td>Experiment 1 write-up (comparisons, ablations, rotation check, confidence intervals and SHAP were run before the freeze). From Sun 20: held-out recall, with and without the two overlapping features</td><td>Monitor the runs. Statistics on Experiment 2. Export the cases the attackers found</td></tr>
 <tr class="gate"><td colspan="5">GATE 6 · Experiment 2 complete (90 runs) · Mon 21 · Anurag</td></tr>
 <tr><td>Tue 22</td><td>Ethics section draft</td><td>Data section draft</td><td>Two hardened copies (one from RL-found cases, one from baseline-found cases), recalibrated to 1%, frozen</td><td>Prepare Experiment 3 runs</td></tr>
 <tr class="gate"><td colspan="5">GATE 7 · Hardened defenders frozen · Tue 22 · Anish</td></tr>
@@ -266,7 +267,7 @@ h2.newpage { break-before: page; }
 <tr><td><b>1 Field map</b> · Neha</td><td>Every column of the invoice, line, VAT-breakdown and credit-note tables has a source (XML element, derived, or not in XML). The TRN question is decided. Committed to the repo</td><td>Neha (renderer), Anish (extractor), Nandana (generator)</td></tr>
 <tr><td><b>2 Pipeline proven</b> · Neha + Anish</td><td>All pilot invoices and credit notes render and pass official validation. Tables → XML → tables is identical. v0 defenders rescored from the extracted tables give identical results. Tag <code>pipeline-v1</code></td><td>Nandana (regeneration), Anurag (environment)</td></tr>
 <tr><td><b>3 Data frozen</b> · Nandana</td><td>Generator 0.4.0. All economies in the agreed layout generated through the pipeline; 100% pass L0; audit 0 fail; shortcut and time-leak tests pass; V2 reported. Data description and <code>context.md</code> updated. Tag <code>data-v1</code></td><td>Anish</td></tr>
-<tr><td><b>4 Defenders v1</b> · Anish</td><td>D-MEM and D-FULL v1 trained, calibrated to ≤1% false alarms, development results written, <code>frozen.json</code> saved. Environment checks pass on v1 with the real pipeline. Tag <code>defender-v1</code></td><td>Anurag</td></tr>
+<tr><td><b>4 Defenders v1</b> · Anish</td><td>Experiment 1 comparisons run under the pre-registered protocol. D-MEM and D-FULL v1 built with the selected design, calibrated to ≤1% false alarms, development results written, <code>frozen.json</code> saved with its lineage. Environment checks pass on v1 with the real pipeline. Tag <code>defender-v1</code></td><td>Anurag</td></tr>
 <tr><td><b>5 Held-out economies</b> · Nandana</td><td>Test and final-test economies generated through the pipeline. Every other economy byte-identical to Gate 3 (manifest hashes). Final test sealed: hash recorded, not opened. Tag <code>heldout-v1</code></td><td>Anish (held-out recall). Final test: nobody until Gate 9</td></tr>
 <tr><td><b>6 Experiment 2</b> · Anurag</td><td>All 90 runs logged with their seeds; attacker-found cases exported. Tag <code>exp2</code></td><td>Anish</td></tr>
 <tr><td><b>7 Hardened defenders</b> · Anish</td><td>Two copies retrained, recalibrated to 1% on the calibration economies, frozen. Tag <code>defender-v2</code></td><td>Anurag</td></tr>
@@ -345,7 +346,7 @@ h2.newpage { break-before: page; }
 <tr><td>Rules are placeholders nobody has reviewed</td><td>Rule register with sources and tests (Neha)</td><td>Mon 14 (changes); Thu 17 (register)</td></tr>
 <tr><td>Environment settings not confirmed</td><td>Kickoff decision 9 (Anurag)</td><td>Today</td></tr>
 <tr><td>0.5 s per defender query makes the runs slow</td><td>Incremental scoring (Anish); all four laptops run</td><td>Before Gate 4</td></tr>
-<tr><td>L3 adds nothing alone; shells mostly missed</td><td>Measured and reported in Experiment 1 (not redesigned)</td><td>19–21 Dec</td></tr>
+<tr><td>L3 adds nothing alone; shells mostly missed</td><td>Measured and reported in Experiment 1 (not redesigned)</td><td>Before the v1 freeze</td></tr>
 <tr><td>Other placeholder market settings</td><td>Reported as limitations; tested in V5</td><td>30 Dec – 4 Jan</td></tr>
 </tbody>
 </table>
