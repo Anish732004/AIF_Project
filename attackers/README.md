@@ -59,6 +59,29 @@ Set `--jobs` to the number of spare CPU cores. A single run:
 
 The pilot is **not** a registered result: one seed, untuned defaults (D42 tuning comes later), 1,500 queries.
 
+## Settings added 15 Dec (D58–D60), after the pilot
+
+The pilot showed PPO and myopic PPO collapsing to "do nothing" against D-FULL at both 1,500 and
+5,000 queries: under a −5 penalty per flagged company-quarter, a failed scheme cost about −20 to −30,
+so not attacking was the rational choice for a learner that is still mostly caught.
+
+| Setting | Default now | Option | Decision |
+|---|---|---|---|
+| Detection penalty | once per caught scheme (−5 the first time any controlled company is flagged in an episode) | `--penalty company_quarter` restores the old rule | D58 |
+| PPO reward normalisation | on (`VecNormalize`, rewards divided by a running spread, never shifted, clipped at ±10) | `--no-normalize` | D59 |
+| PPO exploration weight | 0.05 (was 0.01) | `--ent-coef` | D59 (tuned in D42) |
+| Invoice volume | not capped; each episode logs `inflation` (attack VAT per active quarter ÷ the buyer's normal quarterly input VAT) | — | D60 |
+
+## Tuning on v0 (D42)
+
+```bash
+python3.11 -m attackers.tune --jobs 6      # 6 PPO + 6 bandit configurations, 1,000 queries each, v0 D-FULL, seed 100
+```
+
+PPO grid: exploration 0.01 / 0.05 / 0.1 × learning rate 3e-4 / 1e-3. Bandit grid: noise 0.5 / 1 / 2 ×
+prior 1 / 10. The best configuration per learner (highest mean undetected VAT over its last 200 queries)
+is frozen for Experiment 2; myopic PPO takes PPO's choice with γ 0. Tuning queries are reported separately.
+
 ## Notes
 
 - `defender/score.py`: a two-line guard for a quarter that changes nothing. Under pandas 3 the incremental

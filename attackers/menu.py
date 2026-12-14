@@ -113,10 +113,13 @@ class QuarterPlanEnv(gym.Env):
     metadata = {"render_modes": []}
 
     def __init__(self, defender: str = "D-FULL", seed: int = 0, budget: int = 5000, log_path: str | Path | None = None,
-                 audit_every: int = 200, feedback: str = "hard_label", lambda_detect: float = 5.0, **env_kwargs):
+                 audit_every: int = 200, feedback: str = "hard_label", lambda_detect: float = 5.0,
+                 penalty: str = "scheme", defender_version: str = "v1", **env_kwargs):
         super().__init__()
-        self.defender_name = defender
-        self.env = VatAttackEnv(defender=DEFENDERS / defender, horizon=HORIZON, start_quarter=5, feedback=feedback,
+        assert penalty in ("scheme", "company_quarter")
+        self.defender_name = defender if defender_version == "v1" else f"{defender}-{defender_version}"
+        self.penalty, self.lambda_detect = penalty, lambda_detect
+        self.env = VatAttackEnv(defender=DEFENDERS.parent / defender_version / defender, horizon=HORIZON, start_quarter=5, feedback=feedback,
                                 lambda_detect=lambda_detect, max_actions_per_quarter=MAX_PRIMITIVE,
                                 query_budget=budget, pool_exclude_edge=POOL_EXCLUDE, simulate_next_return=True,
                                 **env_kwargs)
@@ -174,6 +177,7 @@ class QuarterPlanEnv(gym.Env):
     def reset(self, *, seed=None, options=None):
         self.k += 1
         obs, info = self.env.reset(seed=self.seed_list[self.k], options={"buyer_id": self.buyer_list[self.k]})
+        self._caught = False
         self._ep = {"episode": self.k, "phase": self.phase, "buyer": self.env.buyer, "plans": [], "rewards": [],
                     "query_start": self.env.queries, "t0": time.time()}
         self.last_obs = obs
@@ -228,8 +232,15 @@ class QuarterPlanEnv(gym.Env):
                 do("deregister", supplier=s)
         # close the quarter: one defender query
         q_closed = e.q
+        d0 = e.n_detect
         obs, r, terminated, truncated, info = e.step(ADVANCE)
         R += r
+        if self.penalty == "scheme":                    # D58: -lambda once per caught scheme, not per flagged company-quarter
+            dD = e.n_detect - d0
+            R += self.lambda_detect * dD
+            if dD > 0 and not self._caught:
+                R -= self.lambda_detect
+            self._caught = self._caught or dD > 0
         self._ep["plans"].append(plan)
         self._ep["rewards"].append(round(R, 4))
         if self.audit_every and e.queries % self.audit_every == 0:
@@ -249,9 +260,10 @@ class QuarterPlanEnv(gym.Env):
         rec = {k: v for k, v in self._ep.items() if k != "t0"}
         rec.update({"query_end": e.queries, "defender": self.defender_name, "V_undetected": round(V, 2),
                     "flagged": [list(x) for x in sorted(e.flagged)], "flag_layers": dict(e.flag_layers),
-                    "detections": e.n_detect, "invalid": e.n_invalid, "return": round(float(sum(self._ep["rewards"])), 4),
+                    "detections": e.n_detect, "penalty": self.penalty, "invalid": e.n_invalid, "return": round(float(sum(self._ep["rewards"])), 4),
                     "suppliers": len(e.slots), "invoices": len(e.invoices), "credit_notes": len(e.cns),
                     "buyer_quarterly_input_vat": round(qvat, 2),
+                    "inflation": self._inflation(qvat),
                     "success": (not flagged) and V >= SUCCESS_AED,
                     "success_relative": (not flagged) and V >= qvat and V > 0,
                     "signature": sig, "signature_full": e.weakness_signature(),
@@ -264,6 +276,19 @@ class QuarterPlanEnv(gym.Env):
             with self.log_path.open("a") as f:
                 f.write(json.dumps(rec, default=str) + "\n")
         return rec
+
+    def _inflation(self, qvat: float):
+        """VAT on the attacker's invoices to the buyer per active quarter, as a multiple of the
+        buyer's normal quarterly input VAT (P01-P04). Logged so results can be reported with and
+        without high-inflation episodes (no volume cap, 15 Dec)."""
+        e = self.env
+        inv = [i for i in e.invoices if i["buyer_id"] == e.buyer]
+        if not inv or qvat <= 0:
+            return None
+        per_q = {}
+        for i in inv:
+            per_q[i["buyer_claim_period"]] = per_q.get(i["buyer_claim_period"], 0.0) + float(i["vat_amount"])
+        return round(sum(per_q.values()) / len(per_q) / qvat, 2)
 
     # ------------------------------------------------------------ live audit (D55)
     def _audit(self, q: int, why: str) -> bool:

@@ -2,7 +2,7 @@
 
 **Project:** An adaptive attacker–defender framework for adversarial testing of VAT fraud detection in UAE e-invoicing (MAIB AI 217 · AI in Finance, SP Jain, Group 1)
 **Team:** Anurag Devarakonda · Anish Borkar · Neha Thapa · Nandana Santhosh
-**State as of:** 14 December 2026, 23:30 (attacker decisions D30–D57 added, Section 11.5) · interim report submitted 9 December · next: presentation 15 December, final report 11 January
+**State as of:** 15 December 2026, 04:30 (pilot results and D58–D60 added, Section 11.5)
 **Versions:** generator `vatgen` 0.6.0 · extractor 0.1.0 · defender 1.0.0 (D-MEM v1, D-FULL v1, frozen 14 Dec after Experiment 1; v0 kept for the record) · environment `VatAttack-v0` 0.1.0
 
 This file tells the project's story so far: what we set out to do, what we built, every decision and assumption we made along the way, how the data is organised and used, what the results are, and what is still open. It sits between the two working documents:
@@ -441,6 +441,11 @@ Anurag's attacker design review, 14 Dec: each decision was examined and approved
 | D55 | **Live audit** on top of Anish's equivalence test: every 200th query, and the first success of each new signature, re-scored with the full scorer. Any mismatch stops the run | Guards against an attacker exploiting a scorer bug | Anurag | **Decided 14 Dec** |
 | D56 | **Pin library versions.** The v1 models were saved with scikit-learn 1.8.0, so runs use 1.8.0. A requirements file is to come from Anish's environment | Version drift can change scores | Anurag | **Decided 14 Dec** |
 | D57 | **15 Dec pilot (not registered):** 5 attackers × 2 defenders on v1, seed 0, 1,500 queries per run (the last 150 frozen), untuned defaults, run on Anish's machine. Reported as "first run; RL still learning" | The registered Experiment 2 (about 100+ compute hours) cannot finish by 15 Dec | Anurag | **Decided 14 Dec** |
+| D58 | **Detection penalty once per caught scheme.** −5 the first time any controlled company is flagged in an episode, instead of −5 per flagged company-quarter. VAT from flagged quarters is still lost. Applies to every attacker. Revises D36; the D36 sensitivity check (weights 2 and 10) keeps the new rule | With the old rule the break-even success rate was ~61%, so a learner still mostly caught was right to stop. Now ~28% | Anurag | **Decided 15 Dec** |
+| D59 | **PPO reward normalisation** (running spread, division only, clipped at ±10) and **exploration weight 0.05** by default (was 0.01). Tuned on v0 under D42: exploration 0.01 / 0.05 / 0.1 × learning rate 3e-4 / 1e-3. The bandit grid is noise 0.5 / 1 / 2 × prior 1 / 10. Myopic PPO takes PPO's choice with γ 0 | Keeps PPO exploring long enough to find what the bandit found. It changes step sizes, not what is optimal | Anurag | **Decided 15 Dec** |
+| D60 | **No cap on invoice volume.** Each episode logs `inflation` (attack VAT per active quarter ÷ the buyer's normal quarterly input VAT). Results are reported with and without high-inflation episodes | The undetected 7× input-VAT jump is a genuine defender weakness; the logged ratio answers the realism objection without hiding it | Anurag | **Decided 15 Dec** |
+
+**Pilot results (15 Dec, D57).** On Anish's machine, seed 0, at 1,500 and 5,000 queries; all 1,438 live audits matched. Scripted known families escape D-FULL 10–13% of the time (matching v1's ~14% miss rate); random 0–1%. The bandit found a reliable blind spot: paired brand-new shells that trade with each other, invoice the buyer heavily, declare in full, don't pay and deregister after one quarter (88% success with 4 shells). Clue-value check: the attack invoices score 0.71–0.88 against τ2 0.939; the 2-cycle clue contributes 0 (cycle fraud is held out of training); invoices bought by a company with no history are pushed towards honest. PPO and myopic PPO collapsed to inaction, so the pilot does not test H1; D58 and D59 respond to that. Full write-up: Anurag's `context_v2.2.md` (Research folder), Section 0A.
 
 ### 11.4 Considered and decided against (or deferred)
 
@@ -777,4 +782,4 @@ Environment: Python 3.11; numpy, pandas, pyarrow, scikit-learn 1.8, xgboost 3.2,
 9. **Synthetic only:** every ID and token in the tables is `SYN-`; no real or real-looking names, addresses or bank details; no connection to real systems. **Amended 13 Dec (D24):** the one exception is the synthetic TRN (`199nnnnnnn00003`) and 10-digit endpoint inside rendered XML, derived from the `SYN-` company serial, never taken from a register, and decoded back to `SYN-` IDs by the extractor. No other real-format number is allowed.
 10. **Typology level only:** describe fraud families as patterns, never as step-by-step evasion recipes (proposal §4.13). Publish weakness categories, not attacker policies.
 11. **Report honestly:** small numbers as "k of n", buyer and supplier recall alongside scheme-level recall, and every limitation in Section 12.5 and 13.
-12. **Decision IDs are stable.** New decisions continue from D58; don't renumber.
+12. **Decision IDs are stable.** New decisions continue from D61; don't renumber.

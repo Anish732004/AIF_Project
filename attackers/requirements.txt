@@ -1,11 +1,11 @@
-# Attacker runs (D56). Install into the same Python as the defender (python3.11 on Anish's machine).
-# scikit-learn must match the version the v1 models were saved with.
+# Attacker runs (D56): versions pinned to Anish's machine (pip freeze, 15 Dec), where the pilot ran.
+# scikit-learn must match the version the v1 models were saved with (1.8.0).
 scikit-learn==1.8.0
-stable-baselines3>=2.3
-sb3-contrib>=2.3
-gymnasium>=0.29
-torch            # CPU build is enough: pip install torch --index-url https://download.pytorch.org/whl/cpu
-xgboost
-pandas
-pyarrow
-numpy
+xgboost==3.2.0
+pandas==2.3.3
+numpy==2.3.5
+pyarrow==23.0.0
+gymnasium==1.4.0
+stable-baselines3==2.9.2
+sb3-contrib==2.9.2
+torch==2.13.0          # CPU build is enough: pip install torch==2.13.0 --index-url https://download.pytorch.org/whl/cpu

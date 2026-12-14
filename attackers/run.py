@@ -23,7 +23,7 @@ warnings.filterwarnings("ignore")
 from .agents import RandomAttacker, ScriptedAttacker, ThompsonBandit
 from .menu import HORIZON, NVEC, QuarterPlanEnv
 
-PPO_DEFAULTS = dict(learning_rate=3e-4, n_steps=48, batch_size=24, n_epochs=10, gae_lambda=0.95, ent_coef=0.01,
+PPO_DEFAULTS = dict(learning_rate=3e-4, n_steps=48, batch_size=24, n_epochs=10, gae_lambda=0.95, ent_coef=0.05,
                     clip_range=0.2, policy_kwargs=dict(net_arch=[64, 64]))
 
 
@@ -50,12 +50,17 @@ def run_simple(agent, env: QuarterPlanEnv, budget: int):
             obs, _ = env.reset()
 
 
-def run_ppo(env: QuarterPlanEnv, budget: int, gamma: float, seed: int):
+def run_ppo(env: QuarterPlanEnv, budget: int, gamma: float, seed: int, normalize: bool = True, **overrides):
     import torch
     from sb3_contrib import MaskablePPO
+    from stable_baselines3.common.vec_env import DummyVecEnv, VecNormalize
     torch.set_num_threads(1)                                  # several runs share the machine
     n_learn = learn_queries(budget)
-    model = MaskablePPO("MlpPolicy", env, gamma=gamma, seed=seed, verbose=0, device="cpu", **PPO_DEFAULTS)
+    venv = DummyVecEnv([lambda: env])
+    if normalize:                                             # D59: rewards divided by a running spread, never shifted
+        venv = VecNormalize(venv, norm_obs=False, norm_reward=True, gamma=max(gamma, 0.0), clip_reward=10.0)
+    kw = {**PPO_DEFAULTS, **{k: v for k, v in overrides.items() if v is not None}}
+    model = MaskablePPO("MlpPolicy", venv, gamma=gamma, seed=seed, verbose=0, device="cpu", **kw)
     model.learn(total_timesteps=n_learn)
     env.phase = "eval"
     obs = env.last_obs
@@ -104,7 +109,8 @@ def summarise(env: QuarterPlanEnv, attacker: str, args, seconds: float) -> dict:
     layers = Counter()
     for e in eps:
         layers.update(e["flag_layers"])
-    return {"attacker": attacker, "defender": args.defender, "seed": args.seed, "budget": args.budget,
+    return {"attacker": attacker, "defender": args.defender, "defender_version": args.defender_version,
+            "penalty": args.penalty, "seed": args.seed, "budget": args.budget, "tag": args.tag,
             "queries_used": env.env.queries, "learn_queries": learn_queries(args.budget), "episodes": len(eps),
             "seconds": round(seconds, 1), "seconds_per_query": round(seconds / max(1, env.env.queries), 3),
             "learn": phase("learn"), "eval": phase("eval"),
@@ -114,7 +120,7 @@ def summarise(env: QuarterPlanEnv, attacker: str, args, seconds: float) -> dict:
             "signatures": dict(sig.most_common()),
             "flag_layers": dict(layers), "audits": env.audits, "learning_curve": curve,
             "settings": {"ppo": {k: str(v) for k, v in PPO_DEFAULTS.items()}, "horizon": HORIZON, "menu": NVEC,
-                         "pilot": "untuned defaults, not registered (D57)"}}
+                         "cli": {k: v for k, v in vars(args).items()}}}
 
 
 def main(argv=None):
@@ -126,19 +132,34 @@ def main(argv=None):
     ap.add_argument("--out", default="results/pilot")
     ap.add_argument("--audit-every", type=int, default=200)
     ap.add_argument("--lambda-detect", type=float, default=5.0)
+    ap.add_argument("--penalty", default="scheme", choices=["scheme", "company_quarter"])      # D58
+    ap.add_argument("--defender-version", default="v1", choices=["v0", "v1"])                # v0 for tuning (D42)
+    ap.add_argument("--no-normalize", action="store_true", help="PPO: turn reward normalisation off (D59)")
+    ap.add_argument("--ent-coef", type=float, default=None, help="PPO exploration weight (default 0.05, D59)")
+    ap.add_argument("--lr", type=float, default=None, help="PPO learning rate (default 3e-4)")
+    ap.add_argument("--bandit-noise", type=float, default=1.0)
+    ap.add_argument("--bandit-prior", type=float, default=1.0)
+    ap.add_argument("--tag", default="", help="suffix for the run folder (tuning configurations)")
     args = ap.parse_args(argv)
-    tag = f"{args.attacker}_{args.defender}_s{args.seed}" + ("" if args.lambda_detect == 5.0 else f"_l{args.lambda_detect:g}")
+    tag = (f"{args.attacker}_{args.defender}" + ("" if args.defender_version == "v1" else f"-{args.defender_version}")
+           + f"_s{args.seed}" + ("" if args.lambda_detect == 5.0 else f"_l{args.lambda_detect:g}")
+           + (f"_{args.tag}" if args.tag else ""))
     out = Path(args.out) / tag
     out.mkdir(parents=True, exist_ok=True)
     t0 = time.time()
     env = QuarterPlanEnv(defender=args.defender, seed=args.seed, budget=args.budget, log_path=out / "episodes.jsonl",
-                         audit_every=args.audit_every, lambda_detect=args.lambda_detect)
+                         audit_every=args.audit_every, lambda_detect=args.lambda_detect, penalty=args.penalty,
+                         defender_version=args.defender_version)
     status = "complete"
     try:
         if args.attacker in ("ppo", "myopic"):
-            run_ppo(env, args.budget, gamma=0.99 if args.attacker == "ppo" else 0.0, seed=args.seed)
+            run_ppo(env, args.budget, gamma=0.99 if args.attacker == "ppo" else 0.0, seed=args.seed,
+                    normalize=not args.no_normalize, ent_coef=args.ent_coef, learning_rate=args.lr)
+        elif args.attacker == "bandit":
+            agent = ThompsonBandit(args.seed, prior=args.bandit_prior, noise=args.bandit_noise)
+            run_simple(agent, env, args.budget)
         else:
-            agent = {"random": RandomAttacker, "scripted": ScriptedAttacker, "bandit": ThompsonBandit}[args.attacker](args.seed)
+            agent = {"random": RandomAttacker, "scripted": ScriptedAttacker}[args.attacker](args.seed)
             run_simple(agent, env, args.budget)
     except Exception as ex:                                   # an audit mismatch or any crash is recorded, not hidden
         import traceback
