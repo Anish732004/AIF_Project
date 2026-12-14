@@ -12,7 +12,7 @@ import pandas as pd
 from sklearn.metrics import average_precision_score, roc_auc_score
 
 FAMILIES = ["F1", "F2", "F3", "F4", "F6"]
-EDGE = ["L1", "L2", "L3", "L4", "L5", "L6"]
+EDGE = ["L1", "L2", "L3", "L4", "L5", "L6", "L7", "L8", "L9"]
 
 
 def frac(k, n):
