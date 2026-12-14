@@ -86,6 +86,23 @@ baseline score (reported only, never in a decision). It is a matrix product whos
 many rows are scored together, so it is compared to 1e-12. `FrozenDefender(path, incremental=False)` turns
 the cache off.
 
+## Held-out recall and overlap ablation (after the freeze)
+
+`python3.11 -m defender.heldout_recall` runs Experiment 1's post-freeze part on the Gate 5 test economy,
+under its own pre-registered protocol (`experiment1/heldout/PROTOCOL.md`). It scores the test economy with
+D-MEM v1, D-FULL v1 and D-FULL-O, which is D-FULL without the three clues that overlap F5/F7
+(`h_supplier_prior_credit_notes`, `g_two_cycle`, `g_three_cycle`), retrained and recalibrated at 1%. It
+reports recall per family (company-quarter and scheme, 95% bootstrap intervals), the overlap effect (paired),
+false-positive rates and invoice PR-AUC. Only aggregates are written, never records or the layers or clues
+behind alarms.
+
+- **Input:** the test economy extracted through the pipeline to `data/heldout/extracted/test` (git-ignored).
+  The script stops unless the extracted manifest comes from the committed `data/heldout/test/manifest.json`
+  (seal), the protocol is committed and unchanged, and a rebuild of D-FULL reproduces v1's thresholds.
+- **Rehearsal:** `--rehearse --test data/extracted/development --families F3,F4 --out <scratch folder>`
+  runs the same code with no held-out data (about 30 s). On 14 Dec it reproduced v1's development figures
+  (D-FULL 339/618, 130/152 schemes; D-MEM 41/618).
+
 ## Leakage safeguards
 
 - `load_business` reads `business/` only. Labels are read only to fit L2 (training) and to mark (development).
@@ -114,4 +131,4 @@ the cache off.
 - The honest economy's customer concentration (top-3 share 95% vs a 49% benchmark) is a known realism gap,
   agreed as a limitation and tested in V5.
 - Credit notes are not scored as records (D26); the with/without check of the clues that overlap held-out
-  families, and held-out F5/F7 recall, run after the freeze on the test economy.
+  families, and held-out F5/F7 recall, run after the freeze on the test economy (`heldout_recall.py`).
