@@ -10,7 +10,7 @@ This file tells the project's story so far: what we set out to do, what we built
 | Document | What it is | Use it for |
 |---|---|---|
 | [AIF_Project_Proposal_Group1.md](AIF_Project_Proposal_Group1.md) (and `.pdf`) | The submitted proposal (1 Dec) | The research questions and original plan. Several parts have since changed (Section 10 of this file) |
-| [AIF_Data_Description_v0.2.md](AIF_Data_Description_v0.2.md) | Data specification | Exact table columns and generation rules |
+| [AIF_Data_Description_v0.3.md](AIF_Data_Description_v0.3.md) | Data specification | Exact table columns and generation rules |
 | [Interim_Plan_and_Decisions.md](Interim_Plan_and_Decisions.md) | Working plan of 6 Dec | Reasoning history. Partly out of date; where it disagrees with this file, this file is current |
 | `AIF_Interim_Report_Group1.pdf` (source `interim_report/report.html`) | Interim report as submitted, 9 Dec (34 pages) | What we told the faculty: results, revised timeline (Table 17), interim status (Table 23), plan (Section 6) |
 | `AIF_Interim_Presentation_Group1.pptx` | Interim deck, 10 slides with speaker notes (2 per member) | Reusing slides for 15 Dec |
@@ -223,7 +223,7 @@ P01 starts January 2027 because that is when mandatory e-invoicing starts (propo
 
 ## 7. The data: folders and tables
 
-Each economy lives in `data/pilot/<economy_id>/`. Amounts are AED with 2 decimals; every table has `economy_id`. Full column lists: [AIF_Data_Description_v0.2.md](AIF_Data_Description_v0.2.md) §5–6.
+Each economy lives in `data/pilot/<economy_id>/`. Amounts are AED with 2 decimals; every table has `economy_id`. Full column lists: [AIF_Data_Description_v0.3.md](AIF_Data_Description_v0.3.md) §5–6.
 
 ### 7.1 Folders and who may read them
 
@@ -668,7 +668,7 @@ Separate supplier model; lagged payment-arrears clue; F4 buffer variant; L7, L8 
 AIF/
 ├── context.md                        ← this file
 ├── AIF_Project_Proposal_Group1.md/.pdf
-├── AIF_Data_Description_v0.2.md      ← table and generation spec (D1–D19)
+├── AIF_Data_Description_v0.3.md      ← table and generation spec (D1–D19)
 ├── Interim_Plan_and_Decisions.md     ← working plan of 6 Dec (partly superseded)
 ├── AIF_Interim_Report_Group1.pdf     ← interim report as submitted (9 Dec)
 ├── AIF_Interim_Presentation_Group1.pptx ← interim deck with speaker notes
@@ -733,7 +733,7 @@ Environment: Python 3.11; numpy, pandas, pyarrow, scikit-learn 1.8, xgboost 3.2,
 
 1. **Defender code reads `business/` only.** Never read `labels/` or `restricted/` in clue, rule or scoring code. Labels: only to fit layer L2 and to mark.
 2. **No future data in clues.** Any new clue must pass `audit/defender_time_leak_test.py`.
-3. **After any generator change:** bump `GENERATOR_VERSION`, regenerate, run the audit (0 fail), the shortcut test, the scheme examples and the time-leak test, retrain the defender, and update `AIF_Data_Description_v0.2.md` and this file.
+3. **After any generator change:** bump `GENERATOR_VERSION`, regenerate, run the audit (0 fail), the shortcut test, the scheme examples and the time-leak test, retrain the defender, and update `AIF_Data_Description_v0.3.md` and this file.
 4. **Every fraud behaviour needs an honest counterpart**, or it becomes a giveaway. Check with the shortcut test's single-signal table.
 5. **Don't tune the data to make the defender look worse (or better)** without a cited, real-world reason. Placeholders are replaced by sourced figures, not by target results.
 6. **Blind design:** the defender builder never reads F5/F7 specs, code or records; the F5/F7 designer never reads the defender's clue list (Section 12 of this file, `defender/features.py`).

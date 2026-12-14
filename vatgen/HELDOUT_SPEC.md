@@ -161,13 +161,16 @@ held-out fraud only in P05–P08;
 L8 records normal, members not fraudulent, never suspicious, trade both ways or round the triangle, at
 least 90% of the configured count. Plus every existing check.
 
-## 6. Open points for Nandana
+## 6. Decisions (Nandana, 14 Dec 2026)
 
-- The F7 budget weight (2.5) and the choice to leave hijacked registrations out of F7 (0.6.1).
-- The label-quarter rule above (credit-note quarter; plus the claim quarter if collusive) is my
-  choice; confirm it or replace it with the team's lost rule.
-- The held-out code sits in the same repository, and the manifests give the seeds, so anyone could
-  regenerate the test data. The protection is procedural (do not open `heldout.py`, this file, or
-  `data/heldout/`).
-- L8 groups share no attributes. If the team wants "linked" to be visible (e.g. a shared bank), the
-  audit's "only L6 and F3 share attributes" check must change too.
+- **F5 label quarter: confirmed.** The buyer is suspicious in the credit note's quarter (Art. 63:
+  the recipient reduces input tax in the period the credit note is received), plus the claim
+  quarter when the scheme is collusive.
+- **Sealing: procedural, accepted (decision D28 in the data description).** Until the v1 defenders
+  are frozen, only Nandana opens `vatgen/heldout.py`, this file or `data/heldout/`. The manifests'
+  content checksums prove the test data did not change after the freeze. Stated in the report.
+- **L8 attributes: unchanged** (groups share no address, contact or bank). Recorded as a
+  limitation: real related companies often share an office or bank, so "shares an attribute"
+  appears in honest data only through L6.
+- Open: the F7 budget weight (2.5) and leaving hijacked registrations out of F7 (0.6.1) are the
+  designer's choices, accepted with this release.
