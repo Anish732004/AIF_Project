@@ -63,6 +63,8 @@ def check_protocol():
 
 def check_seal(test: Path, seal: Path) -> dict:
     """The extracted test economy must come from the sealed generator manifest."""
+    if not (test / "manifest.json").exists():
+        raise SystemExit(f"no extracted test economy at {test}; it arrives at Gate 5 (see the protocol)")
     m = json.loads((test / "manifest.json").read_text())
     if m.get("source_manifest_sha256") != _sha(seal):
         raise SystemExit("the test economy does not match the sealed manifest; stopping without reading it")
