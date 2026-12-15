@@ -23,11 +23,13 @@ ATTACKERS = ["random", "scripted", "bandit", "ppo", "myopic"]
 DEFENDERS = ["D-FULL", "D-MEM"]
 
 
-def one(cfg, out, budget, seed, audit_every):
+def one(cfg, out, budget, seed, audit_every, ppo_args=""):
     a, d = cfg
     log = Path(out) / f"{a}_{d}_s{seed}.log"
     cmd = [sys.executable, "-m", "attackers.run", "--attacker", a, "--defender", d, "--seed", str(seed),
            "--budget", str(budget), "--out", str(out), "--audit-every", str(audit_every)]
+    if a in ("ppo", "myopic") and ppo_args:
+        cmd += ppo_args.split()
     t0 = time.time()
     with open(log, "w") as f:
         r = subprocess.run(cmd, stdout=f, stderr=subprocess.STDOUT, env={**os.environ, "PYTHONWARNINGS": "ignore", "OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1"})
@@ -74,6 +76,7 @@ def main():
     ap.add_argument("--attackers", default=",".join(ATTACKERS))
     ap.add_argument("--defenders", default=",".join(DEFENDERS))
     ap.add_argument("--report-only", action="store_true")
+    ap.add_argument("--ppo-args", default="", help='extra arguments for PPO and myopic PPO runs, e.g. "--ent-schedule 0.1,0.01 --novelty 1"')
     a = ap.parse_args()
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -84,7 +87,7 @@ def main():
         cfgs = [(x, d) for x in atk for d in a.defenders.split(",")]
         print(f"{len(cfgs)} runs, {a.jobs} at a time, {a.budget} queries each -> {out}/", flush=True)
         with ThreadPoolExecutor(a.jobs) as ex:
-            list(ex.map(lambda c: one(c, out, a.budget, a.seed, a.audit_every), cfgs))
+            list(ex.map(lambda c: one(c, out, a.budget, a.seed, a.audit_every, a.ppo_args), cfgs))
     report(out)
 
 

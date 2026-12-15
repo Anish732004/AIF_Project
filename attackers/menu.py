@@ -103,6 +103,17 @@ def coarse_signature(env: VatAttackEnv) -> str:
             f"unreversed_cn={unrev}|loops={loops}|deregistered={dereg}")
 
 
+def plan_kind(plan) -> tuple:
+    """The kind of quarter plan, for the novelty bonus: the strategic boxes only, with amounts
+    and filing coarsened as in the weakness signature (D41); timing and address left out."""
+    act, _, inv, amt, _, fil, cn, loop, dereg = (int(x) for x in plan)
+    if inv == 0:
+        return ("no-invoices", act > 0, fil in (4, 5), dereg)
+    amount = "structured" if amt == 4 else ("large" if amt == 3 else "normal")
+    filing = ["pays", "no-pay", "under", "under+no-pay", "nil", "not-filed"][fil]
+    return (act, inv, amount, filing, cn == 2, loop, dereg)
+
+
 class AuditMismatch(RuntimeError):
     pass
 
@@ -114,11 +125,13 @@ class QuarterPlanEnv(gym.Env):
 
     def __init__(self, defender: str = "D-FULL", seed: int = 0, budget: int = 5000, log_path: str | Path | None = None,
                  audit_every: int = 200, feedback: str = "hard_label", lambda_detect: float = 5.0,
-                 penalty: str = "scheme", defender_version: str = "v1", **env_kwargs):
+                 penalty: str = "scheme", defender_version: str = "v1", novelty: float = 0.0, **env_kwargs):
         super().__init__()
         assert penalty in ("scheme", "company_quarter")
         self.defender_name = defender if defender_version == "v1" else f"{defender}-{defender_version}"
         self.penalty, self.lambda_detect = penalty, lambda_detect
+        self.novelty = float(novelty)                    # trial: bonus c / sqrt(times this kind of quarter plan was tried)
+        self._tried: dict = {}
         self.env = VatAttackEnv(defender=DEFENDERS.parent / defender_version / defender, horizon=HORIZON, start_quarter=5, feedback=feedback,
                                 lambda_detect=lambda_detect, max_actions_per_quarter=MAX_PRIMITIVE,
                                 query_budget=budget, pool_exclude_edge=POOL_EXCLUDE, simulate_next_return=True,
@@ -241,8 +254,17 @@ class QuarterPlanEnv(gym.Env):
             if dD > 0 and not self._caught:
                 R -= self.lambda_detect
             self._caught = self._caught or dD > 0
+        if self.novelty:
+            key = plan_kind(plan)
+            self._tried[key] = self._tried.get(key, 0) + 1
+            bonus = self.novelty / np.sqrt(self._tried[key])
+            self._ep.setdefault("bonus", []).append(round(bonus, 4))
+            R_env = R
+            R += bonus
+        else:
+            R_env = R
         self._ep["plans"].append(plan)
-        self._ep["rewards"].append(round(R, 4))
+        self._ep["rewards"].append(round(R_env, 4))
         if self.audit_every and e.queries % self.audit_every == 0:
             self._audit(q_closed, "every-%d" % self.audit_every)
         if terminated or truncated:

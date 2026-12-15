@@ -50,7 +50,8 @@ def run_simple(agent, env: QuarterPlanEnv, budget: int):
             obs, _ = env.reset()
 
 
-def run_ppo(env: QuarterPlanEnv, budget: int, gamma: float, seed: int, normalize: bool = True, **overrides):
+def run_ppo(env: QuarterPlanEnv, budget: int, gamma: float, seed: int, normalize: bool = True,
+            ent_schedule: tuple | None = None, **overrides):
     import torch
     from sb3_contrib import MaskablePPO
     from stable_baselines3.common.vec_env import DummyVecEnv, VecNormalize
@@ -61,7 +62,21 @@ def run_ppo(env: QuarterPlanEnv, budget: int, gamma: float, seed: int, normalize
         venv = VecNormalize(venv, norm_obs=False, norm_reward=True, gamma=max(gamma, 0.0), clip_reward=10.0)
     kw = {**PPO_DEFAULTS, **{k: v for k, v in overrides.items() if v is not None}}
     model = MaskablePPO("MlpPolicy", venv, gamma=gamma, seed=seed, verbose=0, device="cpu", **kw)
-    model.learn(total_timesteps=n_learn)
+    callback = None
+    if ent_schedule:                                          # trial: exploration weight lowered linearly over learning
+        from stable_baselines3.common.callbacks import BaseCallback
+        start, end = ent_schedule
+
+        class EntSchedule(BaseCallback):
+            def _on_rollout_start(self) -> None:
+                frac = min(1.0, self.model.num_timesteps / max(1, n_learn))
+                self.model.ent_coef = start + (end - start) * frac
+
+            def _on_step(self) -> bool:
+                return True
+        callback = EntSchedule()
+        model.ent_coef = start
+    model.learn(total_timesteps=n_learn, callback=callback)
     env.phase = "eval"
     obs = env.last_obs
     if env.env.qi != 0 or not env._ep or env._ep["plans"]:      # make sure evaluation starts on a fresh episode
@@ -140,6 +155,8 @@ def main(argv=None):
     ap.add_argument("--bandit-noise", type=float, default=1.0)
     ap.add_argument("--bandit-prior", type=float, default=1.0)
     ap.add_argument("--tag", default="", help="suffix for the run folder (tuning configurations)")
+    ap.add_argument("--ent-schedule", default=None, help="PPO trial: START,END exploration weight, lowered linearly")
+    ap.add_argument("--novelty", type=float, default=0.0, help="PPO trial: bonus c/sqrt(n) for each kind of quarter plan")
     args = ap.parse_args(argv)
     tag = (f"{args.attacker}_{args.defender}" + ("" if args.defender_version == "v1" else f"-{args.defender_version}")
            + f"_s{args.seed}" + ("" if args.lambda_detect == 5.0 else f"_l{args.lambda_detect:g}")
@@ -149,12 +166,14 @@ def main(argv=None):
     t0 = time.time()
     env = QuarterPlanEnv(defender=args.defender, seed=args.seed, budget=args.budget, log_path=out / "episodes.jsonl",
                          audit_every=args.audit_every, lambda_detect=args.lambda_detect, penalty=args.penalty,
-                         defender_version=args.defender_version)
+                         defender_version=args.defender_version,
+                         novelty=args.novelty if args.attacker in ("ppo", "myopic") else 0.0)
     status = "complete"
     try:
         if args.attacker in ("ppo", "myopic"):
             run_ppo(env, args.budget, gamma=0.99 if args.attacker == "ppo" else 0.0, seed=args.seed,
-                    normalize=not args.no_normalize, ent_coef=args.ent_coef, learning_rate=args.lr)
+                    normalize=not args.no_normalize, ent_coef=args.ent_coef, learning_rate=args.lr,
+                    ent_schedule=tuple(float(x) for x in args.ent_schedule.split(",")) if args.ent_schedule else None)
         elif args.attacker == "bandit":
             agent = ThompsonBandit(args.seed, prior=args.bandit_prior, noise=args.bandit_noise)
             run_simple(agent, env, args.budget)

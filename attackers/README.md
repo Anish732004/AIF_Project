@@ -72,6 +72,28 @@ so not attacking was the rational choice for a learner that is still mostly caug
 | PPO exploration weight | 0.05 (was 0.01) | `--ent-coef` | D59 (tuned in D42) |
 | Invoice volume | not capped; each episode logs `inflation` (attack VAT per active quarter ÷ the buyer's normal quarterly input VAT) | — | D60 |
 
+## Exploration trials (15 Dec, off by default, not yet decisions)
+
+Added after the first D58/D59 check: PPO kept attacking longer but still gave up against v0 because it
+almost never found a winning plan. Two switches, for PPO and myopic PPO only:
+
+| Switch | What it does |
+|---|---|
+| `--ent-schedule START,END` | Exploration weight starts at START and is lowered linearly to END over the learning budget |
+| `--novelty c` | Bonus `c / sqrt(n)` each quarter, where n counts how often this kind of quarter plan (strategic boxes only, coarsened as in D41) has been tried. Logged separately (`bonus`); `rewards`, success and V are unaffected |
+
+Trial run (Anish's machine, 5,000 queries, same 10 runs as the second pilot):
+
+```bash
+git pull
+python3.11 -m attackers.pilot --jobs 10 --budget 5000 --out results/pilot5k_explore \
+    --ppo-args "--ent-schedule 0.1,0.01 --novelty 1"
+zip -r pilot5k_explore_results.zip results/pilot5k_explore
+```
+
+Note: since D58 every attacker uses the per-scheme penalty, so the bandit's learning also differs from
+the second pilot. Random and scripted behave the same; only their logged returns change.
+
 ## Tuning on v0 (D42)
 
 ```bash
